@@ -47,11 +47,16 @@ async fn full_sms_session_lifecycle() {
             "Kenneth will email the revised Acme quote by Friday.",
         )
         .await
+        .unwrap()
         .unwrap();
     assert!(r1.as_str().contains("Looks doable"));
     assert!(r1.as_str().contains("YES to track it as-is"));
 
-    let r2 = svc.handle_inbound_sms(&phone, "YES").await.unwrap();
+    let r2 = svc
+        .handle_inbound_sms(&phone, "YES")
+        .await
+        .unwrap()
+        .unwrap();
     assert!(r2.as_str().contains("Tracked as C-"));
 
     let id = r2
@@ -61,12 +66,17 @@ async fn full_sms_session_lifecycle() {
         .unwrap()
         .to_string();
 
-    let r3 = svc.handle_inbound_sms(&phone, "STATUS").await.unwrap();
+    let r3 = svc
+        .handle_inbound_sms(&phone, "STATUS")
+        .await
+        .unwrap()
+        .unwrap();
     assert!(r3.as_str().contains(&id));
 
     let r4 = svc
         .handle_inbound_sms(&phone, &format!("DONE {id}"))
         .await
+        .unwrap()
         .unwrap();
     assert!(r4.as_str().contains("delivered on time"));
 
@@ -331,6 +341,127 @@ async fn multi_topic_persistence_and_natural_status_questions_in_turso() {
     let locked = svc.process_message(&phone, "YES").await.unwrap();
     assert!(locked.as_str().contains("Tracked as C-"));
     assert!(locked.as_str().contains("Still parked: Nordea"));
+}
+
+#[tokio::test]
+async fn org_shared_memory_teammate_suggestions_and_stop_compliance() {
+    let store = Arc::new(pledge_store::TursoStore::in_memory().await.unwrap());
+    let svc = AppService::new(
+        Arc::new(HeuristicMockClient),
+        store,
+        Arc::new(StdoutTransport),
+    );
+    let phone1 = PhoneNumber::parse("+46701111111").unwrap();
+    let phone2 = PhoneNumber::parse("+46702222222").unwrap();
+
+    // Phone 1 creates org over WhatsApp/SMS
+    let created = svc
+        .process_message(&phone1, "CREATE Acme Nordic | Kenneth")
+        .await
+        .unwrap();
+    assert!(created.as_str().contains("Created Acme Nordic (ORG-"));
+    let org_id = created
+        .as_str()
+        .split_whitespace()
+        .find(|tok| tok.starts_with("ORG-"))
+        .unwrap()
+        .trim_matches(|c: char| !c.is_alphanumeric() && c != '-')
+        .to_string();
+
+    // Phone 2 joins the same org
+    let joined = svc
+        .process_message(&phone2, &format!("JOIN {org_id} Hans"))
+        .await
+        .unwrap();
+    assert!(joined.as_str().contains("Welcome Hans"));
+    assert!(joined.as_str().contains("Acme Nordic"));
+
+    // Phone 2 starts an incomplete promise -> automatically suggests teammate Kenneth!
+    let t1 = svc
+        .process_message(&phone2, "Send the updated SLA to customer Nordea")
+        .await
+        .unwrap();
+    assert!(t1.as_str().contains("you, Kenneth, or someone else"));
+
+    // Phone 1 locks a commitment -> Phone 2 can see it in org STATUS and close it!
+    let _ = svc
+        .process_message(&phone1, "Kenneth will send Q4 slides by Friday")
+        .await
+        .unwrap();
+    let locked = svc.process_message(&phone1, "YES").await.unwrap();
+    let cid = locked
+        .as_str()
+        .split_whitespace()
+        .find(|tok| tok.starts_with("C-"))
+        .unwrap()
+        .to_string();
+
+    let status2 = svc.process_message(&phone2, "STATUS").await.unwrap();
+    assert!(status2.as_str().contains("Org: Acme Nordic"));
+    assert!(status2.as_str().contains(&cid));
+
+    let closed_by_teammate = svc
+        .process_message(&phone2, &format!("DONE {cid}"))
+        .await
+        .unwrap();
+    assert!(closed_by_teammate.as_str().contains("delivered on time"));
+
+    // STOP compliance: Phone 2 opts out -> subsequent inbound messages send no outbound reply until START
+    let stop_reply = svc.handle_inbound_sms(&phone2, "STOP").await.unwrap();
+    assert!(stop_reply.unwrap().as_str().contains("opted out"));
+    let silenced = svc
+        .handle_inbound_sms(&phone2, "What is cooking?")
+        .await
+        .unwrap();
+    assert!(silenced.is_none());
+    let resumed = svc.handle_inbound_sms(&phone2, "START").await.unwrap();
+    assert!(resumed.unwrap().as_str().contains("re-enabled"));
+}
+
+#[tokio::test]
+async fn vonage_webhook_deduplicates_retries_by_message_uuid() {
+    let app = http::router(test_service());
+    let payload = r#"{"message_uuid":"dup-uuid-1","from":"46701234567","to":"14157386102","text":"What is cooking?"}"#;
+
+    let first = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/webhooks/vonage/inbound")
+                .header("content-type", "application/json")
+                .body(Body::from(payload))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(first.status(), StatusCode::OK);
+    let first_body = first.into_body().collect().await.unwrap().to_bytes();
+    assert!(
+        std::str::from_utf8(&first_body)
+            .unwrap()
+            .contains(r#""duplicate":false"#)
+    );
+
+    // Retry with identical message_uuid is safely ignored as duplicate
+    let retry = app
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/webhooks/vonage/inbound")
+                .header("content-type", "application/json")
+                .body(Body::from(payload))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(retry.status(), StatusCode::OK);
+    let retry_body = retry.into_body().collect().await.unwrap().to_bytes();
+    assert!(
+        std::str::from_utf8(&retry_body)
+            .unwrap()
+            .contains(r#""duplicate":true"#)
+    );
 }
 
 #[tokio::test]

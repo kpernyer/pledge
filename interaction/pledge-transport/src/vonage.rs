@@ -1,7 +1,11 @@
 use async_trait::async_trait;
+use base64::Engine as _;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use hmac::{Hmac, Mac};
 use pledge_domain::{EndpointUrl, HttpStatusCode, ProviderMessageId, RequestTimeout, SmsSender};
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use tracing::info;
 
 use crate::{MessageReceipt, OutboundMessage, Transport, TransportError};
@@ -154,4 +158,65 @@ pub struct VonageStatusWebhook {
     pub to: Option<String>,
     #[serde(default)]
     pub timestamp: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct VonageJwtClaims {
+    payload_hash: Option<String>,
+}
+
+/// Verifies a Vonage Messages API v1 webhook `Authorization: Bearer <jwt>` header
+/// using HS256 (HMAC-SHA256 with the Vonage Signature Secret) and checks the
+/// SHA-256 `payload_hash` claim against the raw request body.
+pub fn verify_vonage_webhook_jwt(
+    auth_header: &str,
+    raw_body: &[u8],
+    signature_secret: &str,
+) -> Result<(), TransportError> {
+    let token = auth_header
+        .trim()
+        .strip_prefix("Bearer ")
+        .or_else(|| auth_header.trim().strip_prefix("bearer "))
+        .ok_or_else(|| {
+            TransportError::InvalidWebhookSignature("missing Bearer token".to_string())
+        })?;
+
+    let mut parts = token.split('.');
+    let (Some(header_b64), Some(payload_b64), Some(sig_b64), None) =
+        (parts.next(), parts.next(), parts.next(), parts.next())
+    else {
+        return Err(TransportError::InvalidWebhookSignature(
+            "malformed JWT structure".to_string(),
+        ));
+    };
+
+    let signing_input = format!("{header_b64}.{payload_b64}");
+    let provided_sig = URL_SAFE_NO_PAD
+        .decode(sig_b64)
+        .map_err(|_| TransportError::InvalidWebhookSignature("invalid base64 signature".into()))?;
+
+    let mut mac = Hmac::<Sha256>::new_from_slice(signature_secret.as_bytes())
+        .map_err(|_| TransportError::InvalidWebhookSignature("invalid signature secret".into()))?;
+    mac.update(signing_input.as_bytes());
+    mac.verify_slice(&provided_sig)
+        .map_err(|_| TransportError::InvalidWebhookSignature("HS256 signature mismatch".into()))?;
+
+    let claims_bytes = URL_SAFE_NO_PAD
+        .decode(payload_b64)
+        .map_err(|_| TransportError::InvalidWebhookSignature("invalid base64 claims".into()))?;
+    let claims: VonageJwtClaims = serde_json::from_slice(&claims_bytes)
+        .map_err(|_| TransportError::InvalidWebhookSignature("invalid JSON claims".into()))?;
+
+    if let Some(expected_hash) = claims.payload_hash {
+        let mut hasher = Sha256::new();
+        hasher.update(raw_body);
+        let actual_hash = format!("{:x}", hasher.finalize());
+        if !actual_hash.eq_ignore_ascii_case(&expected_hash) {
+            return Err(TransportError::InvalidWebhookSignature(
+                "payload_hash mismatch".to_string(),
+            ));
+        }
+    }
+
+    Ok(())
 }

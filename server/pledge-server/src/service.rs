@@ -3,8 +3,9 @@ use std::sync::Arc;
 use chrono::Utc;
 use pledge_domain::{
     Adjustment, AdjustmentChoice, ClarificationRound, Command, CommitmentId, CommitmentRecord,
-    DialogContext, Forecast, HistoryLimit, LearningTrace, Likelihood, OutcomeStatus, PhoneNumber,
-    PrimitiveError, ProposalText, Session, SessionState, SmsBody, TopicLabel, build_model_input,
+    DialogContext, DisplayName, Forecast, HistoryLimit, LearningTrace, Likelihood, OrgId, OrgName,
+    Organisation, OutcomeStatus, OwnerName, PhoneNumber, PrimitiveError, ProposalText,
+    ProviderMessageId, Session, SessionState, SmsBody, TopicLabel, User, UserId, build_model_input,
 };
 use pledge_inference::{FallbackSmsComposer, InferenceError, ModelClient, SmsComposer};
 use pledge_store::{Store, StoreError};
@@ -97,12 +98,74 @@ impl AppService {
             .collect())
     }
 
+    /// Creates a new `Organisation` in the backing store.
+    pub async fn create_organisation(&self, name: OrgName) -> Result<Organisation, ServiceError> {
+        let org = Organisation {
+            id: OrgId::generate(),
+            name,
+            created_at: Utc::now(),
+        };
+        self.store.create_org(org.clone()).await?;
+        Ok(org)
+    }
+
+    /// Enrolls (or updates) a `User` identified by their E.164 `PhoneNumber` in an `Organisation`.
+    pub async fn enroll_user(
+        &self,
+        org_id: &OrgId,
+        phone: PhoneNumber,
+        display_name: DisplayName,
+        verified: bool,
+    ) -> Result<User, ServiceError> {
+        if self.store.get_org(org_id).await?.is_none() {
+            return Err(ServiceError::Store(StoreError::NotFound(
+                CommitmentId::parse("C-ORG").unwrap_or_else(|_| CommitmentId::generate()),
+            )));
+        }
+        let now = Utc::now();
+        let existing = self.store.get_user_by_phone(&phone).await?;
+        let user = User {
+            id: existing.map_or_else(UserId::generate, |u| u.id),
+            org_id: org_id.clone(),
+            phone,
+            display_name,
+            verified_at: if verified { Some(now) } else { None },
+            opted_out: false,
+            created_at: now,
+        };
+        self.store.upsert_user(user.clone()).await?;
+        Ok(user)
+    }
+
+    /// Lists all users belonging to an `Organisation`.
+    pub async fn list_org_users(&self, org_id: &OrgId) -> Result<Vec<User>, ServiceError> {
+        Ok(self.store.list_org_users(org_id).await?)
+    }
+
+    /// Vonage webhook idempotency check: returns `true` if `message_uuid` is new, `false` if duplicate.
+    pub async fn record_inbound_message_uuid(
+        &self,
+        message_uuid: &ProviderMessageId,
+    ) -> Result<bool, ServiceError> {
+        Ok(self.store.record_message_if_new(message_uuid).await?)
+    }
+
     /// Processes an inbound SMS, updates session/ledger state, and sends the reply via `Transport`.
+    /// Respects Vonage `STOP` opt-out compliance: opted-out users receive no outbound messages until `START`.
     pub async fn handle_inbound_sms(
         &self,
         from: &PhoneNumber,
         raw_body: &str,
-    ) -> Result<SmsBody, ServiceError> {
+    ) -> Result<Option<SmsBody>, ServiceError> {
+        let cmd = Command::parse(raw_body);
+        if let Some(user) = self.store.get_user_by_phone(from).await?
+            && user.opted_out
+            && cmd != Command::OptIn
+        {
+            info!(from = %from, "ignoring inbound message from opted-out user");
+            return Ok(None);
+        }
+
         let reply = self.process_message(from, raw_body).await?;
         self.transport
             .send(OutboundMessage {
@@ -110,7 +173,7 @@ impl AppService {
                 body: reply.clone(),
             })
             .await?;
-        Ok(reply)
+        Ok(Some(reply))
     }
 
     /// Forgiving multi-turn session-handling logic returning the validated SMS reply body.
@@ -135,6 +198,16 @@ impl AppService {
                 "That message is a bit too long for an SMS check. Try summarizing who, what, and when in under 2000 characters.",
             )?,
             Command::Status => self.render_status(from, &session).await?,
+            Command::OptOut => self.handle_opt_out(from, true).await?,
+            Command::OptIn => self.handle_opt_out(from, false).await?,
+            Command::CreateOrg {
+                org_name,
+                display_name,
+            } => self.handle_create_org(from, org_name, display_name).await?,
+            Command::JoinOrg {
+                org_id,
+                display_name,
+            } => self.handle_join_org(from, &org_id, display_name).await?,
             Command::RecordDone { id } => {
                 self.record_outcome_reply(from, &id, OutcomeStatus::DeliveredOnTime)
                     .await?
@@ -167,6 +240,60 @@ impl AppService {
         Ok(reply)
     }
 
+    async fn handle_opt_out(
+        &self,
+        from: &PhoneNumber,
+        opt_out: bool,
+    ) -> Result<SmsBody, ServiceError> {
+        if let Some(mut user) = self.store.get_user_by_phone(from).await? {
+            user.opted_out = opt_out;
+            self.store.upsert_user(user).await?;
+        }
+        let msg = if opt_out {
+            "You're opted out of Pledge messages. Reply START anytime to re-enable."
+        } else {
+            "Welcome back! Pledge messages are re-enabled."
+        };
+        Ok(SmsBody::parse(msg)?)
+    }
+
+    async fn handle_create_org(
+        &self,
+        from: &PhoneNumber,
+        org_name: OrgName,
+        display_name: DisplayName,
+    ) -> Result<SmsBody, ServiceError> {
+        let org = self.create_organisation(org_name).await?;
+        // Receiving this message via Vonage proves possession of `from`.
+        let user = self
+            .enroll_user(&org.id, from.clone(), display_name, true)
+            .await?;
+        Ok(SmsBody::parse(&format!(
+            "Created {} ({}) and added {} as verified member.\nTeammates can join by texting: JOIN {} <Your Name>",
+            org.name, org.id, user.display_name, org.id
+        ))?)
+    }
+
+    async fn handle_join_org(
+        &self,
+        from: &PhoneNumber,
+        org_id: &OrgId,
+        display_name: DisplayName,
+    ) -> Result<SmsBody, ServiceError> {
+        let Some(org) = self.store.get_org(org_id).await? else {
+            return Ok(SmsBody::parse(&format!(
+                "Could not find organisation {org_id}. Check the code or text CREATE <Org Name> | <Your Name>."
+            ))?);
+        };
+        let user = self
+            .enroll_user(&org.id, from.clone(), display_name, true)
+            .await?;
+        Ok(SmsBody::parse(&format!(
+            "Welcome {}, you're now verified in {} ({}). Your team's commitment memory is shared here.",
+            user.display_name, org.name, org.id
+        ))?)
+    }
+
     async fn handle_confirm(
         &self,
         from: &PhoneNumber,
@@ -177,8 +304,10 @@ impl AppService {
             SessionState::AwaitingConfirmation { proposal, forecast } => {
                 let id = CommitmentId::generate();
                 let badge = forecast.success_likelihood().sms_badge();
+                let org_id = self.store.get_user_by_phone(from).await?.map(|u| u.org_id);
                 let record = CommitmentRecord {
                     id: id.clone(),
+                    org_id,
                     owner_phone: from.clone(),
                     proposal,
                     predicted_likelihood: forecast.success_likelihood(),
@@ -370,10 +499,16 @@ impl AppService {
         now: chrono::DateTime<Utc>,
         applied_adjustment: Option<&Adjustment>,
     ) -> Result<SmsBody, ServiceError> {
-        let history = self
-            .store
-            .list_recent_outcomes(from, HistoryLimit::MAX)
-            .await?;
+        let user = self.store.get_user_by_phone(from).await?;
+        let history = if let Some(u) = &user {
+            self.store
+                .list_recent_org_outcomes(&u.org_id, HistoryLimit::MAX)
+                .await?
+        } else {
+            self.store
+                .list_recent_outcomes(from, HistoryLimit::MAX)
+                .await?
+        };
         let model_input = build_model_input(&candidate, &history, HistoryLimit::MAX);
         let forecast = self.model.forecast(&model_input).await?;
 
@@ -424,18 +559,61 @@ impl AppService {
         now: chrono::DateTime<Utc>,
         applied_adjustment: Option<&Adjustment>,
     ) -> Result<DialogContext, ServiceError> {
-        let mut combined_records = self.store.list_open_commitments(from).await?;
-        let recent_closed = self
-            .store
-            .list_recent_outcomes(from, HistoryLimit::MAX)
-            .await?;
-        combined_records.extend(recent_closed);
+        let user = self.store.get_user_by_phone(from).await?;
+        let mut recent_owners: Vec<OwnerName> = Vec::new();
+
+        // Prefer real teammates from the user's Organisation first!
+        if let Some(u) = &user {
+            let teammates = self.store.list_org_users(&u.org_id).await?;
+            for member in teammates {
+                if member.phone != *from
+                    && let Ok(owner) = OwnerName::parse(member.display_name.as_str())
+                    && !recent_owners
+                        .iter()
+                        .any(|o| o.as_str().eq_ignore_ascii_case(owner.as_str()))
+                {
+                    recent_owners.push(owner);
+                }
+            }
+        }
+
+        let mut combined_records = if let Some(u) = &user {
+            let mut open = self.store.list_open_org_commitments(&u.org_id).await?;
+            let closed = self
+                .store
+                .list_recent_org_outcomes(&u.org_id, HistoryLimit::MAX)
+                .await?;
+            open.extend(closed);
+            open
+        } else {
+            let mut open = self.store.list_open_commitments(from).await?;
+            let closed = self
+                .store
+                .list_recent_outcomes(from, HistoryLimit::MAX)
+                .await?;
+            open.extend(closed);
+            open
+        };
+
+        for owner in DialogContext::extract_recent_owners(&combined_records, 2) {
+            if recent_owners.len() >= 2 {
+                break;
+            }
+            if !recent_owners
+                .iter()
+                .any(|o| o.as_str().eq_ignore_ascii_case(owner.as_str()))
+            {
+                recent_owners.push(owner);
+            }
+        }
+        recent_owners.truncate(2);
+        let _ = &mut combined_records;
 
         Ok(DialogContext {
             proposal: proposal.clone(),
             forecast: forecast.clone(),
             clarification_round,
-            recent_owners: DialogContext::extract_recent_owners(&combined_records, 2),
+            recent_owners,
             suggested_dates: DialogContext::suggest_dates(now),
             counterparty: DialogContext::extract_counterparty(proposal),
             applied_adjustment: applied_adjustment.cloned(),
@@ -447,11 +625,27 @@ impl AppService {
         from: &PhoneNumber,
         session: &Session,
     ) -> Result<SmsBody, ServiceError> {
-        let open = self.store.list_open_commitments(from).await?;
-        let recent = self
-            .store
-            .list_recent_outcomes(from, HistoryLimit::MAX)
-            .await?;
+        let user = self.store.get_user_by_phone(from).await?;
+        let (org_header, open, recent) = if let Some(u) = &user {
+            let org_name = self
+                .store
+                .get_org(&u.org_id)
+                .await?
+                .map(|o| format!("{} ({})", o.name, o.id));
+            let open = self.store.list_open_org_commitments(&u.org_id).await?;
+            let recent = self
+                .store
+                .list_recent_org_outcomes(&u.org_id, HistoryLimit::MAX)
+                .await?;
+            (org_name, open, recent)
+        } else {
+            let open = self.store.list_open_commitments(from).await?;
+            let recent = self
+                .store
+                .list_recent_outcomes(from, HistoryLimit::MAX)
+                .await?;
+            (None, open, recent)
+        };
 
         let mut drafts: Vec<String> = Vec::new();
         match &session.state {
@@ -490,6 +684,9 @@ impl AppService {
         }
 
         let mut lines = Vec::new();
+        if let Some(header) = org_header {
+            lines.push(format!("Org: {header}"));
+        }
         if !open.is_empty() {
             lines.push(format!("Open commitments ({}):", open.len()));
             for c in &open {
@@ -534,7 +731,21 @@ impl AppService {
         id: &CommitmentId,
         outcome: OutcomeStatus,
     ) -> Result<SmsBody, ServiceError> {
-        match self.store.record_outcome(from, id, outcome).await {
+        let result = if let Some(user) = self.store.get_user_by_phone(from).await? {
+            match self
+                .store
+                .record_org_outcome(&user.org_id, id, outcome.clone())
+                .await
+            {
+                Ok(updated) => Ok(updated),
+                Err(StoreError::NotFound(_)) => self.store.record_outcome(from, id, outcome).await,
+                Err(err) => Err(err),
+            }
+        } else {
+            self.store.record_outcome(from, id, outcome).await
+        };
+
+        match result {
             Ok(updated) => Ok(SmsBody::parse(&format!(
                 "Recorded {} as: {}. Future forecasts will factor this in.",
                 updated.id,

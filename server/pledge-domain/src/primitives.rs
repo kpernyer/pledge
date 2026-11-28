@@ -47,6 +47,12 @@ pub enum PrimitiveError {
     InvalidTemperature(f32),
     #[error("HTTP status code {0} out of valid range (100..=599)")]
     InvalidHttpStatus(u16),
+    #[error(
+        "invalid organisation ID (expected 1..=24 alphanumeric chars, optional ORG- prefix): {0}"
+    )]
+    InvalidOrgId(String),
+    #[error("invalid user ID (expected 1..=24 alphanumeric chars, optional USR- prefix): {0}")]
+    InvalidUserId(String),
 }
 
 fn parse_bounded_text(

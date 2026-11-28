@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 use async_trait::async_trait;
 use chrono::Utc;
 use pledge_domain::{
-    CommitmentId, CommitmentRecord, HistoryLimit, OutcomeStatus, PhoneNumber, Session,
+    CommitmentId, CommitmentRecord, HistoryLimit, OrgId, Organisation, OutcomeStatus, PhoneNumber,
+    ProviderMessageId, Session, User,
 };
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -26,9 +27,21 @@ pub enum StoreError {
     NotFound(CommitmentId),
 }
 
-/// Persistence interface for SMS sessions and the commitment ledger.
+/// Persistence interface for organisations, users, SMS sessions, idempotency, and the commitment ledger.
 #[async_trait]
 pub trait Store: Send + Sync {
+    async fn create_org(&self, org: Organisation) -> Result<(), StoreError>;
+    async fn get_org(&self, id: &OrgId) -> Result<Option<Organisation>, StoreError>;
+    async fn upsert_user(&self, user: User) -> Result<(), StoreError>;
+    async fn get_user_by_phone(&self, phone: &PhoneNumber) -> Result<Option<User>, StoreError>;
+    async fn list_org_users(&self, org_id: &OrgId) -> Result<Vec<User>, StoreError>;
+
+    /// Records a provider `message_uuid` if unseen; returns `true` if new, `false` if duplicate.
+    async fn record_message_if_new(
+        &self,
+        message_uuid: &ProviderMessageId,
+    ) -> Result<bool, StoreError>;
+
     async fn get_session(&self, phone: &PhoneNumber) -> Result<Option<Session>, StoreError>;
     async fn save_session(&self, session: Session) -> Result<(), StoreError>;
 
@@ -38,9 +51,18 @@ pub trait Store: Send + Sync {
         phone: &PhoneNumber,
         limit: HistoryLimit,
     ) -> Result<Vec<CommitmentRecord>, StoreError>;
+    async fn list_recent_org_outcomes(
+        &self,
+        org_id: &OrgId,
+        limit: HistoryLimit,
+    ) -> Result<Vec<CommitmentRecord>, StoreError>;
     async fn list_open_commitments(
         &self,
         phone: &PhoneNumber,
+    ) -> Result<Vec<CommitmentRecord>, StoreError>;
+    async fn list_open_org_commitments(
+        &self,
+        org_id: &OrgId,
     ) -> Result<Vec<CommitmentRecord>, StoreError>;
     async fn list_all_closed_commitments(&self) -> Result<Vec<CommitmentRecord>, StoreError>;
     async fn record_outcome(
@@ -49,10 +71,22 @@ pub trait Store: Send + Sync {
         id: &CommitmentId,
         outcome: OutcomeStatus,
     ) -> Result<CommitmentRecord, StoreError>;
+    async fn record_org_outcome(
+        &self,
+        org_id: &OrgId,
+        id: &CommitmentId,
+        outcome: OutcomeStatus,
+    ) -> Result<CommitmentRecord, StoreError>;
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 struct LedgerSnapshot {
+    #[serde(default)]
+    organisations: HashMap<String, Organisation>,
+    #[serde(default)]
+    users: HashMap<String, User>,
+    #[serde(default)]
+    processed_messages: HashMap<String, String>,
     sessions: HashMap<String, Session>,
     commitments: Vec<CommitmentRecord>,
 }
@@ -104,6 +138,53 @@ impl JsonFileStore {
 
 #[async_trait]
 impl Store for JsonFileStore {
+    async fn create_org(&self, org: Organisation) -> Result<(), StoreError> {
+        let mut guard = self.state.write().await;
+        guard.organisations.insert(org.id.as_str().to_string(), org);
+        self.persist_locked(&guard)
+    }
+
+    async fn get_org(&self, id: &OrgId) -> Result<Option<Organisation>, StoreError> {
+        let guard = self.state.read().await;
+        Ok(guard.organisations.get(id.as_str()).cloned())
+    }
+
+    async fn upsert_user(&self, user: User) -> Result<(), StoreError> {
+        let mut guard = self.state.write().await;
+        guard.users.insert(user.phone.as_str().to_string(), user);
+        self.persist_locked(&guard)
+    }
+
+    async fn get_user_by_phone(&self, phone: &PhoneNumber) -> Result<Option<User>, StoreError> {
+        let guard = self.state.read().await;
+        Ok(guard.users.get(phone.as_str()).cloned())
+    }
+
+    async fn list_org_users(&self, org_id: &OrgId) -> Result<Vec<User>, StoreError> {
+        let guard = self.state.read().await;
+        Ok(guard
+            .users
+            .values()
+            .filter(|u| u.org_id == *org_id)
+            .cloned()
+            .collect())
+    }
+
+    async fn record_message_if_new(
+        &self,
+        message_uuid: &ProviderMessageId,
+    ) -> Result<bool, StoreError> {
+        let mut guard = self.state.write().await;
+        if guard.processed_messages.contains_key(message_uuid.as_str()) {
+            return Ok(false);
+        }
+        guard
+            .processed_messages
+            .insert(message_uuid.as_str().to_string(), Utc::now().to_rfc3339());
+        self.persist_locked(&guard)?;
+        Ok(true)
+    }
+
     async fn get_session(&self, phone: &PhoneNumber) -> Result<Option<Session>, StoreError> {
         let guard = self.state.read().await;
         Ok(guard.sessions.get(phone.as_str()).cloned())
@@ -140,6 +221,23 @@ impl Store for JsonFileStore {
         Ok(items)
     }
 
+    async fn list_recent_org_outcomes(
+        &self,
+        org_id: &OrgId,
+        limit: HistoryLimit,
+    ) -> Result<Vec<CommitmentRecord>, StoreError> {
+        let guard = self.state.read().await;
+        let mut items: Vec<CommitmentRecord> = guard
+            .commitments
+            .iter()
+            .filter(|c| c.org_id.as_ref() == Some(org_id) && c.outcome.is_closed())
+            .cloned()
+            .collect();
+        items.sort_by_key(|a| std::cmp::Reverse(a.created_at));
+        items.truncate(limit.get());
+        Ok(items)
+    }
+
     async fn list_open_commitments(
         &self,
         phone: &PhoneNumber,
@@ -149,6 +247,20 @@ impl Store for JsonFileStore {
             .commitments
             .iter()
             .filter(|c| c.owner_phone == *phone && !c.outcome.is_closed())
+            .cloned()
+            .collect();
+        Ok(items)
+    }
+
+    async fn list_open_org_commitments(
+        &self,
+        org_id: &OrgId,
+    ) -> Result<Vec<CommitmentRecord>, StoreError> {
+        let guard = self.state.read().await;
+        let items = guard
+            .commitments
+            .iter()
+            .filter(|c| c.org_id.as_ref() == Some(org_id) && !c.outcome.is_closed())
             .cloned()
             .collect();
         Ok(items)
@@ -177,6 +289,27 @@ impl Store for JsonFileStore {
                 .commitments
                 .iter_mut()
                 .find(|c| c.owner_phone == *phone && c.id == *id)
+                .ok_or_else(|| StoreError::NotFound(id.clone()))?;
+            record.outcome = outcome;
+            record.observed_at = Some(Utc::now());
+            record.clone()
+        };
+        self.persist_locked(&guard)?;
+        Ok(updated)
+    }
+
+    async fn record_org_outcome(
+        &self,
+        org_id: &OrgId,
+        id: &CommitmentId,
+        outcome: OutcomeStatus,
+    ) -> Result<CommitmentRecord, StoreError> {
+        let mut guard = self.state.write().await;
+        let updated = {
+            let record = guard
+                .commitments
+                .iter_mut()
+                .find(|c| c.org_id.as_ref() == Some(org_id) && c.id == *id)
                 .ok_or_else(|| StoreError::NotFound(id.clone()))?;
             record.outcome = outcome;
             record.observed_at = Some(Utc::now());

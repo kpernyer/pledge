@@ -4,8 +4,8 @@ use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    AdjustmentChoice, ClarificationRound, CommitmentId, DialogContext, Forecast, OutcomeNote,
-    PhoneNumber, PrimitiveError, ProposalText,
+    AdjustmentChoice, ClarificationRound, CommitmentId, DialogContext, DisplayName, Forecast,
+    OrgId, OrgName, OutcomeNote, PhoneNumber, PrimitiveError, ProposalText,
 };
 
 /// Inactivity window after which a pending SMS draft is treated as belonging to a previous session
@@ -177,6 +177,16 @@ pub enum Command {
     Cancel,
     Status,
     Help,
+    OptOut,
+    OptIn,
+    CreateOrg {
+        org_name: OrgName,
+        display_name: DisplayName,
+    },
+    JoinOrg {
+        org_id: OrgId,
+        display_name: DisplayName,
+    },
     RecordDone {
         id: CommitmentId,
     },
@@ -207,6 +217,8 @@ impl Command {
             "NO" | "N" | "CANCEL" | "DROP" | "ABORT" => return Self::Cancel,
             "STATUS" | "LIST" | "OPEN" | "TOPICS" | "DRAFTS" => return Self::Status,
             "HELP" | "?" => return Self::Help,
+            "STOP" | "UNSUBSCRIBE" => return Self::OptOut,
+            "START" | "RESUME" => return Self::OptIn,
             "ADJUST" | "1" => return Self::ApplyAdjustment(AdjustmentChoice::FIRST),
             _ => {}
         }
@@ -230,6 +242,32 @@ impl Command {
             && let Ok(choice) = AdjustmentChoice::new(num)
         {
             return Self::ApplyAdjustment(choice);
+        }
+
+        let mut parts = trimmed.splitn(3, char::is_whitespace);
+        let verb = parts.next().unwrap_or_default().to_ascii_uppercase();
+        if verb == "JOIN"
+            && let Some(org_tok) = parts.next()
+            && let Ok(org_id) = OrgId::parse(org_tok)
+            && let Some(name_rest) = parts.next()
+            && let Ok(display_name) = DisplayName::parse(name_rest)
+        {
+            return Self::JoinOrg {
+                org_id,
+                display_name,
+            };
+        }
+
+        if verb == "CREATE"
+            && let Some(rest) = trimmed.get(6..).map(str::trim)
+            && let Some((org_raw, name_raw)) = rest.split_once('|')
+            && let Ok(org_name) = OrgName::parse(org_raw)
+            && let Ok(display_name) = DisplayName::parse(name_raw)
+        {
+            return Self::CreateOrg {
+                org_name,
+                display_name,
+            };
         }
 
         let mut parts = trimmed.splitn(3, char::is_whitespace);

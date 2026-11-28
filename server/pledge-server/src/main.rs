@@ -121,6 +121,10 @@ enum SubCommand {
         /// Vonage API secret (paired with `VONAGE_API_KEY`).
         #[arg(long, env = "VONAGE_API_SECRET")]
         vonage_api_secret: Option<String>,
+
+        /// Optional Vonage webhook signature secret (enforces HS256 JWT + SHA-256 payload_hash verification).
+        #[arg(long, env = "VONAGE_SIGNATURE_SECRET")]
+        vonage_signature_secret: Option<String>,
     },
     /// Run an interactive local SMS simulator in your terminal (no Vonage credentials needed).
     Sim {
@@ -188,6 +192,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             vonage_jwt,
             vonage_api_key,
             vonage_api_secret,
+            vonage_signature_secret,
         } => {
             let transport = build_transport(
                 &vonage_base_url,
@@ -199,15 +204,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             )?;
 
             let service = AppService::with_composer(model, composer, store, transport);
+            let webhook_secret = non_empty(vonage_signature_secret);
             info!(
                 %bind,
                 model = %service.model_backend(),
                 transport = service.transport_name(),
                 ledger = %cli.ledger_path.display(),
+                webhook_signature_enforced = webhook_secret.is_some(),
                 "starting pledge server"
             );
 
-            let app = http::router(service);
+            let app = http::router_with_webhook_secret(service, webhook_secret);
             let listener = TcpListener::bind(bind).await?;
             axum::serve(listener, app).await?;
         }

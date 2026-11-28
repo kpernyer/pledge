@@ -192,3 +192,37 @@ fn vonage_webhook_deserialization_positive_and_negative() {
     let bad_inbound = r#"{"message_uuid":"m-1","to":"46700000000","text":"hi"}"#;
     assert!(serde_json::from_str::<VonageInboundWebhook>(bad_inbound).is_err());
 }
+
+#[test]
+fn vonage_webhook_jwt_verification_positive_and_negative() {
+    use base64::Engine as _;
+    use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+    use hmac::{Hmac, Mac};
+    use pledge_transport::verify_vonage_webhook_jwt;
+    use sha2::{Digest, Sha256};
+
+    let secret = "test-vonage-signature-secret";
+    let body = br#"{"message_uuid":"m-99","from":"46701234567","to":"14157386102","text":"hi"}"#;
+    let payload_hash = format!("{:x}", Sha256::digest(body));
+
+    let header_b64 = URL_SAFE_NO_PAD.encode(r#"{"alg":"HS256","typ":"JWT"}"#);
+    let claims_b64 = URL_SAFE_NO_PAD.encode(format!(r#"{{"payload_hash":"{payload_hash}"}}"#));
+    let signing_input = format!("{header_b64}.{claims_b64}");
+
+    let mut mac = Hmac::<Sha256>::new_from_slice(secret.as_bytes()).unwrap();
+    mac.update(signing_input.as_bytes());
+    let sig_b64 = URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes());
+    let auth_header = format!("Bearer {signing_input}.{sig_b64}");
+
+    // Valid signature + matching payload_hash succeeds
+    assert!(verify_vonage_webhook_jwt(&auth_header, body, secret).is_ok());
+
+    // Tampered body fails payload_hash check
+    assert!(verify_vonage_webhook_jwt(&auth_header, b"{}", secret).is_err());
+
+    // Wrong secret fails HS256 check
+    assert!(verify_vonage_webhook_jwt(&auth_header, body, "wrong-secret").is_err());
+
+    // Missing Bearer prefix fails
+    assert!(verify_vonage_webhook_jwt("Basic abc", body, secret).is_err());
+}

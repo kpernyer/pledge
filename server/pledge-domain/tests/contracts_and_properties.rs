@@ -308,6 +308,7 @@ fn dialog_context_suggests_owners_dates_and_counterparty_ok_default() {
     let phone = PhoneNumber::parse("+46701234567").unwrap();
     let history = vec![CommitmentRecord {
         id: CommitmentId::parse("C-0001").unwrap(),
+        org_id: None,
         owner_phone: phone,
         proposal: ProposalText::parse("Hans will send the onboarding pack by Friday.").unwrap(),
         predicted_likelihood: Likelihood::High,
@@ -404,6 +405,7 @@ fn build_model_input_caps_closed_history_to_limit() {
     let records: Vec<CommitmentRecord> = (0..7)
         .map(|i| CommitmentRecord {
             id: CommitmentId::parse(&format!("000{i}")).unwrap(),
+            org_id: None,
             owner_phone: phone.clone(),
             proposal: ProposalText::parse(&format!("Deliverable {i} by Friday")).unwrap(),
             predicted_likelihood: Likelihood::Medium,

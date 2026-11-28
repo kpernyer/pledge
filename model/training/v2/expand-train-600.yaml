@@ -1,0 +1,57 @@
+base:
+  task: question-answering
+  teacher_model_name: zai.glm-5.3-flash-low-thinking
+  student_model_name: Qwen3.5-4B
+  enable_thinking: false
+  llm_num_parallel_requests: 64
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 600
+  output_is_json: true
+  teacher_temperature: 0.7
+  validation_similarity_threshold: 0.96
+  validation_instructions: >-
+    Verify every generated example against all five rules and reject any example that fails:
+    (1) Input is de-identified and commitment-centric: no personal names, no job titles, no dollar
+    budgets, and no conversational owner-acceptance ambiguity.
+    (2) Output is valid JSON with exact keys success_likelihood, primary_risks, and
+    recommended_adjustments (no decision key, no extra keys, no markdown fences).
+    (3) out_of_scope is used ONLY when the deliverable is missing/non-observable or timing is
+    missing, vague (e.g. 'sometime next week'), or an unanchored duration without a target date,
+    with primary_risks citing only the missing deliverable/timing and recommended_adjustments
+    asking one concise clarifying question.
+    (4) For well-formed commitments, success_likelihood ('high', 'medium', or 'low') scores the
+    commitment as written before adjustments; primary_risks has 0 to 3 grounded items; and when
+    success_likelihood is 'high', recommended_adjustments MUST be an empty list [].
+    (5) When success_likelihood is 'medium' or 'low', recommended_adjustments has 1 to 3 concrete
+    actions and NEVER suggests extending, delaying, or renegotiating a fixed/immovable deadline.
+  mutators:
+    - name: commitment_type
+      target_distribution: [3, 3, 2, 2]
+      values:
+        - "a well-formed small operational or everyday deliverable (e.g. sending a pricing quote, filing a compliance packet, publishing meeting notes, or sharing a reconciled spreadsheet) with concrete timing"
+        - "a well-formed multi-day to multi-week technical, analytical, or process deliverable with explicit quality/acceptance criteria and concrete timing"
+        - "a well-formed multi-week system migration, product launch, or cross-functional rollout with explicit capacity/buffer facts and concrete timing"
+        - "an underspecified commitment needing clarification (out_of_scope): either a bare duration with no start/target date, vague timing like 'sometime next month' or 'roughly end of quarter', or a non-observable wish like 'improve onboarding'"
+    - name: timing_and_slack
+      target_distribution: [3, 3, 2, 2]
+      values:
+        - "a flexible deadline with explicit schedule buffer or comfortable lead time"
+        - "a tight deadline with zero schedule buffer"
+        - "a fixed, immovable regulatory, contractual, or portal-cutoff deadline that cannot move"
+        - "an explicit target-vs-promise window (e.g. aiming for Tuesday, guaranteed by Friday) when in-scope, or missing/vague timing when out_of_scope"
+    - name: dependency_and_capacity
+      target_distribution: [3, 3, 2, 2]
+      values:
+        - "all prerequisites ready, no external dependencies, and dedicated capacity"
+        - "one unconfirmed upstream input, review sign-off, or third-party vendor milestone on the critical path"
+        - "a blocking prerequisite currently scheduled after the deadline or an unresponsive external dependency"
+        - "shared capacity competing with on-call, incident response, or concurrent deliverables"
+    - name: track_record
+      target_distribution: [3, 2, 3, 2]
+      values:
+        - "2 to 4 prior outcomes showing consistent on-time delivery at full quality"
+        - "2 to 4 prior outcomes where deadlines were met only by skipping tests, cutting scope, or causing post-release rework"
+        - "2 to 4 prior outcomes with repeated late slips from scope creep or upstream delays"
+        - "zero prior delivery history on record (treated as baseline uncertainty)"

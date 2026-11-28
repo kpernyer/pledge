@@ -22,6 +22,7 @@ async fn respects_fixed_deadline_in_adjustments() {
     let phone = PhoneNumber::parse("+46701234567").unwrap();
     let history = vec![CommitmentRecord {
         id: CommitmentId::parse("C-0001").unwrap(),
+        org_id: None,
         owner_phone: phone,
         proposal: ProposalText::parse("Q3 audit report by Nov 10").unwrap(),
         predicted_likelihood: Likelihood::Medium,

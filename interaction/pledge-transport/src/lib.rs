@@ -8,7 +8,7 @@ use thiserror::Error;
 pub use stdout::StdoutTransport;
 pub use vonage::{
     VonageAuth, VonageChannel, VonageConfig, VonageInboundWebhook, VonageMessagesClient,
-    VonageStatusWebhook,
+    VonageStatusWebhook, verify_vonage_webhook_jwt,
 };
 
 #[derive(Debug, Error)]
@@ -22,6 +22,8 @@ pub enum TransportError {
     },
     #[error("messaging provider returned an invalid identifier: {0}")]
     InvalidProviderResponse(#[from] PrimitiveError),
+    #[error("invalid Vonage webhook signature: {0}")]
+    InvalidWebhookSignature(String),
 }
 
 /// Outbound message to send to a user over the active transport (SMS, Telegram, Signal, etc.).

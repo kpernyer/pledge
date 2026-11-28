@@ -1,7 +1,8 @@
 use chrono::Utc;
 use pledge_domain::{
-    CommitmentId, CommitmentRecord, HistoryLimit, Likelihood, OutcomeStatus, PhoneNumber,
-    ProposalText, Session,
+    CommitmentId, CommitmentRecord, DisplayName, HistoryLimit, Likelihood, OrgId, OrgName,
+    Organisation, OutcomeStatus, PhoneNumber, ProposalText, ProviderMessageId, Session, User,
+    UserId,
 };
 use pledge_store::{JsonFileStore, Store, StoreError, TursoStore};
 
@@ -14,6 +15,7 @@ async fn saves_and_closes_commitments_respecting_history_limit() {
     store
         .save_commitment(CommitmentRecord {
             id: id.clone(),
+            org_id: None,
             owner_phone: phone.clone(),
             proposal: ProposalText::parse("Send notes by Friday").unwrap(),
             predicted_likelihood: Likelihood::High,
@@ -73,6 +75,7 @@ async fn negative_record_outcome_rejects_unknown_id_and_wrong_owner() {
     store
         .save_commitment(CommitmentRecord {
             id: id.clone(),
+            org_id: None,
             owner_phone: alice,
             proposal: ProposalText::parse("Alice sends quote by Friday").unwrap(),
             predicted_likelihood: Likelihood::Medium,
@@ -169,6 +172,7 @@ async fn turso_store_negative_rejects_unknown_id_and_wrong_owner() {
     store
         .save_commitment(CommitmentRecord {
             id: id.clone(),
+            org_id: None,
             owner_phone: alice,
             proposal: ProposalText::parse("Alice sends quote by Friday").unwrap(),
             predicted_likelihood: Likelihood::High,
@@ -184,4 +188,56 @@ async fn turso_store_negative_rejects_unknown_id_and_wrong_owner() {
         .await
         .unwrap_err();
     assert!(matches!(wrong_owner, StoreError::NotFound(_)));
+}
+
+#[tokio::test]
+async fn turso_store_organisations_users_and_message_idempotency() {
+    let store = TursoStore::in_memory().await.unwrap();
+    let org = Organisation {
+        id: OrgId::parse("ORG-ACME").unwrap(),
+        name: OrgName::parse("Acme Nordic").unwrap(),
+        created_at: Utc::now(),
+    };
+    store.create_org(org.clone()).await.unwrap();
+    assert_eq!(store.get_org(&org.id).await.unwrap(), Some(org.clone()));
+
+    let p1 = PhoneNumber::parse("+46701111111").unwrap();
+    let p2 = PhoneNumber::parse("+46702222222").unwrap();
+    let u1 = User {
+        id: UserId::generate(),
+        org_id: org.id.clone(),
+        phone: p1.clone(),
+        display_name: DisplayName::parse("Kenneth").unwrap(),
+        verified_at: Some(Utc::now()),
+        opted_out: false,
+        created_at: Utc::now(),
+    };
+    let u2 = User {
+        id: UserId::generate(),
+        org_id: org.id.clone(),
+        phone: p2.clone(),
+        display_name: DisplayName::parse("Hans").unwrap(),
+        verified_at: Some(Utc::now()),
+        opted_out: false,
+        created_at: Utc::now(),
+    };
+    store.upsert_user(u1).await.unwrap();
+    store.upsert_user(u2).await.unwrap();
+
+    assert_eq!(store.list_org_users(&org.id).await.unwrap().len(), 2);
+    assert_eq!(
+        store
+            .get_user_by_phone(&p1)
+            .await
+            .unwrap()
+            .unwrap()
+            .display_name
+            .as_str(),
+        "Kenneth"
+    );
+
+    // Vonage message_uuid idempotency
+    let msg_id = ProviderMessageId::parse("vonage-msg-001").unwrap();
+    assert!(store.record_message_if_new(&msg_id).await.unwrap());
+    assert!(!store.record_message_if_new(&msg_id).await.unwrap());
 }

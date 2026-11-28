@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **Organisations, Users & Vonage Best Practices:**
+  - Added `Organisation` (`OrgId`, `OrgName`) and `User` (`UserId`, `DisplayName`, identified by E.164 `PhoneNumber`) backed by pure-Rust TursoDB (`organisations`, `users`, and `processed_messages` tables).
+  - Shared organisational commitment memory, cross-user outcome closure, and automatic teammate owner suggestions (`you, <teammate>, or someone else`).
+  - Messaging onboarding (`CREATE <Org Name> | <Your Name>`, `JOIN <ORG-ID> <Your Name>`) + Admin HTTP API (`POST /api/v1/orgs`, `POST/GET /api/v1/orgs/{org_id}/users`).
+  - Vonage webhook best practices: `message_uuid` retry deduplication in TursoDB, optional HS256 JWT + SHA-256 `payload_hash` verification (`VONAGE_SIGNATURE_SECRET`), and `STOP` / `START` opt-out compliance.
 - **Vonage WhatsApp Sandbox channel (`VonageChannel`):** Added `VONAGE_CHANNEL=sms|whatsapp` so free 2-way Vonage Messages Sandbox testing works alongside production SMS.
 - **Live trace export API (`GET /api/v1/traces`):** Exposes anonymized closed-commitment learning traces over HTTP while `pledge serve` holds the TursoDB lock.
 - **Multi-topic live drafts & natural memory questions:** Users can keep up to 5 live topics persisted in TursoDB (`Session.parked_topics`), switch topics naturally (e.g., Oslo Bank ↔ Nordea), and ask natural questions like *"What is cooking?"* or *"What commitments have I made recently"* without polluting any active draft.

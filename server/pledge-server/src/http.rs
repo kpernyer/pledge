@@ -1,28 +1,55 @@
 use axum::{
     Json, Router,
-    extract::State,
-    http::StatusCode,
+    body::Bytes,
+    extract::{Path, State},
+    http::{HeaderMap, StatusCode, header::AUTHORIZATION},
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use pledge_domain::{Forecast, LearningTrace, PhoneNumber, ProposalText};
-use pledge_transport::{VonageInboundWebhook, VonageStatusWebhook};
+use pledge_domain::{
+    DisplayName, Forecast, LearningTrace, OrgId, OrgName, Organisation, PhoneNumber, ProposalText,
+    ProviderMessageId, User,
+};
+use pledge_transport::{VonageInboundWebhook, VonageStatusWebhook, verify_vonage_webhook_jwt};
 use serde::{Deserialize, Serialize};
 use tower_http::trace::TraceLayer;
 use tracing::{info, warn};
 
 use crate::{AppService, ServiceError};
 
-/// Builds the Axum HTTP router with Vonage webhooks and JSON forecast endpoints.
+#[derive(Clone)]
+struct HttpState {
+    service: AppService,
+    vonage_signature_secret: Option<String>,
+}
+
+/// Builds the Axum HTTP router with Vonage webhooks, org/user APIs, and forecast/trace endpoints.
 pub fn router(service: AppService) -> Router {
+    router_with_webhook_secret(service, None)
+}
+
+/// Builds the Axum HTTP router with optional Vonage HS256 webhook JWT signature verification.
+pub fn router_with_webhook_secret(
+    service: AppService,
+    vonage_signature_secret: Option<String>,
+) -> Router {
+    let state = HttpState {
+        service,
+        vonage_signature_secret,
+    };
     Router::new()
         .route("/health", get(health))
         .route("/webhooks/vonage/inbound", post(vonage_inbound))
         .route("/webhooks/vonage/status", post(vonage_status))
         .route("/api/v1/forecast", post(direct_forecast))
         .route("/api/v1/traces", get(export_traces))
+        .route("/api/v1/orgs", post(create_org))
+        .route(
+            "/api/v1/orgs/{org_id}/users",
+            post(enroll_org_user).get(list_org_users),
+        )
         .layer(TraceLayer::new_for_http())
-        .with_state(service)
+        .with_state(state)
 }
 
 #[derive(Serialize)]
@@ -30,26 +57,57 @@ struct HealthResponse {
     status: &'static str,
     model_backend: String,
     transport: &'static str,
+    webhook_signature_enforced: bool,
 }
 
-async fn health(State(svc): State<AppService>) -> Json<HealthResponse> {
+async fn health(State(state): State<HttpState>) -> Json<HealthResponse> {
     Json(HealthResponse {
         status: "ok",
-        model_backend: svc.model_backend(),
-        transport: svc.transport_name(),
+        model_backend: state.service.model_backend(),
+        transport: state.service.transport_name(),
+        webhook_signature_enforced: state.vonage_signature_secret.is_some(),
     })
 }
 
 #[derive(Serialize)]
 struct WebhookAck {
     received: bool,
+    duplicate: bool,
     reply_preview: Option<String>,
 }
 
 async fn vonage_inbound(
-    State(svc): State<AppService>,
-    Json(payload): Json<VonageInboundWebhook>,
+    State(state): State<HttpState>,
+    headers: HeaderMap,
+    raw_body: Bytes,
 ) -> Result<Json<WebhookAck>, HttpError> {
+    if let Some(secret) = &state.vonage_signature_secret {
+        let auth = headers
+            .get(AUTHORIZATION)
+            .and_then(|v| v.to_str().ok())
+            .ok_or_else(|| HttpError::Unauthorized("missing Authorization header".to_string()))?;
+        verify_vonage_webhook_jwt(auth, &raw_body, secret)
+            .map_err(|e| HttpError::Unauthorized(e.to_string()))?;
+    }
+
+    let payload: VonageInboundWebhook = serde_json::from_slice(&raw_body)
+        .map_err(|e| HttpError::BadRequest(format!("invalid Vonage webhook payload: {e}")))?;
+
+    // Vonage best practice: deduplicate webhook retries by `message_uuid`.
+    if let Ok(uuid) = ProviderMessageId::parse(&payload.message_uuid)
+        && !state.service.record_inbound_message_uuid(&uuid).await?
+    {
+        info!(
+            message_uuid = %uuid,
+            "ignoring duplicate Vonage inbound webhook retry"
+        );
+        return Ok(Json(WebhookAck {
+            received: true,
+            duplicate: true,
+            reply_preview: None,
+        }));
+    }
+
     let Some(text) = payload.text.as_deref() else {
         warn!(
             message_uuid = %payload.message_uuid,
@@ -57,6 +115,7 @@ async fn vonage_inbound(
         );
         return Ok(Json(WebhookAck {
             received: true,
+            duplicate: false,
             reply_preview: None,
         }));
     };
@@ -64,10 +123,11 @@ async fn vonage_inbound(
     let from =
         PhoneNumber::parse(&payload.from).map_err(|e| HttpError::BadRequest(e.to_string()))?;
 
-    let reply = svc.handle_inbound_sms(&from, text).await?;
+    let reply = state.service.handle_inbound_sms(&from, text).await?;
     Ok(Json(WebhookAck {
         received: true,
-        reply_preview: Some(reply.to_string()),
+        duplicate: false,
+        reply_preview: reply.map(|r| r.to_string()),
     }))
 }
 
@@ -88,7 +148,7 @@ struct DirectForecastRequest {
 }
 
 async fn direct_forecast(
-    State(svc): State<AppService>,
+    State(state): State<HttpState>,
     Json(req): Json<DirectForecastRequest>,
 ) -> Result<Json<Forecast>, HttpError> {
     let phone = match req.phone {
@@ -99,19 +159,70 @@ async fn direct_forecast(
     };
     let proposal =
         ProposalText::parse(&req.proposal).map_err(|e| HttpError::BadRequest(e.to_string()))?;
-    let forecast = svc.forecast_direct(phone.as_ref(), &proposal).await?;
+    let forecast = state
+        .service
+        .forecast_direct(phone.as_ref(), &proposal)
+        .await?;
     Ok(Json(forecast))
 }
 
 async fn export_traces(
-    State(svc): State<AppService>,
+    State(state): State<HttpState>,
 ) -> Result<Json<Vec<LearningTrace>>, HttpError> {
-    let traces = svc.export_learning_traces().await?;
+    let traces = state.service.export_learning_traces().await?;
     Ok(Json(traces))
+}
+
+#[derive(Deserialize)]
+struct CreateOrgRequest {
+    name: String,
+}
+
+async fn create_org(
+    State(state): State<HttpState>,
+    Json(req): Json<CreateOrgRequest>,
+) -> Result<(StatusCode, Json<Organisation>), HttpError> {
+    let name = OrgName::parse(&req.name).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let org = state.service.create_organisation(name).await?;
+    Ok((StatusCode::CREATED, Json(org)))
+}
+
+#[derive(Deserialize)]
+struct EnrollUserRequest {
+    phone: String,
+    display_name: String,
+    #[serde(default)]
+    verified: bool,
+}
+
+async fn enroll_org_user(
+    State(state): State<HttpState>,
+    Path(raw_org_id): Path<String>,
+    Json(req): Json<EnrollUserRequest>,
+) -> Result<(StatusCode, Json<User>), HttpError> {
+    let org_id = OrgId::parse(&raw_org_id).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let phone = PhoneNumber::parse(&req.phone).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let display_name =
+        DisplayName::parse(&req.display_name).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let user = state
+        .service
+        .enroll_user(&org_id, phone, display_name, req.verified)
+        .await?;
+    Ok((StatusCode::CREATED, Json(user)))
+}
+
+async fn list_org_users(
+    State(state): State<HttpState>,
+    Path(raw_org_id): Path<String>,
+) -> Result<Json<Vec<User>>, HttpError> {
+    let org_id = OrgId::parse(&raw_org_id).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let users = state.service.list_org_users(&org_id).await?;
+    Ok(Json(users))
 }
 
 enum HttpError {
     BadRequest(String),
+    Unauthorized(String),
     Service(ServiceError),
 }
 
@@ -125,6 +236,7 @@ impl IntoResponse for HttpError {
     fn into_response(self) -> Response {
         let (status, msg) = match self {
             Self::BadRequest(m) => (StatusCode::BAD_REQUEST, m),
+            Self::Unauthorized(m) => (StatusCode::UNAUTHORIZED, m),
             Self::Service(err) => (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()),
         };
         (status, Json(serde_json::json!({ "error": msg }))).into_response()

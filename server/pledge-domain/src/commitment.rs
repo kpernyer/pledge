@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use uuid::Uuid;
 
-use crate::{Likelihood, OutcomeNote, ProposalText};
+use crate::{Likelihood, OrgId, OutcomeNote, ProposalText};
 
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum CommitmentError {
@@ -269,6 +269,8 @@ impl OutcomeStatus {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CommitmentRecord {
     pub id: CommitmentId,
+    #[serde(default)]
+    pub org_id: Option<OrgId>,
     pub owner_phone: PhoneNumber,
     pub proposal: ProposalText,
     pub predicted_likelihood: Likelihood,
