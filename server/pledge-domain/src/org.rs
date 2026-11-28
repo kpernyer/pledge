@@ -1,10 +1,11 @@
 use std::fmt;
+use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::{PhoneNumber, PrimitiveError};
+use crate::{CommitmentRecord, PhoneNumber, PrimitiveError};
 
 /// Maximum length of an organisation display name in characters.
 pub const MAX_ORG_NAME_CHARS: usize = 80;
@@ -232,4 +233,59 @@ pub struct User {
     #[serde(default)]
     pub opted_out: bool,
     pub created_at: DateTime<Utc>,
+}
+
+/// Validated polling interval for live terminal views (`1..=60` seconds).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PollInterval(Duration);
+
+impl PollInterval {
+    pub const MIN_SECS: u64 = 1;
+    pub const MAX_SECS: u64 = 60;
+    pub const DEFAULT: Self = Self(Duration::from_secs(2));
+
+    pub fn from_secs(secs: u64) -> Result<Self, PrimitiveError> {
+        if !(Self::MIN_SECS..=Self::MAX_SECS).contains(&secs) {
+            return Err(PrimitiveError::InvalidPollInterval(secs));
+        }
+        Ok(Self(Duration::from_secs(secs)))
+    }
+
+    #[must_use]
+    pub const fn as_duration(self) -> Duration {
+        self.0
+    }
+}
+
+/// Aggregated commitment reliability and continuous-learning counts for an `Organisation`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OrgStats {
+    pub open_count: usize,
+    pub closed_count: usize,
+    pub on_time_count: usize,
+    pub late_count: usize,
+    pub missed_count: usize,
+    pub learning_trace_count: usize,
+}
+
+impl OrgStats {
+    /// Percentage of closed commitments delivered on time (`0..=100`), or `None` if none are closed yet.
+    #[must_use]
+    pub fn on_time_rate_pct(&self) -> Option<u8> {
+        if self.closed_count == 0 {
+            return None;
+        }
+        let pct = (self.on_time_count.saturating_mul(100)) / self.closed_count;
+        u8::try_from(pct.min(100)).ok()
+    }
+}
+
+/// Read-only live snapshot of a mini-organisation's members, open commitments, and learning memory.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct OrgView {
+    pub org: Organisation,
+    pub users: Vec<User>,
+    pub open_commitments: Vec<CommitmentRecord>,
+    pub recent_closed: Vec<CommitmentRecord>,
+    pub stats: OrgStats,
 }

@@ -12,7 +12,9 @@ pub use commitment::{
 };
 pub use dialog::{CounterpartyName, DateSuggestion, DialogContext, OwnerName};
 pub use forecast::{Adjustment, Forecast, ForecastError, Likelihood, RiskDriver, RiskList};
-pub use org::{DisplayName, OrgId, OrgName, Organisation, User, UserId};
+pub use org::{
+    DisplayName, OrgId, OrgName, OrgStats, OrgView, Organisation, PollInterval, User, UserId,
+};
 pub use primitives::{
     AdjustmentChoice, ClarificationRound, EndpointUrl, HistoryLimit, HttpStatusCode, ModelName,
     OutcomeNote, PrimitiveError, ProposalText, ProviderMessageId, RequestTimeout,

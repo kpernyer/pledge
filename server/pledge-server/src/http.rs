@@ -7,8 +7,8 @@ use axum::{
     routing::{get, post},
 };
 use pledge_domain::{
-    DisplayName, Forecast, LearningTrace, OrgId, OrgName, Organisation, PhoneNumber, ProposalText,
-    ProviderMessageId, User,
+    DisplayName, Forecast, LearningTrace, OrgId, OrgName, OrgView, Organisation, PhoneNumber,
+    ProposalText, ProviderMessageId, User,
 };
 use pledge_transport::{VonageInboundWebhook, VonageStatusWebhook, verify_vonage_webhook_jwt};
 use serde::{Deserialize, Serialize};
@@ -44,6 +44,7 @@ pub fn router_with_webhook_secret(
         .route("/api/v1/forecast", post(direct_forecast))
         .route("/api/v1/traces", get(export_traces))
         .route("/api/v1/orgs", post(create_org))
+        .route("/api/v1/orgs/{org_id}/view", get(get_org_view))
         .route(
             "/api/v1/orgs/{org_id}/users",
             post(enroll_org_user).get(list_org_users),
@@ -220,9 +221,23 @@ async fn list_org_users(
     Ok(Json(users))
 }
 
+async fn get_org_view(
+    State(state): State<HttpState>,
+    Path(raw_org_id): Path<String>,
+) -> Result<Json<OrgView>, HttpError> {
+    let org_id = OrgId::parse(&raw_org_id).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let view = state
+        .service
+        .org_view(&org_id)
+        .await?
+        .ok_or_else(|| HttpError::NotFound(format!("organisation {org_id} not found")))?;
+    Ok(Json(view))
+}
+
 enum HttpError {
     BadRequest(String),
     Unauthorized(String),
+    NotFound(String),
     Service(ServiceError),
 }
 
@@ -237,8 +252,96 @@ impl IntoResponse for HttpError {
         let (status, msg) = match self {
             Self::BadRequest(m) => (StatusCode::BAD_REQUEST, m),
             Self::Unauthorized(m) => (StatusCode::UNAUTHORIZED, m),
+            Self::NotFound(m) => (StatusCode::NOT_FOUND, m),
             Self::Service(err) => (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()),
         };
         (status, Json(serde_json::json!({ "error": msg }))).into_response()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use axum::body::Body;
+    use axum::http::{Request, StatusCode};
+    use http_body_util::BodyExt;
+    use pledge_domain::{DisplayName, OrgName, OrgView, PhoneNumber};
+    use pledge_inference::HeuristicMockClient;
+    use pledge_store::JsonFileStore;
+    use pledge_transport::StdoutTransport;
+    use tower::ServiceExt;
+
+    use super::router;
+    use crate::AppService;
+
+    #[tokio::test]
+    async fn org_view_endpoint_returns_live_snapshot_and_rejects_unknown_org() {
+        let service = AppService::new(
+            Arc::new(HeuristicMockClient),
+            Arc::new(JsonFileStore::in_memory()),
+            Arc::new(StdoutTransport),
+        );
+        let org = service
+            .create_organisation(OrgName::parse("Acme Nordic").expect("org name"))
+            .await
+            .expect("create org");
+        let phone = PhoneNumber::parse("+46701112233").expect("phone");
+        service
+            .enroll_user(
+                &org.id,
+                phone.clone(),
+                DisplayName::parse("Alice").expect("name"),
+                true,
+            )
+            .await
+            .expect("enroll");
+
+        let app = router(service);
+
+        let ok_resp = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri(format!("/api/v1/orgs/{}/view", org.id))
+                    .body(Body::empty())
+                    .expect("req"),
+            )
+            .await
+            .expect("resp");
+        assert_eq!(ok_resp.status(), StatusCode::OK);
+        let body = ok_resp
+            .into_body()
+            .collect()
+            .await
+            .expect("body")
+            .to_bytes();
+        let view: OrgView = serde_json::from_slice(&body).expect("json");
+        assert_eq!(view.org.name.as_str(), "Acme Nordic");
+        assert_eq!(view.users.len(), 1);
+        assert_eq!(view.users[0].display_name.as_str(), "Alice");
+
+        let missing_resp = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/orgs/ORG-ZZZZ/view")
+                    .body(Body::empty())
+                    .expect("req"),
+            )
+            .await
+            .expect("resp");
+        assert_eq!(missing_resp.status(), StatusCode::NOT_FOUND);
+
+        let bad_resp = app
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/orgs/ORG-BAD!ID/view")
+                    .body(Body::empty())
+                    .expect("req"),
+            )
+            .await
+            .expect("resp");
+        assert_eq!(bad_resp.status(), StatusCode::BAD_REQUEST);
     }
 }

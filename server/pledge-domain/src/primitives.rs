@@ -53,6 +53,8 @@ pub enum PrimitiveError {
     InvalidOrgId(String),
     #[error("invalid user ID (expected 1..=24 alphanumeric chars, optional USR- prefix): {0}")]
     InvalidUserId(String),
+    #[error("poll interval {0}s out of range (expected 1..=60s)")]
+    InvalidPollInterval(u64),
 }
 
 fn parse_bounded_text(

@@ -4,8 +4,9 @@ use chrono::Utc;
 use pledge_domain::{
     Adjustment, AdjustmentChoice, ClarificationRound, Command, CommitmentId, CommitmentRecord,
     DialogContext, DisplayName, Forecast, HistoryLimit, LearningTrace, Likelihood, OrgId, OrgName,
-    Organisation, OutcomeStatus, OwnerName, PhoneNumber, PrimitiveError, ProposalText,
-    ProviderMessageId, Session, SessionState, SmsBody, TopicLabel, User, UserId, build_model_input,
+    OrgStats, OrgView, Organisation, OutcomeStatus, OwnerName, PhoneNumber, PrimitiveError,
+    ProposalText, ProviderMessageId, Session, SessionState, SmsBody, TopicLabel, User, UserId,
+    build_model_input,
 };
 use pledge_inference::{FallbackSmsComposer, InferenceError, ModelClient, SmsComposer};
 use pledge_store::{Store, StoreError};
@@ -140,6 +141,55 @@ impl AppService {
     /// Lists all users belonging to an `Organisation`.
     pub async fn list_org_users(&self, org_id: &OrgId) -> Result<Vec<User>, ServiceError> {
         Ok(self.store.list_org_users(org_id).await?)
+    }
+
+    /// Builds a live read-only snapshot of an `Organisation` (members, open/closed commitments, stats).
+    pub async fn org_view(&self, org_id: &OrgId) -> Result<Option<OrgView>, ServiceError> {
+        let Some(org) = self.store.get_org(org_id).await? else {
+            return Ok(None);
+        };
+        let mut users = self.store.list_org_users(org_id).await?;
+        users.sort_by(|a, b| a.display_name.as_str().cmp(b.display_name.as_str()));
+
+        let mut open_commitments = self.store.list_open_org_commitments(org_id).await?;
+        open_commitments.sort_by_key(|c| std::cmp::Reverse(c.created_at));
+
+        let mut closed: Vec<CommitmentRecord> = self
+            .store
+            .list_all_closed_commitments()
+            .await?
+            .into_iter()
+            .filter(|c| c.org_id.as_ref() == Some(org_id))
+            .collect();
+        closed.sort_by_key(|c| std::cmp::Reverse(c.observed_at.unwrap_or(c.created_at)));
+
+        let mut stats = OrgStats {
+            open_count: open_commitments.len(),
+            closed_count: closed.len(),
+            ..OrgStats::default()
+        };
+        for record in &closed {
+            match &record.outcome {
+                OutcomeStatus::DeliveredOnTime => stats.on_time_count += 1,
+                OutcomeStatus::DeliveredLate { .. } | OutcomeStatus::DeliveredWithRework { .. } => {
+                    stats.late_count += 1;
+                }
+                OutcomeStatus::Missed { .. } => stats.missed_count += 1,
+                OutcomeStatus::Open | OutcomeStatus::Cancelled => {}
+            }
+            if record.to_learning_trace().is_some() {
+                stats.learning_trace_count += 1;
+            }
+        }
+
+        closed.truncate(10);
+        Ok(Some(OrgView {
+            org,
+            users,
+            open_commitments,
+            recent_closed: closed,
+            stats,
+        }))
     }
 
     /// Vonage webhook idempotency check: returns `true` if `message_uuid` is new, `false` if duplicate.

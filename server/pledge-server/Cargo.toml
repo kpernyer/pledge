@@ -20,6 +20,7 @@ pledge-domain.workspace = true
 pledge-inference.workspace = true
 pledge-store.workspace = true
 pledge-transport.workspace = true
+reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

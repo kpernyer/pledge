@@ -5,12 +5,13 @@ use std::sync::Arc;
 
 use clap::{Parser, Subcommand, ValueEnum};
 use pledge_domain::{
-    EndpointUrl, ModelName, PhoneNumber, RequestTimeout, SamplingTemperature, SmsSender,
+    DisplayName, EndpointUrl, ModelName, OrgId, OrgName, PhoneNumber, PollInterval, RequestTimeout,
+    SamplingTemperature, SmsSender,
 };
 use pledge_inference::{
     HeuristicMockClient, ModelClient, OpenAiCompatClient, OpenAiCompatConfig, SmsComposer,
 };
-use pledge_server::{AppService, http};
+use pledge_server::{AppService, http, org_cli};
 use pledge_store::{JsonFileStore, Store, TursoStore};
 use pledge_transport::{
     StdoutTransport, Transport, VonageAuth, VonageChannel, VonageConfig, VonageMessagesClient,
@@ -138,6 +139,50 @@ enum SubCommand {
         #[arg(long)]
         output: Option<PathBuf>,
     },
+    /// Manage mini-organisations and open a live terminal org view against a running `pledge serve`.
+    Org {
+        /// Base URL of the running `pledge serve` HTTP server.
+        #[arg(
+            long,
+            env = "PLEDGE_SERVER_URL",
+            default_value = "http://127.0.0.1:3001"
+        )]
+        server: String,
+
+        #[command(subcommand)]
+        action: OrgAction,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+enum OrgAction {
+    /// Create a new mini-organisation on the running server.
+    Create {
+        /// Organisation display name (e.g. `"Acme Nordic"`).
+        name: String,
+    },
+    /// Join an existing mini-organisation by phone number and display name.
+    Join {
+        /// Organisation code (e.g. `ORG-5347`).
+        org_id: String,
+        /// E.164 phone number (e.g. `+46701234567`).
+        #[arg(long)]
+        phone: String,
+        /// Your display name in the team (e.g. `"Alice"`).
+        #[arg(long)]
+        name: String,
+    },
+    /// Open a live auto-refreshing terminal dashboard for an organisation.
+    Watch {
+        /// Organisation code (e.g. `ORG-5347`).
+        org_id: String,
+        /// Refresh interval in seconds (`1..=60`).
+        #[arg(long, default_value_t = 2)]
+        interval_secs: u64,
+        /// Render one snapshot and exit instead of watching continuously.
+        #[arg(long)]
+        once: bool,
+    },
 }
 
 #[tokio::main]
@@ -146,8 +191,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Cli::parse();
 
     let filter = match cli.command {
-        // Keep the interactive SMS simulator clean from RUST_LOG=info noise in .env.
-        SubCommand::Sim { .. } | SubCommand::ExportTraces { .. } => {
+        // Keep interactive CLI commands clean from RUST_LOG=info noise in .env.
+        SubCommand::Sim { .. } | SubCommand::ExportTraces { .. } | SubCommand::Org { .. } => {
             EnvFilter::try_from_env("PLEDGE_SIM_LOG").unwrap_or_else(|_| EnvFilter::new("warn"))
         }
         SubCommand::Serve { .. } => {
@@ -155,6 +200,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     };
     tracing_subscriber::fmt().with_env_filter(filter).init();
+
+    // `pledge org ...` talks to the running HTTP server so it never contends with TursoDB's file lock.
+    if let SubCommand::Org { server, action } = cli.command {
+        return run_org_command(&server, action).await;
+    }
 
     let (model, composer): (Arc<dyn ModelClient>, Arc<dyn SmsComposer>) = match cli.model_backend {
         ModelBackend::Mock => {
@@ -229,8 +279,52 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 AppService::with_composer(model, composer, store, Arc::new(StdoutTransport));
             export_traces_cli(&service, output).await?;
         }
+        SubCommand::Org { .. } => unreachable!("handled before opening local store"),
     }
 
+    Ok(())
+}
+
+async fn run_org_command(
+    raw_server: &str,
+    action: OrgAction,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let server_url = EndpointUrl::parse(raw_server)?;
+    match action {
+        OrgAction::Create { name } => {
+            let org_name = OrgName::parse(&name)?;
+            let org = org_cli::create_org_remote(&server_url, &org_name).await?;
+            println!("Created organisation {} ({})", org.name, org.id);
+            println!(
+                "Teammates can join via SMS/WhatsApp (`JOIN {} <Name>`) or CLI (`pledge org join {} --phone +... --name <Name>`).",
+                org.id, org.id
+            );
+        }
+        OrgAction::Join {
+            org_id,
+            phone,
+            name,
+        } => {
+            let org_id = OrgId::parse(&org_id)?;
+            let phone = PhoneNumber::parse(&phone)?;
+            let display_name = DisplayName::parse(&name)?;
+            let user =
+                org_cli::join_org_remote(&server_url, &org_id, &phone, &display_name).await?;
+            println!(
+                "Joined {} as {} ({}) — VERIFIED",
+                user.org_id, user.display_name, user.phone
+            );
+        }
+        OrgAction::Watch {
+            org_id,
+            interval_secs,
+            once,
+        } => {
+            let org_id = OrgId::parse(&org_id)?;
+            let interval = PollInterval::from_secs(interval_secs)?;
+            org_cli::watch_org_remote(&server_url, &org_id, interval, once).await?;
+        }
+    }
     Ok(())
 }
 
