@@ -20,11 +20,17 @@ ai-first: true
 3. **Smart Dialog Defaults & Multi-Topic Memory (`DialogContext` & `ParkedTopic`):**
    - Suggest concrete owners from recent ledger history (`you, <recent owner>, or someone else`), offer calendar-aware upcoming dates, and assume by default that "done" means the receiving party confirms OK.
    - Persist up to 5 parked live topics per phone (`Session.parked_topics`), acknowledge stale drafts (>10 min idle), and answer natural memory questions (*"What is cooking?"*, *"What commitments have I made recently"*) directly from TursoDB without polluting active drafts.
-4. **Vonage Channel Support & Live Trace Export:** Add typed `VonageChannel` (`sms` | `whatsapp`) for zero-cost 2-way Vonage Messages Sandbox demos alongside production SMS, and expose `GET /api/v1/traces` on `pledge-server` so anonymized learning traces can be exported live while the server holds the TursoDB file lock.
+4. **Mini-Organisation Shared Memory & Continuous Learning:** Introduce `Organisation` (`OrgId`, `OrgName`) and `User` (`UserId`, `DisplayName`, uniquely identified by E.164 `PhoneNumber`) persisted in TursoDB (`organisations`, `users` tables). Teammates onboard via `CREATE <Org Name> | <Your Name>` / `JOIN <ORG-ID> <Your Name>` (or `/api/v1/orgs` admin API), share commitment history and teammate owner suggestions, can close org commitments from any member phone, and feed real closed outcomes into both future forecasts and anonymized `GET /api/v1/traces` exports for continuous model calibration.
+5. **Vonage Authentication, Security & Reliability Best Practices:**
+   - **E.164 identity & proof of possession:** Strict `PhoneNumber` normalization; inbound Vonage webhooks verify phone ownership on org join.
+   - **Webhook JWT verification (`VONAGE_SIGNATURE_SECRET`):** Pure-Rust HS256 JWT + SHA-256 `payload_hash` verification over the raw request body (`verify_vonage_webhook_jwt`).
+   - **Outbound auth:** Supports Vonage Application Bearer JWT and HTTP Basic (`VONAGE_API_KEY` / `VONAGE_API_SECRET`) over `rustls` TLS.
+   - **Idempotency:** Deduplicates Vonage webhook retries by `message_uuid` in TursoDB (`processed_messages` table).
+   - **Compliance & Sandbox UX:** `STOP` / `START` opt-out enforcement per user, `VonageChannel` (`sms` | `whatsapp` sandbox), and friendly greeting on Vonage Sandbox join phrases.
 
 ## Verification
-- Verified end-to-end live 2-way loop on mobile via Vonage Messages Sandbox (`VONAGE_CHANNEL=whatsapp`) + Tailscale Funnel + local `Qwen3.5-4B` (`mlx_lm.server`) + pure-Rust TursoDB (`pledge.db`), including mid-thread outcome closure (`DONE C-C419`), second-topic confirmation (`C-5B90`), and live anonymized trace export via `GET /api/v1/traces`.
-- All 42 workspace tests (`pledge-domain`, `pledge-inference`, `pledge-server`, `pledge-store`, `pledge-transport`), `cargo fmt --check`, and `cargo clippy -- -D warnings` pass.
+- Verified end-to-end live 2-way multi-user loop across two real mobile devices (WhatsApp + WhatsApp Business) via Vonage Messages Sandbox (`VONAGE_CHANNEL=whatsapp`) + Tailscale Funnel + local `Qwen3.5-4B` (`mlx_lm.server`) + pure-Rust TursoDB (`pledge.db`): both users verified in a shared mini-organisation, mid-thread outcome closure (`DONE C-C419`), second-topic confirmation (`C-5B90`), and live anonymized trace export via `GET /api/v1/traces`.
+- All 46 workspace tests (`pledge-domain`, `pledge-inference`, `pledge-server`, `pledge-store`, `pledge-transport`), `cargo fmt --check`, and `cargo clippy -- -D warnings` pass.
 
 ## Related
 - [[Pledge]]

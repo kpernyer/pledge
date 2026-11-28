@@ -22,7 +22,16 @@ Pledge is a self-hosted Rust system that turns any phone into a blunt, private c
    - `success_likelihood` (`high` | `medium` | `low` | `out_of_scope`)
    - `primary_risks` (up to 3 risk drivers grounded in the input)
    - `recommended_adjustments` (concrete changes that respect fixed constraints like immovable regulatory deadlines)
-3. **Closed-loop continuous learning:** Reply `YES` to lock in the original promise (`#C-XXXX`). Later, text `DONE`, `LATE`, or `MISSED`. Every closed commitment feeds both future forecasts *and* `pledge export-traces`—exporting anonymized JSONL traces to continuously calibrate and retrain the local 4B model against real outcomes.
+3. **Mini-organisation with shared, continuously learning memory:** Multiple teammates (`User`s identified by E.164 phone number) join the same `Organisation` (`CREATE <Org Name> | <Your Name>` / `JOIN ORG-XXXX <Your Name>`). Every teammate shares the organisation's commitment history, gets automatic teammate owner suggestions (*"you, Hans, or someone else"*), and can close commitments (`DONE` / `LATE` / `MISSED`) from any member's phone. Every closed outcome updates shared TursoDB memory for future forecasts *and* exports as an anonymized trace (`GET /api/v1/traces` or `pledge export-traces`) to continuously calibrate and retrain the local 4B model.
+
+### Vonage Authentication & Security Best Practices
+
+Pledge follows **Vonage Messages API v1** security and reliability best practices:
+- **E.164 phone identity:** Every sender/recipient is parsed and normalized at the system boundary (`PhoneNumber`, pure E.164 digits); inbound webhook receipt proves phone possession when joining an organisation.
+- **Webhook authenticity (`VONAGE_SIGNATURE_SECRET`):** Pure-Rust **HS256 JWT** verification (`Authorization: Bearer <jwt>`) with **SHA-256 `payload_hash`** verification over the raw request body (`verify_vonage_webhook_jwt`).
+- **Outbound auth:** Supports both Vonage Application **Bearer JWT** (production) and **HTTP Basic** (`VONAGE_API_KEY` + `VONAGE_API_SECRET`) over TLS (`rustls`).
+- **Webhook idempotency:** Deduplicates Vonage webhook retries by `message_uuid` in pure-Rust TursoDB (`processed_messages` table) so retries never double-log commitments or double-send replies.
+- **Messaging compliance:** Built-in `STOP` / `START` opt-out handling persisted per user (`opted_out` flag) plus graceful handling of Vonage Sandbox join phrases.
 
 ## Why It Matters
 
@@ -60,7 +69,7 @@ flowchart LR
 ```bash
 just explain        # Print system map and available commands
 just build          # Build the Rust workspace
-just test           # Run cargo fmt --check, clippy (-D warnings), and all 42 tests
+just test           # Run cargo fmt --check, clippy (-D warnings), and all 46 tests
 just clean          # Clean Cargo build artifacts and temporary eval results
 just sim            # Interactive local SMS simulator (uses PLEDGE_MODEL_BACKEND from .env)
 just sim-local      # Interactive SMS simulator against local Qwen3.5-4B (127.0.0.1:8080)
