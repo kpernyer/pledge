@@ -51,3 +51,5 @@ The Mac login agent `ai.pledge.distil-capacity-watch` checks the 128-row capacit
 Requested alongside the capacity check, using the original full dataset f4a5c76f-22d5-454e-81dc-1f3a654eda18 for two epochs with frozen D5 for evaluation. The fresh quote is $0.12 for 452,150 training tokens. Available credit before submission was $199.97.
 
 Distil accepted [6d075f5f-c0d2-4d6d-82ae-453af71d2e07](https://app.distillabs.ai/slms/6d075f5f-c0d2-4d6d-82ae-453af71d2e07) at 20:02 UTC. [Full-run monitor](full-server-watch/status.json)
+
+The full cloud retry [61369a9e](https://app.distillabs.ai/slms/61369a9e-d817-4aa2-9f3b-16a9f73f01d6) reached JOB_SUCCESS on November 28. The monitor recorded success at 22:58 CET. Scored all 189 downloaded predictions against frozen D5 by prompt and reference. Exact labels 113/189, local base 109/189, local adapter 107/189. Clarification 42/102, accepted bands 71/87, valid three-field structure 183/189, low forecast high 0/30. [Per-run comparison](evaluation/comparison.json)

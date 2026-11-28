@@ -19,6 +19,9 @@ Raw per-row predictions and confusion matrices saved locally in `model/eval/resu
 | **B4a: `eevo-1.4` SystemOne** | 74.1% | 48.3% | 96.1% / 84.8% | 0.0% (0/30) | N/A (prob) | 258 / 561 ms | **$0.024** | Cloud |
 | **B4b: `eevo-1.4` Consequence** | 70.4% | 52.9% | 85.3% / 82.1% | 0.0% (0/30) | N/A (prob) | 277 / 413 ms | **$0.041** | Cloud |
 | **S1: Qwen3.5-4B, first local LoRA** | 56.6% | 78.2% | 38.2% / 54.9% | 0.0% (0/30) | 96.8% | local | **$0.000** | **Local** |
+| **Qwen3.5-4B, first Distil cloud run** | **59.8%** | **81.6%** | 41.2% / 57.9% | 0.0% (0/30) | 96.8% | — | — | Cloud |
+
+The cloud run trained on the original 300 examples and matched 113 of 189 frozen D5 labels. It correctly flagged 42 of 102 cases needing clarification. These counts provide a baseline for testing a reduced feature set on the same cases. [Per-case comparison](../training/iteration-1/evaluation/row-comparison.jsonl) · [Confusion matrix](../training/iteration-1/evaluation/comparison.json)
 
 The first adapter matched 107 of 189 labels. The base model matched 109. The adapter recognized 39 of 102 cases requiring clarification and produced six malformed JSON answers. Keep the base model as the local reference. [First training results](../training/iteration-1/local-eval/results.md)
 

@@ -1,0 +1,51 @@
+{
+  "dataset_sha256": "2c7b1fe6df340018cb908e6b6a2f5822292fd3cf341716988b8db102cb294fbc",
+  "n": 189,
+  "base_correct": 109,
+  "tuned_correct": 113,
+  "matrix": {
+    "out_of_scope": {
+      "out_of_scope": 42,
+      "high": 24,
+      "low": 25,
+      "medium": 11
+    },
+    "low": {
+      "medium": 8,
+      "low": 22
+    },
+    "medium": {
+      "medium": 19,
+      "high": 2,
+      "low": 1,
+      "out_of_scope": 1
+    },
+    "high": {
+      "high": 30,
+      "medium": 4
+    }
+  },
+  "pilot": {
+    "n": 150,
+    "base_correct": 81,
+    "tuned_correct": 80
+  },
+  "top_up": {
+    "n": 39,
+    "base_correct": 28,
+    "tuned_correct": 33
+  },
+  "accepted": {
+    "n": 87,
+    "base_correct": 69,
+    "tuned_correct": 71
+  },
+  "clarification": {
+    "n": 102,
+    "base_correct": 40,
+    "tuned_correct": 42
+  },
+  "schema_valid": 183,
+  "contract_valid": 183,
+  "low_to_high": 0
+}
