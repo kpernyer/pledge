@@ -7,7 +7,8 @@ use thiserror::Error;
 
 pub use stdout::StdoutTransport;
 pub use vonage::{
-    VonageAuth, VonageConfig, VonageInboundWebhook, VonageMessagesClient, VonageStatusWebhook,
+    VonageAuth, VonageChannel, VonageConfig, VonageInboundWebhook, VonageMessagesClient,
+    VonageStatusWebhook,
 };
 
 #[derive(Debug, Error)]

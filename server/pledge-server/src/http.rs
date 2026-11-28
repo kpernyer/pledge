@@ -5,7 +5,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use pledge_domain::{Forecast, PhoneNumber, ProposalText};
+use pledge_domain::{Forecast, LearningTrace, PhoneNumber, ProposalText};
 use pledge_transport::{VonageInboundWebhook, VonageStatusWebhook};
 use serde::{Deserialize, Serialize};
 use tower_http::trace::TraceLayer;
@@ -20,6 +20,7 @@ pub fn router(service: AppService) -> Router {
         .route("/webhooks/vonage/inbound", post(vonage_inbound))
         .route("/webhooks/vonage/status", post(vonage_status))
         .route("/api/v1/forecast", post(direct_forecast))
+        .route("/api/v1/traces", get(export_traces))
         .layer(TraceLayer::new_for_http())
         .with_state(service)
 }
@@ -100,6 +101,13 @@ async fn direct_forecast(
         ProposalText::parse(&req.proposal).map_err(|e| HttpError::BadRequest(e.to_string()))?;
     let forecast = svc.forecast_direct(phone.as_ref(), &proposal).await?;
     Ok(Json(forecast))
+}
+
+async fn export_traces(
+    State(svc): State<AppService>,
+) -> Result<Json<Vec<LearningTrace>>, HttpError> {
+    let traces = svc.export_learning_traces().await?;
+    Ok(Json(traces))
 }
 
 enum HttpError {

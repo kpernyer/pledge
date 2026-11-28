@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **Vonage WhatsApp Sandbox channel (`VonageChannel`):** Added `VONAGE_CHANNEL=sms|whatsapp` so free 2-way Vonage Messages Sandbox testing works alongside production SMS.
+- **Live trace export API (`GET /api/v1/traces`):** Exposes anonymized closed-commitment learning traces over HTTP while `pledge serve` holds the TursoDB lock.
 - **Multi-topic live drafts & natural memory questions:** Users can keep up to 5 live topics persisted in TursoDB (`Session.parked_topics`), switch topics naturally (e.g., Oslo Bank ↔ Nordea), and ask natural questions like *"What is cooking?"* or *"What commitments have I made recently"* without polluting any active draft.
 - **Pure-Rust TursoDB persistence (`TursoStore`):** Added `turso` (`0.9.0-pre.6`) SQLite-compatible embedded database (`server/data/pledge.db`) as the default persistence backend for SMS sessions and commitment memory (keeping `JsonFileStore` for `.json` paths and in-memory tests).
 - **Stale-session heads-up:** Pending drafts older than 10 minutes (`STALE_SESSION_MINUTES`) are explicitly acknowledged before continuing instead of silently merging unrelated new messages.

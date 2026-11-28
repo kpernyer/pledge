@@ -15,11 +15,39 @@ pub enum VonageAuth {
     Basic { api_key: String, api_secret: String },
 }
 
+/// Supported Vonage Messages API v1 channels (`sms` for production SMS, `whatsapp` for 2-way sandbox).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum VonageChannel {
+    #[default]
+    Sms,
+    Whatsapp,
+}
+
+impl VonageChannel {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Sms => "sms",
+            Self::Whatsapp => "whatsapp",
+        }
+    }
+
+    #[must_use]
+    pub const fn transport_name(self) -> &'static str {
+        match self {
+            Self::Sms => "vonage-messages-sms",
+            Self::Whatsapp => "vonage-messages-whatsapp",
+        }
+    }
+}
+
 /// Validated configuration for the Vonage Messages API client.
 #[derive(Debug, Clone)]
 pub struct VonageConfig {
     /// Base URL, e.g. `https://api.nexmo.com` (production) or `https://messages-sandbox.nexmo.com` (sandbox).
     pub base_url: EndpointUrl,
+    /// Messaging channel (`sms` or `whatsapp`).
+    pub channel: VonageChannel,
     /// Sender phone number (2-way) or alphanumeric sender ID (1-way, e.g. `"Vonage APIs"` / `"Pledge"`).
     pub from_sender: SmsSender,
     pub auth: VonageAuth,
@@ -59,14 +87,14 @@ struct VonageSmsResponse {
 #[async_trait]
 impl Transport for VonageMessagesClient {
     fn transport_name(&self) -> &'static str {
-        "vonage-messages-sms"
+        self.config.channel.transport_name()
     }
 
     async fn send(&self, msg: OutboundMessage) -> Result<MessageReceipt, TransportError> {
         let url = self.config.base_url.join_path("/v1/messages");
         let payload = VonageSmsRequest {
             message_type: "text",
-            channel: "sms",
+            channel: self.config.channel.as_str(),
             from: self.config.from_sender.as_str(),
             to: msg.to.as_str(),
             text: msg.body.as_str(),

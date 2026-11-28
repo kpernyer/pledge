@@ -13,7 +13,7 @@ use pledge_inference::{
 use pledge_server::{AppService, http};
 use pledge_store::{JsonFileStore, Store, TursoStore};
 use pledge_transport::{
-    StdoutTransport, Transport, VonageAuth, VonageConfig, VonageMessagesClient,
+    StdoutTransport, Transport, VonageAuth, VonageChannel, VonageConfig, VonageMessagesClient,
 };
 use tokio::net::TcpListener;
 use tracing::info;
@@ -75,6 +75,21 @@ enum ModelBackend {
     OpenaiCompat,
 }
 
+#[derive(ValueEnum, Clone, Copy, Debug)]
+enum CliVonageChannel {
+    Sms,
+    Whatsapp,
+}
+
+impl From<CliVonageChannel> for VonageChannel {
+    fn from(value: CliVonageChannel) -> Self {
+        match value {
+            CliVonageChannel::Sms => Self::Sms,
+            CliVonageChannel::Whatsapp => Self::Whatsapp,
+        }
+    }
+}
+
 #[derive(Subcommand, Debug)]
 enum SubCommand {
     /// Start the HTTP server exposing Vonage Messages API webhooks and `/api/v1/forecast`.
@@ -86,6 +101,10 @@ enum SubCommand {
         /// Vonage Messages API base URL (`https://api.nexmo.com` or `https://messages-sandbox.nexmo.com`).
         #[arg(long, env = "VONAGE_BASE_URL", default_value = "https://api.nexmo.com")]
         vonage_base_url: String,
+
+        /// Vonage Messages API channel (`sms` or `whatsapp` for the free 2-way Messages Sandbox).
+        #[arg(long, env = "VONAGE_CHANNEL", default_value = "sms")]
+        vonage_channel: CliVonageChannel,
 
         /// Vonage sender phone number (E.164). If omitted, replies print to stdout.
         #[arg(long, env = "VONAGE_FROM_NUMBER")]
@@ -164,6 +183,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         SubCommand::Serve {
             bind,
             vonage_base_url,
+            vonage_channel,
             vonage_from,
             vonage_jwt,
             vonage_api_key,
@@ -171,6 +191,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         } => {
             let transport = build_transport(
                 &vonage_base_url,
+                vonage_channel.into(),
                 vonage_from,
                 vonage_jwt,
                 vonage_api_key,
@@ -234,6 +255,7 @@ fn non_empty(value: Option<String>) -> Option<String> {
 
 fn build_transport(
     base_url: &str,
+    channel: VonageChannel,
     from_number: Option<String>,
     jwt: Option<String>,
     api_key: Option<String>,
@@ -258,6 +280,7 @@ fn build_transport(
 
     let client = VonageMessagesClient::new(VonageConfig {
         base_url: EndpointUrl::parse(base_url)?,
+        channel,
         from_sender: SmsSender::parse(&from_raw)?,
         auth,
         timeout: RequestTimeout::DEFAULT_TRANSPORT,

@@ -349,6 +349,18 @@ async fn http_health_and_forecast_positive_contracts() {
         .unwrap();
     assert_eq!(health_resp.status(), StatusCode::OK);
 
+    let traces_resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/v1/traces")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(traces_resp.status(), StatusCode::OK);
+
     let forecast_resp = app
         .oneshot(
             Request::builder()

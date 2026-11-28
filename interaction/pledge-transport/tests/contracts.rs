@@ -1,8 +1,8 @@
 use axum::{Json, Router, http::StatusCode, routing::post};
 use pledge_domain::{EndpointUrl, PhoneNumber, RequestTimeout, SmsBody, SmsSender};
 use pledge_transport::{
-    OutboundMessage, StdoutTransport, Transport, TransportError, VonageAuth, VonageConfig,
-    VonageInboundWebhook, VonageMessagesClient, VonageStatusWebhook,
+    OutboundMessage, StdoutTransport, Transport, TransportError, VonageAuth, VonageChannel,
+    VonageConfig, VonageInboundWebhook, VonageMessagesClient, VonageStatusWebhook,
 };
 use serde_json::{Value, json};
 use tokio::net::TcpListener;
@@ -49,6 +49,7 @@ async fn vonage_client_sends_messages_api_v1_sms_and_parses_uuid() {
     let base_url = spawn_mock_vonage(app).await;
     let client = VonageMessagesClient::new(VonageConfig {
         base_url,
+        channel: VonageChannel::Sms,
         from_sender: SmsSender::parse("+46700000000").unwrap(),
         auth: VonageAuth::BearerJwt("test-jwt-token".to_string()),
         timeout: RequestTimeout::DEFAULT_TRANSPORT,
@@ -67,6 +68,46 @@ async fn vonage_client_sends_messages_api_v1_sms_and_parses_uuid() {
 }
 
 #[tokio::test]
+async fn vonage_client_supports_whatsapp_sandbox_channel() {
+    let app = Router::new().route(
+        "/v1/messages",
+        post(|Json(body): Json<Value>| async move {
+            assert_eq!(body["channel"], "whatsapp");
+            assert_eq!(body["message_type"], "text");
+            assert_eq!(body["from"], "14157386102");
+            assert_eq!(body["to"], "46701234567");
+            (
+                StatusCode::ACCEPTED,
+                Json(json!({ "message_uuid": "wa-uuid-456" })),
+            )
+        }),
+    );
+
+    let base_url = spawn_mock_vonage(app).await;
+    let client = VonageMessagesClient::new(VonageConfig {
+        base_url,
+        channel: VonageChannel::Whatsapp,
+        from_sender: SmsSender::parse("14157386102").unwrap(),
+        auth: VonageAuth::Basic {
+            api_key: "key".to_string(),
+            api_secret: "secret".to_string(),
+        },
+        timeout: RequestTimeout::DEFAULT_TRANSPORT,
+    })
+    .unwrap();
+
+    assert_eq!(client.transport_name(), "vonage-messages-whatsapp");
+    let receipt = client
+        .send(OutboundMessage {
+            to: PhoneNumber::parse("+46701234567").unwrap(),
+            body: SmsBody::parse("Hello via WhatsApp Sandbox").unwrap(),
+        })
+        .await
+        .unwrap();
+    assert_eq!(receipt.provider_message_id.as_str(), "wa-uuid-456");
+}
+
+#[tokio::test]
 async fn vonage_client_negative_rejects_provider_error_and_blank_uuid() {
     // 1. Upstream 401 Unauthorized -> TransportError::ProviderRejected
     let unauthorized_app = Router::new().route(
@@ -76,6 +117,7 @@ async fn vonage_client_negative_rejects_provider_error_and_blank_uuid() {
     let base_url = spawn_mock_vonage(unauthorized_app).await;
     let client = VonageMessagesClient::new(VonageConfig {
         base_url,
+        channel: VonageChannel::Sms,
         from_sender: SmsSender::parse("Vonage APIs").unwrap(),
         auth: VonageAuth::Basic {
             api_key: "bad".to_string(),
@@ -108,6 +150,7 @@ async fn vonage_client_negative_rejects_provider_error_and_blank_uuid() {
     let base_url = spawn_mock_vonage(empty_uuid_app).await;
     let client = VonageMessagesClient::new(VonageConfig {
         base_url,
+        channel: VonageChannel::Sms,
         from_sender: SmsSender::parse("Pledge").unwrap(),
         auth: VonageAuth::BearerJwt("tok".to_string()),
         timeout: RequestTimeout::DEFAULT_TRANSPORT,
