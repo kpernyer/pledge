@@ -33,6 +33,7 @@ ai-first: true
 - [[ADR-003 — Strict Semantic Types and Property Testing]] — Why we ban stringly-typed APIs, anonymous intervals, and untyped semantic numbers
 - [[ADR-004 — Forgiving Multi-Turn Dialog and Continuous Learning Loop]] — 3-turn SMS clarification state machine and closed-loop trace export for local model retraining
 - [[ADR-005 — Commitment Evidence and Outcome Learning]] — Proposed separation of promise recognition, clarification and delivery forecasting after iteration one
+- [[ADR-006 — Pure-Rust TursoDB Memory and Conversational Voice Layer]] — Pure-Rust TursoDB default store, `SmsComposer` voice layer, multi-topic live drafts, `VonageChannel` sandbox 2-way, and live `GET /api/v1/traces`
 
 ## Boards & Daily
 - [[Hackathon Board]] — Kanban board for Macathon deliverables

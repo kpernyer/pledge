@@ -9,8 +9,8 @@ ai-first: true
 # Critical Facts
 
 - **Project:** Pledge — private, local-model commitment reality-check over SMS (Macathon hackathon project).
-- **Stack:** Rust 2024 Cargo workspace (`pledge-domain`, `pledge-inference`, `pledge-transport`, `pledge-store`, `pledge-server`), Axum 0.8, `proptest`.
-- **Model:** Distilled `Qwen3.5-4B` (`model/training/scope.md`) served locally via OpenAI-compatible `/v1/chat/completions` (`mlx_lm.server`, `llama-server`, Ollama, vLLM).
-- **Messaging:** Vonage Messages API v1 (SMS) behind transport-agnostic `Transport` trait.
+- **Stack:** Rust 2024 Cargo workspace (`pledge-domain`, `pledge-inference`, `pledge-transport`, `pledge-store`, `pledge-server`), Axum 0.8, pure-Rust TursoDB (`turso 0.9`, `server/data/pledge.db`), `proptest`.
+- **Model & Voice:** Local `Qwen3.5-4B` (`model/training/scope.md`) served via OpenAI-compatible `/v1/chat/completions` (`mlx_lm.server`, `llama-server`, Ollama, vLLM), with separate `ModelClient` (strict 3-field JSON) and `SmsComposer` (natural SMS voice + deterministic fallback).
+- **Messaging:** Vonage Messages API v1 (`VonageChannel::Sms` | `VonageChannel::Whatsapp` sandbox) behind transport-agnostic `Transport` trait, with persisted multi-topic drafts and live `GET /api/v1/traces`.
 - **Schema Lock:** Exact 3-field JSON (`success_likelihood`, `primary_risks` <= 3, `recommended_adjustments`). No `decision` field.
 - **Code Standards:** Root `AGENTS.md` — no stringly-typed semantics, no anonymous intervals, no untyped semantic numbers, mandatory negative + property tests.

@@ -46,8 +46,8 @@ flowchart LR
 | Directory | System | Purpose |
 |---|---|---|
 | [`VAULT/`](VAULT/index.md) | **Knowledge Base** | Living Obsidian vault (ADRs, architecture, benchmarks, kanban) |
-| [`interaction/`](interaction/README.md) | **Interaction** | Channel-agnostic `Transport` trait, Vonage Messages API v1 (SMS), stdout sim |
-| [`server/`](server/README.md) | **Server** | Strict semantic domain types (`pledge-domain`), ledger (`pledge-store`), Axum webhooks & CLI (`pledge-server`) |
+| [`interaction/`](interaction/README.md) | **Interaction** | Channel-agnostic `Transport` trait, Vonage Messages API v1 (`sms` & `whatsapp` sandbox), stdout sim |
+| [`server/`](server/README.md) | **Server** | Strict semantic domain types (`pledge-domain`), pure-Rust TursoDB memory (`pledge-store`), Axum webhooks, live traces API & CLI (`pledge-server`) |
 | [`model/`](model/README.md) | **Model** | Local inference (`inference/`), Distil training (`training/`), datasets (`data/train/`, `data/test/`), evaluation (`eval/`) |
 | [`docs/PITCH.md`](docs/PITCH.md) | **Storytelling** | 2-minute hackathon pitch & 60-second live demo script |
 | [`Justfile`](Justfile) | **Task Runner** | One-word commands (`just explain`, `just build`, `just test`, `just clean`, `just sim`, `just serve`, `just bench`) |
@@ -60,10 +60,11 @@ flowchart LR
 ```bash
 just explain        # Print system map and available commands
 just build          # Build the Rust workspace
-just test           # Run cargo fmt --check, clippy (-D warnings), and all 31 tests
+just test           # Run cargo fmt --check, clippy (-D warnings), and all 42 tests
 just clean          # Clean Cargo build artifacts and temporary eval results
-just sim            # Interactive local SMS simulator (no Vonage needed)
-just serve          # Start the Axum server (Vonage webhooks + /api/v1/forecast)
+just sim            # Interactive local SMS simulator (uses PLEDGE_MODEL_BACKEND from .env)
+just sim-local      # Interactive SMS simulator against local Qwen3.5-4B (127.0.0.1:8080)
+just serve          # Start the Axum server (Vonage webhooks, /api/v1/forecast, /api/v1/traces)
 just export-traces  # Export closed SMS outcomes as JSONL for continuous learning
 just bench 189      # Run the frozen 189-row D5 benchmark across live backends
 ```
@@ -72,69 +73,59 @@ just bench 189      # Run the frozen 189-row D5 benchmark across live backends
 
 ```bash
 just sim
-# or: cargo run --bin pledge -- sim --from +46701234567
+# or against your live local Qwen3.5-4B server:
+just sim-local
 ```
 
-#### Example SMS Exchange (Forgiving Dialog → Track Record → Fixed-Deadline Pushback)
+#### Example Conversational Exchange (Multi-Topic Memory → Propose & Steer → Closed-Loop Learning)
 
 ```text
-# 1. Messy hallway SMS — Pledge keeps the draft and asks for what's missing
-SMS> Send the Acme quote
+# 1. Messy hallway message — Pledge assumes counterparty OK and suggests concrete owner & dates
+SMS> Send a contract for system 47111 to customer Oslo Bank
 [Pledge]
-Almost there (step 1/3):
-Specify who owns the deliverable, what counts as done, and the due date
-Unclear: Missing identifiable owner, deliverable, or target deadline
-Just reply with that detail (or NO to start over).
+Got it (I'll assume it's done once Oslo Bank confirms OK).
+Who's taking this on — you or someone else? And is it due Monday (Nov 30), Friday (Dec 4), or another date?
 
-# 2. Follow-up merges into the draft — honest MEDIUM on zero prior history
-SMS> Kenneth owns it, due by Friday
+# 2. Ask a natural question anytime — answered from TursoDB without polluting active drafts
+SMS> What is cooking?
 [Pledge]
-Pledge check: MEDIUM
-Risks:
-- Zero prior commitment history increases delivery uncertainty
-Next step?
-1) Add a short buffer or confirm prerequisites first
-Reply 1 to apply & re-check, text your own tweak, YES/KEEP to lock in as-is, or NO to drop.
+In-progress topics:
+- Oslo Bank (needs a detail): Send a contract for system 47111 to customer Oslo Bank
+
+# 3. Complete the promise — honest MEDIUM on zero prior history with one-tap adjustment
+SMS> Hans will send the Oslo Bank contract by Nov 30
+[Pledge]
+Looks doable, with some risk: no past track record on file yet.
+Want to tighten it up?
+1) Check in a day early or add a small buffer before promising
+Reply 1 to apply, text a tweak, YES to track it as-is, or NO to drop.
 
 SMS> YES
 [Pledge]
-Locked in C-F06F (MEDIUM).
-When done, text: DONE C-F06F, LATE C-F06F, or MISSED C-F06F.
+Tracked as C-C419 (MEDIUM).
+When it wraps up, text DONE C-C419, LATE C-C419, or MISSED C-C419.
 
-# 3. Later, a real-world slip is logged via SMS — updating the team's memory
-SMS> LATE C-F06F waited on pricing approval
+# 4. Close it later — updates TursoDB memory for future forecasts and exports as a learning trace
+SMS> DONE C-C419
 [Pledge]
-Recorded C-F06F as: delivered late (waited on pricing approval). Future forecasts will factor this in.
-
-# 4. Next promise hits a fixed deadline + external vendor — Pledge pulls the recent slip and pushes back
-SMS> Platform team will ship the regulatory audit report by Friday (fixed deadline) with external vendor sign-off.
-[Pledge]
-Pledge check: LOW
-Risks:
-- Recent history includes late delivery, rework, or missed promises
-- Critical path depends on an external vendor or another team
-Next step?
-1) Confirm external vendor handoff date before committing
-2) Keep the fixed deadline; reduce scope or add dedicated resources
-Reply 1-2 to apply & re-check, text your own tweak, YES/KEEP to lock in as-is, or NO to drop.
-
-# 5. Over-commitment avoided before saying "yes"
-SMS> NO
-[Pledge]
-Cancelled. No commitment was logged.
+Recorded C-C419 as: delivered on time, accepted quality. Future forecasts will factor this in.
 ```
 
-### 2. Run With Your Local 4B Model & Vonage SMS
+### 2. Run With Your Local 4B Model, TursoDB & Vonage (SMS or Free 2-Way WhatsApp Sandbox)
 
-1. Copy `.env.example` to `.env` and set your local model URL (`mlx_lm.server`, `llama-server`, Ollama, or vLLM) and Vonage credentials.
+1. Copy `.env.example` to `.env` and set your local model URL (`mlx_lm.server`, `llama-server`, Ollama, or vLLM), TursoDB path (`PLEDGE_LEDGER_PATH=server/data/pledge.db`), and Vonage credentials.
+   - For **production SMS**: set `VONAGE_BASE_URL=https://api.nexmo.com`, `VONAGE_CHANNEL=sms`, and your Vonage number/sender in `VONAGE_FROM_NUMBER`.
+   - For **free 2-way mobile testing (Vonage Messages Sandbox)**: set `VONAGE_BASE_URL=https://messages-sandbox.nexmo.com`, `VONAGE_CHANNEL=whatsapp`, and `VONAGE_FROM_NUMBER=14157386102`.
 2. Start the server:
    ```bash
-   cargo run --bin pledge -- serve
+   just serve
    ```
-3. Point your Vonage Messages API webhooks to `POST /webhooks/vonage/inbound` and `POST /webhooks/vonage/status`.
-4. Export real observed outcomes for continuous retraining:
+3. Expose the server over HTTPS (e.g. `tailscale funnel 3000` or `cloudflared tunnel`) and point Vonage webhooks to `POST /webhooks/vonage/inbound` and `POST /webhooks/vonage/status`.
+4. Pull anonymized real observed outcomes for continuous retraining (live while the server is running, or offline via CLI):
    ```bash
-   cargo run --bin pledge -- export-traces --output server/data/traces.jsonl
+   curl -s http://127.0.0.1:3000/api/v1/traces | python3 -m json.tool
+   # or offline when `pledge serve` is stopped:
+   just export-traces
    ```
 
 ---
