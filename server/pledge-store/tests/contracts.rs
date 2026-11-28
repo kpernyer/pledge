@@ -108,6 +108,7 @@ async fn turso_store_persists_sessions_and_commitments_across_reopen() {
         store
             .save_commitment(CommitmentRecord {
                 id: id.clone(),
+                org_id: None,
                 owner_phone: phone.clone(),
                 proposal: ProposalText::parse("Hans will send Oslo Bank contract by Nov 30")
                     .unwrap(),

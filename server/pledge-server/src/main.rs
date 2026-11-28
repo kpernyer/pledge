@@ -122,7 +122,7 @@ enum SubCommand {
         #[arg(long, env = "VONAGE_API_SECRET")]
         vonage_api_secret: Option<String>,
 
-        /// Optional Vonage webhook signature secret (enforces HS256 JWT + SHA-256 payload_hash verification).
+        /// Optional Vonage webhook signature secret (enforces HS256 JWT + SHA-256 `payload_hash` verification).
         #[arg(long, env = "VONAGE_SIGNATURE_SECRET")]
         vonage_signature_secret: Option<String>,
     },
@@ -227,30 +227,38 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         SubCommand::ExportTraces { output } => {
             let service =
                 AppService::with_composer(model, composer, store, Arc::new(StdoutTransport));
-            let traces = service.export_learning_traces().await?;
-            let mut lines = String::new();
-            for trace in &traces {
-                lines.push_str(&serde_json::to_string(trace)?);
-                lines.push('\n');
-            }
-            if let Some(path) = output {
-                if let Some(parent) = path.parent()
-                    && !parent.as_os_str().is_empty()
-                {
-                    std::fs::create_dir_all(parent)?;
-                }
-                std::fs::write(&path, lines)?;
-                println!(
-                    "Exported {} learning trace(s) to {}",
-                    traces.len(),
-                    path.display()
-                );
-            } else {
-                print!("{lines}");
-            }
+            export_traces_cli(&service, output).await?;
         }
     }
 
+    Ok(())
+}
+
+async fn export_traces_cli(
+    service: &AppService,
+    output: Option<PathBuf>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let traces = service.export_learning_traces().await?;
+    let mut lines = String::new();
+    for trace in &traces {
+        lines.push_str(&serde_json::to_string(trace)?);
+        lines.push('\n');
+    }
+    if let Some(path) = output {
+        if let Some(parent) = path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(&path, lines)?;
+        println!(
+            "Exported {} learning trace(s) to {}",
+            traces.len(),
+            path.display()
+        );
+    } else {
+        print!("{lines}");
+    }
     Ok(())
 }
 
