@@ -1,0 +1,16 @@
+# cargo-deny configuration for Pledge
+# Enforces zero real vulnerabilities and verified crates.io sources while
+# explicitly documenting transitive upstream advisories in turso_core/chrono.
+
+[advisories]
+ignore = [
+    # chrono is pulled in directly and transitively via turso_core 0.9.0-pre.6;
+    # unmaintained notice only (no CVE).
+    "RUSTSEC-2026-0543",
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
