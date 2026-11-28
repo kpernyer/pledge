@@ -1,0 +1,36 @@
+base:
+  task: question-answering
+  teacher_model_name: zai.glm-5.3-flash-low-thinking
+  student_model_name: Qwen3.5-4B
+  llm_num_parallel_requests: 32
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 156
+  generation_iteration_size: 16
+  output_is_json: true
+  teacher_temperature: 0.7
+  validation_instructions: >-
+    Check that the input is an ordinary shared workplace situation with identifiable
+    owner, work, and requested time. Before the alternative response there must be no
+    existing acceptance. Each reply must fit unchanged below the original input.
+    Require both complete forecast objects, at most three grounded risks each.
+    For the unconfirmed reply, only acceptance needs clarification. For the accepted
+    reply, check the appropriate risk band independently on the original facts.
+    Reject invented facts, written-confirmation requirements for a clear verbal
+    promise, and adjustments violating a fixed deadline.
+  mutators:
+    - name: work
+      values:
+        - "a small everyday handoff by one person such as filing, sharing or sending a work item"
+        - "a multi-day individual deliverable with observable quality requirements"
+        - "a team deliverable with scope, staffing, possible dependencies, and a deadline"
+    - name: feasibility
+      values:
+        - "straightforward once accepted, with prerequisites available and sufficient capacity"
+        - "plausible once accepted, with mixed evidence or limited slack"
+        - "difficult even after acceptance because an essential input is late or capacity inadequate"
+    - name: record
+      values:
+        - "a short exchange without any historical delivery record"
+        - "a work record or message including one to five relevant historical outcomes"

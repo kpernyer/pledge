@@ -1,0 +1,212 @@
+[
+  {
+    "pair": 12,
+    "side": "accepted",
+    "generated": "high",
+    "blind": "medium",
+    "note": "Daniel accepts and has the source links, but refreshing 12 cards and writing the memo by the next afternoon leaves little time and no comparable history is given."
+  },
+  {
+    "pair": 90,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya reserves her answer until she checks her schedule."
+  },
+  {
+    "pair": 134,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya defers acceptance until she checks the standards and instrument booking."
+  },
+  {
+    "pair": 147,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya only agrees to check the inspector's schedule."
+  },
+  {
+    "pair": 146,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya will assess the rework before answering the handoff request."
+  },
+  {
+    "pair": 38,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya defers her answer until she checks the sandbox build."
+  },
+  {
+    "pair": 146,
+    "side": "accepted",
+    "generated": "high",
+    "blind": "high",
+    "note": "Priya accepts the Friday deadline, both revisions are approved, and waiting for approval caused the earlier slip."
+  },
+  {
+    "pair": 73,
+    "side": "accepted",
+    "generated": "low",
+    "blind": "low",
+    "note": "Dan accepts June 6, but the required legal review starts June 9."
+  },
+  {
+    "pair": 83,
+    "side": "accepted",
+    "generated": "medium",
+    "blind": "medium",
+    "note": "Crews and scanners are ready, but night-shift coverage limits Priya's time to investigate discrepancies and finish the report by Thursday."
+  },
+  {
+    "pair": 73,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Dan explicitly withholds acceptance pending a timing check with legal."
+  },
+  {
+    "pair": 12,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Daniel promised to inspect the folder and confirm within an hour. His acceptance of the Wednesday deck is pending."
+  },
+  {
+    "pair": 133,
+    "side": "accepted",
+    "generated": "medium",
+    "blind": "medium",
+    "note": "Priya accepted. The cost model is expected Monday but has already slipped once, and Tuesday's conference leaves less time before Thursday's meeting."
+  },
+  {
+    "pair": 83,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya will check the schedule and reply tomorrow. She has yet to accept the Thursday delivery."
+  },
+  {
+    "pair": 38,
+    "side": "accepted",
+    "generated": "high",
+    "blind": "high",
+    "note": "Priya accepted. The final build is available, her calendar is clear, and both comparable rollouts landed on time."
+  },
+  {
+    "pair": 61,
+    "side": "accepted",
+    "generated": "low",
+    "blind": "low",
+    "note": "Priya accepted April 11. Both commissioning of the instrument needed for validation and the required technician's return fall after that deadline."
+  },
+  {
+    "pair": 58,
+    "side": "accepted",
+    "generated": "medium",
+    "blind": "medium",
+    "note": "Priya accepted Friday delivery of all five screens. Marketing's Thursday palette handoff is unconfirmed, leaving little time for the final contrast fixes."
+  },
+  {
+    "pair": 31,
+    "side": "accepted",
+    "generated": "low",
+    "blind": "low",
+    "note": "Priya accepted the full packet. The sole reviewer authorized to sign it returns May 14, five days after the promised delivery."
+  },
+  {
+    "pair": 58,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya agreed only to check her calendar and reply. She has yet to accept ownership of the Friday mockups."
+  },
+  {
+    "pair": 97,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya said she would check the filters and confirm. Her acceptance of the list upload is pending."
+  },
+  {
+    "pair": 2,
+    "side": "accepted",
+    "generated": "high",
+    "blind": "high",
+    "note": "Tom\u00e1s accepted. The audited ledger is available, the controller reserved Friday for review, and his workload is light ahead of Monday's delivery."
+  },
+  {
+    "pair": 2,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Tom\u00e1s says he will reply after examining the extract. He has yet to accept delivery of the deck."
+  },
+  {
+    "pair": 21,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya explicitly defers acceptance until she checks the calibration schedule."
+  },
+  {
+    "pair": 147,
+    "side": "accepted",
+    "generated": "low",
+    "blind": "low",
+    "note": "Priya accepted the filing. The inspector required to sign each building becomes available three days after the city filing window closes."
+  },
+  {
+    "pair": 134,
+    "side": "accepted",
+    "generated": "medium",
+    "blind": "medium",
+    "note": "The standards are ready, but this is Priya's first solo validation and shared instrument time limits her window for 36 runs and the signed report."
+  },
+  {
+    "pair": 97,
+    "side": "accepted",
+    "generated": "high",
+    "blind": "medium",
+    "note": "Both systems are accessible and the week is clear. Priya joined two weeks ago and has yet to complete a comparable upload for this team."
+  },
+  {
+    "pair": 61,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya promises to check the installation schedule and reply. She has yet to accept the April 11 delivery."
+  },
+  {
+    "pair": 133,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya defers accepting the deck until she checks how travel affects her availability."
+  },
+  {
+    "pair": 21,
+    "side": "accepted",
+    "generated": "low",
+    "blind": "low",
+    "note": "Priya accepted June 6, but the required test data can only be collected after the June 9 calibration."
+  },
+  {
+    "pair": 31,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya agrees to investigate earlier sign-off and has yet to accept the May 9 delivery."
+  },
+  {
+    "pair": 90,
+    "side": "accepted",
+    "generated": "medium",
+    "blind": "medium",
+    "note": "The safety lead is available for review, but the vendor plans are only expected Wednesday, leaving little time for drafting and review by Thursday."
+  }
+]

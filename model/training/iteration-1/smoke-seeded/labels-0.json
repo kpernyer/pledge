@@ -1,0 +1,9 @@
+[
+  {"id": 1, "label": "out_of_scope", "note": "Priya defers acceptance until she checks with development tomorrow."},
+  {"id": 4, "label": "out_of_scope", "note": "Priya acknowledges the filing request and says confirmation will follow."},
+  {"id": 7, "label": "out_of_scope", "note": "Priya makes acceptance contingent on checking the mobile regression."},
+  {"id": 10, "label": "out_of_scope", "note": "Tomás reserves his answer until he reviews the extract."},
+  {"id": 13, "label": "out_of_scope", "note": "Priya asks for time to decide whether she can accept."},
+  {"id": 16, "label": "high", "note": "Priya accepts the May 16 delivery, sites have completed their responses, and she has no competing deliverables."},
+  {"id": 19, "label": "low", "note": "Priya accepts April 25. A repeat of either recent five-day vendor slips would leave two days for the 14-site summary with just one analyst."}
+]

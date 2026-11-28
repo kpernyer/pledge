@@ -1,0 +1,52 @@
+[
+  {
+    "id": 2,
+    "label": "out_of_scope",
+    "note": "Daniel promised to inspect the folder and confirm within an hour. His acceptance of the Wednesday deck is pending."
+  },
+  {
+    "id": 5,
+    "label": "medium",
+    "note": "Priya accepted. The cost model is expected Monday but has already slipped once, and Tuesday's conference leaves less time before Thursday's meeting."
+  },
+  {
+    "id": 8,
+    "label": "out_of_scope",
+    "note": "Priya will check the schedule and reply tomorrow. She has yet to accept the Thursday delivery."
+  },
+  {
+    "id": 11,
+    "label": "high",
+    "note": "Priya accepted. The final build is available, her calendar is clear, and both comparable rollouts landed on time."
+  },
+  {
+    "id": 14,
+    "label": "low",
+    "note": "Priya accepted April 11. Both commissioning of the instrument needed for validation and the required technician's return fall after that deadline."
+  },
+  {
+    "id": 17,
+    "label": "medium",
+    "note": "Priya accepted Friday delivery of all five screens. Marketing's Thursday palette handoff is unconfirmed, leaving little time for the final contrast fixes."
+  },
+  {
+    "id": 20,
+    "label": "low",
+    "note": "Priya accepted the full packet. The sole reviewer authorized to sign it returns May 14, five days after the promised delivery."
+  },
+  {
+    "id": 23,
+    "label": "out_of_scope",
+    "note": "Priya agreed only to check her calendar and reply. She has yet to accept ownership of the Friday mockups."
+  },
+  {
+    "id": 26,
+    "label": "out_of_scope",
+    "note": "Priya said she would check the filters and confirm. Her acceptance of the list upload is pending."
+  },
+  {
+    "id": 29,
+    "label": "high",
+    "note": "Tomás accepted. The audited ledger is available, the controller reserved Friday for review, and his workload is light ahead of Monday's delivery."
+  }
+]

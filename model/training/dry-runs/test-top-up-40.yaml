@@ -1,0 +1,32 @@
+base:
+  task: question-answering
+  teacher_model_name: zai.glm-5.3-low-thinking
+  student_model_name: Qwen3.5-4B
+  llm_num_parallel_requests: 32
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  test_generation_target: 40
+  generation_iteration_size: 8
+  num_positive_exemplars_per_generation: 1
+  output_is_json: true
+  teacher_temperature: 0.7
+  validation_similarity_threshold: 0.98
+  mutators:
+    - name: commitment_scenario
+      target_distribution: [1, 1, 1, 1, 1]
+      values:
+        - "An everyday work task requested by someone else, with a specific addressee, observable deliverable and explicit date. The addressee has not accepted it. Leave the date in the input."
+        - "An individual's everyday workplace intention. Keep the observable deliverable clear. Vary tentative intent with a precise target date and willing ownership with a genuinely vague delivery window."
+        - "An accepted everyday promise with an observable deliverable and a dependable deadline. Include an earlier target and a latest promised time in some cases. Supply 1 to 5 relevant historical outcomes."
+        - "An accepted everyday promise by an individual with zero prior history. Give a clear latest delivery time. Vary the readiness of a prerequisite so the forecast must consider present facts."
+        - "An accepted commitment by a team with zero prior history. Show team acceptance and an observable deliverable with a dependable deadline. Vary capacity, dependencies, and readiness."
+  validation_instructions: >-
+    Check only the current proposal for acceptance, an observable work deliverable,
+    and dependable timing. Reject answers that infer acceptance from a named assignee,
+    remove a stated date, use the aspirational target as the promised deadline,
+    or ask for information already given. If clarification is needed, require
+    out_of_scope and the smallest relevant question. For a clear promise, require
+    high, medium or low based on feasibility as written; missing history alone
+    cannot decide the label. Require exactly the three specified JSON fields,
+    at most three grounded risks, and adjustments that respect fixed constraints.

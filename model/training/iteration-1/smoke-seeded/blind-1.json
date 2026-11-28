@@ -1,0 +1,30 @@
+[
+  {
+    "id": 2,
+    "text": "Meeting notes \u2014 warehouse ops weekly, March 4:\n\nAction item: Marcus to produce the quarterly inventory reconciliation report: full variance analysis across all six storage zones, with signed-off counts from each zone lead attached, delivered to the finance controller by Wednesday March 12. Quality bar: every variance above 2% must have a documented explanation. History: Marcus delivered the last two quarterly reconciliations on time with complete variance explanations; one earlier cycle was two days late due to a zone lead being on leave. All six zone leads have confirmed count availability this week.\n\nConfirmed \u2014 I'll deliver the full reconciliation with zone-lead sign-offs and documented explanations for all variances over 2% by Wednesday March 12."
+  },
+  {
+    "id": 5,
+    "text": "Handoff note \u2014 marketing team, April 2:\n\nPriya asked to compile and send the monthly newsletter draft (all five campaign blurbs plus one featured customer story) to the review channel by Friday April 5 at 3pm. The customer story interview transcript is expected from Dana by Wednesday. History: Priya delivered the last three newsletter drafts on schedule; the January draft went out with one blurb missing because a transcript arrived late. Dana has missed two recent transcript deadlines.\n\nYes, I'll have the full draft with all five blurbs and the customer story to the review channel by Friday April 5 at 3pm."
+  },
+  {
+    "id": 8,
+    "text": "Project plan update \u2014 clinical data team, May 6:\n\nAction item: Priya to deliver the cleaned adverse-event dataset for the Phase 2 study: full query resolution log, all discrepancies closed or flagged with rationale, uploaded to the regulatory shared drive by Friday May 16. Quality bar: dataset must pass the standard validation checklist with zero open critical queries. History: Priya delivered the last three dataset cuts on schedule; one required a one-day extension when a site was slow responding to queries, but all sites have now confirmed query responses are complete. Priya has no competing deliverables scheduled this sprint.\n\nLet me double-check the query log is fully closed and get back to you today."
+  },
+  {
+    "id": 11,
+    "text": "Email thread excerpt \u2014 clinical research team, Tuesday:\n\nPriya, can you take ownership of submitting the adverse-event summary tables to the sponsor portal by Friday 5pm? Scope: all 14 tables in the template the sponsor sent, plus a signed QA checklist from Dana. History: you delivered the last three AE summary packages on time; two cycles ago Dana's sign-off came a day late and pushed your submission to Saturday. Dana is out Wednesday and Thursday this week and won't be back until Friday morning. The sponsor has flagged late submissions twice already.\n\nLet me check whether Dana can review remotely before she's out \u2014 I'll get back to you this afternoon."
+  },
+  {
+    "id": 14,
+    "text": "Project tracker entry:\n\nOwner: Tom\u00e1s (finance analyst)\nTask: Build the board-ready revenue cohort analysis deck \u2014 10 slides maximum, all figures reconciled to the audited ledger, methodology appendix included, reviewed by the controller before submission. Due: Monday April 7 (board packet lock is Tuesday morning, immovable). Prerequisites: audited ledger extract already delivered, controller has blocked 90 minutes Friday for review. History: Tom\u00e1s delivered the Q3 cohort deck on time and reconciled; the Q2 deck was one day late because the ledger extract arrived late; his current workload is light \u2014 the pricing model he was on paused indefinitely.\n\nYes, I'll own it \u2014 reconciled 10-slide cohort deck with methodology appendix, controller-reviewed, delivered Monday April 7."
+  },
+  {
+    "id": 17,
+    "text": "Email thread excerpt \u2014 clinical research team, Tuesday:\n\nPriya, can you take ownership of submitting the adverse-event summary tables to the sponsor portal by Friday 5pm? Scope: all 14 tables in the template the sponsor sent, plus a signed QA checklist from Dana. History: you delivered the last three AE summary packages on time; two cycles ago Dana's sign-off came a day late and pushed your submission to Saturday. Dana is out Wednesday and Thursday this week and won't be back until Friday morning. The sponsor has flagged late submissions twice already.\n\nYes, I'll submit all 14 tables with Dana's signed QA checklist to the sponsor portal by Friday 5pm."
+  },
+  {
+    "id": 20,
+    "text": "Planning record:\n\nOwner: Priya (QA lead)\nTask: Complete full regression test pass for the payments release \u2014 240 test cases across web and mobile, all critical-path bugs fixed and retested, sign-off summary written, by Thursday March 20 (release train departs Friday morning, immovable). Prerequisites: the mobile build from the dev team was due Monday but only half the fixes have landed so far. History: Priya's team completed the January release regression on time with 2 critical bugs found late; the October pass slipped two days when the build arrived late; her team currently has two testers out on leave, leaving 60% of normal capacity.\n\nOkay, I'll take it \u2014 full 240-case regression pass, critical bugs retested, sign-off summary delivered Thursday March 20."
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": 3,
+    "text": "Message from Priya (clinical ops) to Dev, 9:20am:\n\nDev \u2014 can you file the IRB amendment packet for the Phase 2 protocol by end of day Thursday? Scope: compile the amended consent forms, the revised protocol summary, and the investigator CV updates into one submission and upload it to the IRB portal. Prerequisite: the revised consent forms are still with legal, who promised them Tuesday but slipped by two days on the last amendment cycle. Your last two IRB submissions were filed on time, but both had all inputs ready a week ahead. Legal says Tuesday now, but I'd build in slack.\n\nYes, I'll compile the consent forms, protocol summary, and CV updates and get the packet uploaded to the IRB portal by end of day Thursday."
+  },
+  {
+    "id": 6,
+    "text": "Meeting notes \u2014 warehouse ops weekly, March 4:\n\nAction item: Marcus to produce the quarterly inventory reconciliation report: full variance analysis across all six storage zones, with signed-off counts from each zone lead attached, delivered to the finance controller by Wednesday March 12. Quality bar: every variance above 2% must have a documented explanation. History: Marcus delivered the last two quarterly reconciliations on time with complete variance explanations; one earlier cycle was two days late due to a zone lead being on leave. All six zone leads have confirmed count availability this week.\n\nSounds doable in principle \u2014 I'll confirm by tomorrow once I've eyeballed the zone schedules."
+  },
+  {
+    "id": 9,
+    "text": "Message from Priya (clinical ops) to Dev, 9:20am:\n\nDev \u2014 can you file the IRB amendment packet for the Phase 2 protocol by end of day Thursday? Scope: compile the amended consent forms, the revised protocol summary, and the investigator CV updates into one submission and upload it to the IRB portal. Prerequisite: the revised consent forms are still with legal, who promised them Tuesday but slipped by two days on the last amendment cycle. Your last two IRB submissions were filed on time, but both had all inputs ready a week ahead. Legal says Tuesday now, but I'd build in slack.\n\nLet me check legal's actual status before I commit to Thursday."
+  },
+  {
+    "id": 12,
+    "text": "Sprint planning note:\n\nOwner: Priya (senior QA engineer)\nTask: Complete regression test pass and sign-off for the payments gateway v4 release \u2014 full 240-case suite executed, all critical defects closed or waived by release board, sign-off summary posted. Due: Thursday March 20, 5pm (release train deploys Friday 9am, immovable). Prerequisites: dev team must finish the refund-edge-case fix by Tuesday March 18 so the suite can run against final build. History: Priya delivered the v3 sign-off on time; the v2 pass slipped two days because the dev fix landed 36 hours late; this sprint she is also carrying the mobile app regression (roughly 60% of her capacity) with no backup tester assigned.\n\nYes, I'll own it \u2014 full 240-case suite run and sign-off summary posted by Thursday March 20, 5pm, assuming the refund fix lands Tuesday as planned."
+  },
+  {
+    "id": 15,
+    "text": "Slack message to ops team:\n\nOwner: Priya (operations coordinator)\nTask: File the monthly supplier compliance certificates with the vendor portal \u2014 14 PDFs, each tagged with the correct expiry date, and share the confirmation log with procurement. Due: end of day Thursday March 13. Prerequisites: all 14 certificates are already in the shared drive, portal access confirmed working, Priya has no other filings scheduled this week.\n\nYes, I'll take it \u2014 all 14 certificates filed and tagged, confirmation log shared with procurement by EOD Thursday March 13."
+  },
+  {
+    "id": 18,
+    "text": "Handoff note \u2014 marketing team, April 2:\n\nPriya asked to compile and send the monthly newsletter draft (all five campaign blurbs plus one featured customer story) to the review channel by Friday April 5 at 3pm. The customer story interview transcript is expected from Dana by Wednesday. History: Priya delivered the last three newsletter drafts on schedule; the January draft went out with one blurb missing because a transcript arrived late. Dana has missed two recent transcript deadlines.\n\nLet me check my Friday load and get back to you shortly."
+  }
+]

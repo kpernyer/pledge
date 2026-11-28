@@ -1,0 +1,37 @@
+[
+  {
+    "id": 2,
+    "label": "high",
+    "note": "Marcus accepted the deadline. All six leads confirmed counts will be available, and his last two reconciliations were complete and on time."
+  },
+  {
+    "id": 5,
+    "label": "medium",
+    "note": "Priya accepted. The transcript is expected Wednesday for a Friday draft, but Dana missed two recent deadlines and a late transcript previously left a draft incomplete."
+  },
+  {
+    "id": 8,
+    "label": "out_of_scope",
+    "note": "Priya agreed only to check the query log and reply. She has yet to accept the May 16 dataset delivery."
+  },
+  {
+    "id": 11,
+    "label": "out_of_scope",
+    "note": "Priya promised a reply about Dana's availability. Acceptance of the Friday submission is still pending."
+  },
+  {
+    "id": 14,
+    "label": "high",
+    "note": "Tomás accepted. The ledger is in hand, the controller reserved Friday for review, and Tomás has capacity before Monday's deadline."
+  },
+  {
+    "id": 17,
+    "label": "low",
+    "note": "Priya accepted, but Dana returns only on the submission day. Her required sign-off previously pushed a Friday submission to Saturday."
+  },
+  {
+    "id": 20,
+    "label": "low",
+    "note": "Priya accepted all 240 cases and critical-bug retests. Only half the mobile fixes have landed, tester capacity is at 60%, and a late build previously cost two days."
+  }
+]

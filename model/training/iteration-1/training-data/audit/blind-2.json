@@ -1,0 +1,42 @@
+[
+  {
+    "id": 3,
+    "text": "Project tracker entry:\n\nOwner: Tom\u00e1s (finance analyst)\nTask: Build the board-ready revenue cohort analysis deck \u2014 10 slides maximum, all figures reconciled to the audited ledger, methodology appendix included, reviewed by the controller before submission. Due: Monday April 7 (board packet lock is Tuesday morning, immovable). Prerequisites: audited ledger extract already delivered, controller has blocked 90 minutes Friday for review. History: Tom\u00e1s delivered the Q3 cohort deck on time and reconciled; the Q2 deck was one day late because the ledger extract arrived late; his current workload is light \u2014 the pricing model he was on paused indefinitely.\n\nProbably yes \u2014 let me look at the extract and get back to you this afternoon."
+  },
+  {
+    "id": 6,
+    "text": "From the planning thread \u2014 clinic lab rollout:\n\nAction item: Priya to finalize the validation summary for the new hematology analyzer: compile all test-run data, get the two senior techs' review sign-off, and submit the packet to the regional quality board by Friday June 6. Prerequisite: the analyzer's final calibration is scheduled for June 9, and test-run data cannot be collected until calibration is complete. No one else on the team is certified to run the validation protocol.\n\nLet me look at the calibration schedule before I commit to anything."
+  },
+  {
+    "id": 9,
+    "text": "Planning note from the facilities team channel:\n\nOwner: Priya (facilities coordinator)\nTask: Complete the full annual fire-safety inspection for the Riverside campus \u2014 all 14 buildings, inspection sign-offs from the external certified inspector required for each building, compliance report filed with the city by Friday March 21 (city filing window closes that day, immovable). Prerequisites: the external inspector has confirmed availability starting March 24; internal maintenance walk-throughs can begin next week. Staffing: Priya plus one part-time assistant.\n\nYes, I'll take it on \u2014 all 14 buildings inspected with sign-offs and the compliance report filed by March 21."
+  },
+  {
+    "id": 12,
+    "text": "Planning note:\n\nOwner: Priya (lab technician)\nTask: Validate the new spectrophotometer calibration protocol \u2014 run all 12 reference standards in triplicate, document deviations, produce a signed validation report for the QA binder. Due: Thursday end of day (QA audit walkthrough is Friday, immovable). Prerequisites: reference standards arrived yesterday, instrument is booked for shared use Wednesday afternoon by the chemistry team. History: none \u2014 Priya has not previously run a full protocol validation solo.\n\nYes, I'll take it \u2014 all 12 standards in triplicate, deviations documented, signed report in your inbox Thursday EOD."
+  },
+  {
+    "id": 15,
+    "text": "Team handoff note:\n\nOwner: Priya (marketing coordinator)\nTask: Export the April campaign contact list from the CRM, deduplicate it, and upload the cleaned list to the email platform by Thursday May 15 at 3 PM so the newsletter send can be scheduled. Prerequisites: CRM access already provisioned, email platform credentials shared, no other campaigns scheduled this week. History: none \u2014 Priya joined the team two weeks ago and this is her first assigned upload.\n\nYes, I can do that \u2014 cleaned list uploaded to the email platform by Thursday May 15 at 3 PM."
+  },
+  {
+    "id": 18,
+    "text": "Planning record \u2014 clinical lab ops, April 2:\n\nAction item: Priya to deliver the validated assay transfer protocol for the new hematology analyzer to the quality director by Friday April 11. Quality bar: protocol must include validation run data from at least 20 consecutive patient samples on the new instrument and sign-off from the lead biomedical technician. Prerequisite: the analyzer is not scheduled for installation and commissioning until April 21, and the lead biomedical technician is on approved leave through April 25. No prior transfer work has been done at this site.\n\nLet me look at the install schedule and get back to you."
+  },
+  {
+    "id": 21,
+    "text": "Slack thread \u2014 product launch planning:\n\nDana asked: \"Priya, can you own the competitor pricing comparison deck \u2014 all four rival tiers mapped against our planned pricing, with margin impact notes \u2014 for the go/no-go meeting Thursday at 2pm? Prerequisite: finance needs to release the updated cost model first; they said it should land Monday but it's slipped once already. Priya is out Tuesday for a conference.\"\n\nLet me check how tight Tuesday's travel leaves me \u2014 I'll get back to you tonight."
+  },
+  {
+    "id": 24,
+    "text": "From the planning thread \u2014 clinic lab rollout:\n\nAction item: Priya to finalize the validation summary for the new hematology analyzer: compile all test-run data, get the two senior techs' review sign-off, and submit the packet to the regional quality board by Friday June 6. Prerequisite: the analyzer's final calibration is scheduled for June 9, and test-run data cannot be collected until calibration is complete. No one else on the team is certified to run the validation protocol.\n\nUnderstood \u2014 I'll compile the test-run data, get both tech sign-offs, and submit the packet to the regional quality board by Friday June 6."
+  },
+  {
+    "id": 27,
+    "text": "Planning record \u2014 clinical documentation team, May 2:\n\nAction item: Priya to deliver the updated patient intake form packet \u2014 revised form, translated Spanish and Mandarin versions, and compliance sign-off from the legal reviewer \u2014 to the clinic operations director by Friday May 9. Quality bar: all three language versions must match the revised English text exactly and carry legal's approval stamp. Prerequisite: the legal reviewer is out on leave until May 14 and has no delegate assigned for compliance sign-offs.\n\nLet me look at whether there's any way to get a sign-off sooner \u2014 I'll get back to you."
+  },
+  {
+    "id": 30,
+    "text": "Facilities planning note:\n\nOwner: Priya (operations coordinator)\nTask: Draft the warehouse relocation checklist \u2014 must cover inventory sequencing, forklift dock bookings, safety sign-offs, and a day-by-day move schedule for the two-week transition, reviewed by the site safety lead before circulation. Due: end of day Thursday March 20 (dock bookings open Friday morning, immovable). Prerequisites: floor plan drafts from the logistics vendor are expected Wednesday; safety lead is out Monday but available Tuesday onward.\n\nYes, I'll take it \u2014 full relocation checklist with move schedule to the safety lead for review, delivered by end of day Thursday March 20."
+  }
+]

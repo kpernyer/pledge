@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "text": "Slack message from Priya (product marketing) in #launch-team, Tuesday:\n\nPriya: We need the competitor pricing teardown deck updated before Thursday's steering review \u2014 refresh all 12 competitor cards with current pricing from their public pages, flag any changes since last quarter in red, and include the two-page summary memo. Can you own this, Daniel? Deck due to me by Wednesday 5pm so I can circulate it ahead of the meeting. All the source bookmarks are already in the shared folder and you have full access.\n\nYes, I can take it \u2014 I'll have all 12 competitor cards refreshed with changes flagged in red, plus the two-page memo, to you by Wednesday 5pm."
+  },
+  {
+    "id": 4,
+    "text": "Facilities planning note:\n\nOwner: Priya (operations coordinator)\nTask: Draft the warehouse relocation checklist \u2014 must cover inventory sequencing, forklift dock bookings, safety sign-offs, and a day-by-day move schedule for the two-week transition, reviewed by the site safety lead before circulation. Due: end of day Thursday March 20 (dock bookings open Friday morning, immovable). Prerequisites: floor plan drafts from the logistics vendor are expected Wednesday; safety lead is out Monday but available Tuesday onward.\n\nI can probably get to it midweek \u2014 checking my schedule and will confirm."
+  },
+  {
+    "id": 7,
+    "text": "Planning note:\n\nOwner: Priya (lab technician)\nTask: Validate the new spectrophotometer calibration protocol \u2014 run all 12 reference standards in triplicate, document deviations, produce a signed validation report for the QA binder. Due: Thursday end of day (QA audit walkthrough is Friday, immovable). Prerequisites: reference standards arrived yesterday, instrument is booked for shared use Wednesday afternoon by the chemistry team. History: none \u2014 Priya has not previously run a full protocol validation solo.\n\nLet me check the standards and the Wednesday booking first \u2014 I'll confirm by end of day."
+  },
+  {
+    "id": 10,
+    "text": "Planning note from the facilities team channel:\n\nOwner: Priya (facilities coordinator)\nTask: Complete the full annual fire-safety inspection for the Riverside campus \u2014 all 14 buildings, inspection sign-offs from the external certified inspector required for each building, compliance report filed with the city by Friday March 21 (city filing window closes that day, immovable). Prerequisites: the external inspector has confirmed availability starting March 24; internal maintenance walk-throughs can begin next week. Staffing: Priya plus one part-time assistant.\n\nI'll check the inspector's schedule and let you know by end of day."
+  },
+  {
+    "id": 13,
+    "text": "Planning record \u2014 marketing ops, April 8:\n\nHandoff: Priya to send the finalized Q2 campaign brief to the three vendor agencies by Friday April 11, after incorporating the two budget revisions approved at Tuesday's review. Quality bar: brief must include updated budget tables and the revised audience segments. History: Priya sent the Q1 brief on time with complete budget tables; the Q4 brief went out one day late because an approval came through Thursday afternoon. Both budget revisions have already been approved and are in the shared finance folder.\n\nLet me check how much rework the budget changes require and get back to you later today."
+  },
+  {
+    "id": 16,
+    "text": "Project plan excerpt \u2014 clinic software rollout, updated April 2:\n\nAction item: Priya to complete end-user training materials for the new patient-scheduling module: three slide decks, a one-page quick-reference guide, and a recorded 15-minute walkthrough, delivered to the training coordinator by Friday April 11. Prerequisite: final module build is locked and available in the sandbox as of April 1. History: Priya produced the materials for the last two module rollouts on schedule; the walkthrough recording for the billing module needed one re-record due to audio issues, but still landed on time. Priya's calendar shows no competing deliverables this week.\n\nLet me check the sandbox build first and get back to you this afternoon."
+  },
+  {
+    "id": 19,
+    "text": "Planning record \u2014 marketing ops, April 8:\n\nHandoff: Priya to send the finalized Q2 campaign brief to the three vendor agencies by Friday April 11, after incorporating the two budget revisions approved at Tuesday's review. Quality bar: brief must include updated budget tables and the revised audience segments. History: Priya sent the Q1 brief on time with complete budget tables; the Q4 brief went out one day late because an approval came through Thursday afternoon. Both budget revisions have already been approved and are in the shared finance folder.\n\nYes, I'll incorporate both approved budget revisions and send the finalized Q2 brief to all three agencies by Friday April 11."
+  },
+  {
+    "id": 22,
+    "text": "Slack message from Priya in #design-ops:\n\nHandoff request: Dan to send the finalized packaging artwork files to the vendor portal by Friday June 6 for the print run booking. Prerequisite: legal sign-off on the updated nutrition label is still pending \u2014 legal said their review won't start until June 9 because their reviewer is out all next week. No prior handoffs of this type on record for Dan.\n\nOkay, I'll take it \u2014 I'll get the artwork files onto the vendor portal by Friday June 6."
+  },
+  {
+    "id": 25,
+    "text": "From the ops planning thread:\n\nOwner: Priya (warehouse coordinator)\nTask: Produce the quarterly inventory cycle-count report \u2014 full count of aisles 1\u201312, discrepancy log with root-cause notes for any variance over 2%, and updated bin-location sheet, delivered to the regional ops director by Thursday 5pm. Prerequisites: count crews are scheduled Tuesday\u2013Wednesday; the handheld scanners were serviced last week and are working. Priya is currently covering for a colleague on the night shift through Wednesday, so her daytime hours are limited until then.\n\nYes, I'll take it \u2014 full count of aisles 1\u201312, discrepancy log with root-cause notes, and the updated bin-location sheet to the director by Thursday 5pm."
+  },
+  {
+    "id": 28,
+    "text": "Slack message from Priya in #design-ops:\n\nHandoff request: Dan to send the finalized packaging artwork files to the vendor portal by Friday June 6 for the print run booking. Prerequisite: legal sign-off on the updated nutrition label is still pending \u2014 legal said their review won't start until June 9 because their reviewer is out all next week. No prior handoffs of this type on record for Dan.\n\nLet me check with legal on timing before I commit to anything."
+  }
+]

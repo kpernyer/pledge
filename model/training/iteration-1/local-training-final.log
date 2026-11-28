@@ -1,0 +1,11 @@
+300 training rows, 28 held-out generator rows, longest sequence 906
+╭─ [1mmlx_lm.lora[0m ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│    model           [1m/private/tmp/macathon-model-Qwen3.5-4B[0m                                                            │
+│    type            [1mlora · 1 layers · rank 16[0m                                                                         │
+│    dataset         [1m/Users/kpernyer/dev/macathon/model/training/iteration-1/training-data[0m                             │
+│    optimizer       [1madam · lr 5.0e-05[0m                                                                                 │
+│    batch · iters   [1m1 · 600[0m                                                                                           │
+│    max seq         [1m2,048[0m                                                                                             │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Trainable parameters: 0.023% (0.958M/4205.750M)
+  [1miter   train_loss     tok/s     tokens[0m

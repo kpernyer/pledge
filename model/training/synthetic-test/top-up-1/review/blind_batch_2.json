@@ -1,0 +1,62 @@
+[
+  {
+    "row": 2,
+    "text": "Commitment: The Data Platform team commits to delivering the customer analytics dashboard in 8 weeks with a $140,000 budget, 1 week of schedule buffer, 5 engineers at 100% allocation, and one external dependency: the SSO vendor must deliver an API integration by week 3 (not yet confirmed). The team has no prior deliveries of this kind. Past outcomes: none on record."
+  },
+  {
+    "row": 5,
+    "text": "Commitment: The data platform team (6 engineers at 80% allocation) has accepted a request to deliver a self-service reporting dashboard by March 15. They committed to a demo-ready version with documented queries, and stated we can rely on it being live by that date. Duration is 6 weeks with 1 week of buffer. No prior commitments on record for this team — it was formed two months ago from a reorg."
+  },
+  {
+    "row": 8,
+    "text": "The Data Analytics Team has agreed to deliver the executive KPI dashboard with all five reporting modules live by June 30. Duration 8 weeks, budget $95k, schedule buffer 10 days, headcount 5, allocation rate 80%, external dependency: data warehouse vendor upgrade scheduled to complete two weeks before the team starts. This is a newly formed team with no prior delivery history on record."
+  },
+  {
+    "row": 11,
+    "text": "Documentation Team accepted the commitment to publish the complete API reference documentation for the v3 release by August 20. The deliverable is the full reference published on the docs portal, reviewed and approved by engineering leads. Duration 4 weeks, budget $30k, schedule buffer 5 days, headcount 3, allocation rate 100%, no external dependencies; the team was assembled this quarter and has no prior commitment outcomes, but all source material and API specs are already complete and frozen."
+  },
+  {
+    "row": 14,
+    "text": "Team commitment: The Data Platform team commits to delivering the customer analytics dashboard migration in 8 weeks with a $120,000 budget, 15% schedule buffer, 5 engineers at 100% allocation, and one external dependency on the vendor's new API, which has already been verified in a sandbox with production access confirmed. The deadline is internal and can shift by a week if needed. Past outcomes: (1) last migration project delivered 2 days early; (2) previous dashboard release delivered on time with full test coverage; (3) ETL rewrite delivered 1 week late but only because of a scope addition."
+  },
+  {
+    "row": 17,
+    "text": "Proposed commitment: Owner: Tom (sales engineer). Deliverable: Send the finalized integration architecture document to the prospect. Timing: aiming for Tuesday, guaranteed by Friday. Tom has accepted. However, the document depends on the prospect's IT lead confirming their current SSO setup, which has not yet been received. Past outcomes: (1) Tom's last two architecture docs each slipped roughly a week past the promised date. (2) A prior doc was delivered on time but with placeholder sections for unconfirmed details."
+  },
+  {
+    "row": 20,
+    "text": "Evaluate this commitment: Owner: Dana, a sales rep. Deliverable: Send the revised pricing quote to the client. Timing: aiming for Wednesday, you can count on it by Thursday end of day. Past outcomes: (1) Q3 renewal quote - delivered one day late, quality good. (2) Product demo follow-up email - delivered on time, quality good."
+  },
+  {
+    "row": 23,
+    "text": "Evaluate this commitment: Owner: Tom, an account manager. Deliverable: Email the signed contract copy to the customer. Timing: aiming for this afternoon, guaranteed by 5pm today. Context: The contract is already fully signed and sitting in Tom's inbox; he just needs to attach and send it. Past outcomes: (1) Contract renewal copy - delivered on time, quality good. (2) Onboarding welcome email - delivered on time, quality good."
+  },
+  {
+    "row": 26,
+    "text": "Proposed commitment: Owner: Tom (project manager). Deliverable: Final vendor comparison spreadsheet (cost, risk, SLA columns filled in) shared with the procurement committee. Timing: Tom said in the meeting: 'I'll get the comparison spreadsheet to the committee by next Friday, that's a promise.' Past outcomes: (1) Tom delivered a vendor shortlist on time last quarter. (2) Tom committed to a status report by a Monday six months ago and delivered it Wednesday. (3) Tom's last two weekly updates have arrived on time but with sections marked 'TBD — waiting on vendor data'. Note: two of the three vendors have not yet returned SLA questionnaires."
+  },
+  {
+    "row": 29,
+    "text": "Evaluate this commitment: The platform team (6 engineers at 80% allocation, 8-week duration, 10% schedule buffer, $240K budget) has committed to shipping the customer self-service portal by October 31, with the SSO integration dependent on the identity vendor delivering an API update. Past outcomes: (1) Shipped prior release on time but skipped load testing. (2) Shipped release 2 weeks late due to shared staff pulled onto a production incident. (3) Shipped release on time, quality fine."
+  },
+  {
+    "row": 32,
+    "text": "New commitment: Owner: Marta (engineering manager). Deliverable: Email the meeting notes and action items from Tuesday's architecture review to all attendees. She accepted in the meeting and said: 'Notes will be in your inbox by Thursday noon at the latest.' The meeting recording and her own written notes are already saved; she just needs to clean them up. Prior commitment history: none on record."
+  },
+  {
+    "row": 35,
+    "text": "Proposed commitment: Owner: Ravi (sales engineer). Deliverable: Revised pricing quote for the Meridian account, sent as a PDF to the account exec. Deadline: Wednesday, November 5. Context: The account exec messaged Ravi: 'Can you get me the revised quote by Wednesday?' Ravi hasn't replied yet. Past outcomes: (1) Delivered two prior quotes on time, clean and accurate. (2) Delivered one quote 2 days late after a pricing change was missed."
+  },
+  {
+    "row": 38,
+    "text": "Evaluate this commitment: Marcus told the team in standup, \"I'll have the updated onboarding deck ready to share by Thursday EOD.\" Past outcomes: (1) Delivered on time, two reviewers approved. (2) Delivered one day late, needed a second pass on slides."
+  },
+  {
+    "row": 41,
+    "text": "Evaluate this commitment: Ben said, \"I'm aiming to send out the meeting notes by Tuesday, but you can count on them by Friday at the latest.\" Past outcomes: (1) Notes delivered 3 days after target, within promised window. (2) Notes delivered on target date. (3) Notes delivered 2 days after target, within promised window. (4) Notes delivered 5 days late, past promised window."
+  },
+  {
+    "row": 44,
+    "text": "Evaluate this commitment. Owner: Lena Kowalski. Deliverable: Deliver the onboarding training deck to the new sales hires. She said yes when assigned. Deadline: Monday 9 AM, no later. Context: She is waiting on the product team to confirm two feature screenshots, which have not been provided yet. Past outcomes: none on record."
+  }
+]

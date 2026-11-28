@@ -1,0 +1,42 @@
+{
+    "adapter_path": "/Users/kpernyer/dev/macathon/model/training/iteration-1/local-adapter",
+    "batch_size": 1,
+    "clear_cache_threshold": 0,
+    "config": null,
+    "data": "/Users/kpernyer/dev/macathon/model/training/iteration-1/training-data",
+    "fine_tune_type": "lora",
+    "grad_accumulation_steps": 4,
+    "grad_checkpoint": false,
+    "iters": 600,
+    "learning_rate": 5e-05,
+    "lora_parameters": {
+        "rank": 16,
+        "dropout": 0.0,
+        "scale": 4.0
+    },
+    "lr_schedule": null,
+    "mask_prompt": true,
+    "max_seq_length": 2048,
+    "model": "/private/tmp/macathon-model-Qwen3.5-4B",
+    "num_layers": 1,
+    "optimizer": "adam",
+    "optimizer_config": {
+        "adam": {},
+        "adamw": {},
+        "muon": {},
+        "sgd": {},
+        "adafactor": {}
+    },
+    "project_name": null,
+    "report_to": null,
+    "resume_adapter_file": null,
+    "save_every": 40,
+    "seed": 114,
+    "steps_per_eval": 300,
+    "steps_per_report": 20,
+    "test": false,
+    "test_batches": 500,
+    "train": true,
+    "trust_remote_code": false,
+    "val_batches": 28
+}

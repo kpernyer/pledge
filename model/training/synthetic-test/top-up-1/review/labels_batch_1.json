@@ -1,0 +1,234 @@
+[
+  {
+    "row": 1,
+    "label": {
+      "success_likelihood": "high",
+      "primary_risks": [
+        "One earlier renewal quote slipped a day."
+      ],
+      "recommended_adjustments": []
+    },
+    "confidence": "high",
+    "realism": "ok",
+    "note": "Maria accepted the quote, guaranteed Friday, already has the discounts, and usually delivers quotes on time."
+  },
+  {
+    "row": 4,
+    "label": {
+      "success_likelihood": "medium",
+      "primary_risks": [
+        "The notes are still unwritten.",
+        "Earlier notes were late or needed repeated follow-up."
+      ],
+      "recommended_adjustments": [
+        "Reserve a writing slot and schedule the email ahead of Wednesday at 5 pm."
+      ]
+    },
+    "confidence": "medium",
+    "realism": "ok",
+    "note": "Dev clearly promises the notes by Wednesday and has a recording, but his follow-through on comparable work is mixed."
+  },
+  {
+    "row": 7,
+    "label": {
+      "success_likelihood": "low",
+      "primary_risks": [
+        "Vendor credentials and sandbox access are unconfirmed.",
+        "Support duties consume half the team's capacity.",
+        "The eight-week plan has no buffer."
+      ],
+      "recommended_adjustments": [
+        "Secure a sandbox access date and escalate any delay to the vendor.",
+        "Arrange support coverage to protect integration and testing time."
+      ]
+    },
+    "confidence": "high",
+    "realism": "ok",
+    "note": "The team accepted production delivery by November 30, but a critical prerequisite is unconfirmed and the new team has no time allowance for delays."
+  },
+  {
+    "row": 10,
+    "label": {
+      "success_likelihood": "low",
+      "primary_risks": [
+        "There is no buffer for a 14-service production migration.",
+        "On-call duties limit the six members to 50% allocation.",
+        "The newly formed team has no shared delivery record."
+      ],
+      "recommended_adjustments": [
+        "Arrange on-call coverage and use the freed capacity for staged migrations and rollback rehearsals.",
+        "Track the production-account handoff against the first migration date."
+      ]
+    },
+    "confidence": "high",
+    "realism": "ok",
+    "note": "The team accepted all 14 production migrations and rollback documentation by November 15, but the confirmed vendor provisioning cannot offset the schedule's lack of slack."
+  },
+  {
+    "row": 13,
+    "label": {
+      "success_likelihood": "out_of_scope",
+      "primary_risks": [
+        "Dev has not accepted the summary.",
+        "Dev has given no dependable delivery time."
+      ],
+      "recommended_adjustments": [
+        "Dev, will you take this on, and if so, by when can leadership count on the summary?"
+      ]
+    },
+    "confidence": "high",
+    "realism": "ok",
+    "note": "The pricing summary is identifiable, but Dev's tentative remark supplies neither acceptance nor a deadline the requester can rely on."
+  },
+  {
+    "row": 16,
+    "label": {
+      "success_likelihood": "high",
+      "primary_risks": [
+        "A vendor pricing change delayed one earlier quote."
+      ],
+      "recommended_adjustments": []
+    },
+    "confidence": "high",
+    "realism": "ok",
+    "note": "Priya accepted the client PDF quote, guaranteed Friday, and met most comparable deadlines."
+  },
+  {
+    "row": 19,
+    "label": {
+      "success_likelihood": "out_of_scope",
+      "primary_risks": [
+        "The data platform team's acceptance is unstated."
+      ],
+      "recommended_adjustments": [
+        "Has the data platform team agreed to deliver the migration and verified dashboards by the end of Q3?"
+      ]
+    },
+    "confidence": "medium",
+    "realism": "ok",
+    "note": "The migration, verification work and deadline are clear, but the proposal names an owner without saying whether the team agreed."
+  },
+  {
+    "row": 22,
+    "label": {
+      "success_likelihood": "medium",
+      "primary_risks": [
+        "Two department leads still need to confirm invoices."
+      ],
+      "recommended_adjustments": [
+        "Get a response deadline from each lead that leaves Priya time to verify the figures before Monday noon."
+      ]
+    },
+    "confidence": "high",
+    "realism": "ok",
+    "note": "Priya's rely-on promise covers a specific report by Monday noon, but she cannot finalize its figures until both leads respond."
+  },
+  {
+    "row": 25,
+    "label": {
+      "success_likelihood": "low",
+      "primary_risks": [
+        "A comparable revised quote arrived several days late.",
+        "Another pricing-related delivery was nine days late and used the wrong tier."
+      ],
+      "recommended_adjustments": [
+        "Schedule the quote review before Monday and verify the discount tier before sending."
+      ]
+    },
+    "confidence": "high",
+    "realism": "ok",
+    "note": "Priya promises the emailed quote by Wednesday, and two comparable misses indicate substantial risk to timeliness and accuracy."
+  },
+  {
+    "row": 28,
+    "label": {
+      "success_likelihood": "out_of_scope",
+      "primary_risks": [
+        "Dana has not accepted the assignment.",
+        "No delivery time is specified."
+      ],
+      "recommended_adjustments": [
+        "Dana, will you send the customer feedback summary, and if so, by when?"
+      ]
+    },
+    "confidence": "high",
+    "realism": "ok",
+    "note": "The requested summary is clear, but Dana has given neither assent nor a delivery time."
+  },
+  {
+    "row": 31,
+    "label": {
+      "success_likelihood": "low",
+      "primary_risks": [
+        "The required volume-discount tiers are unpublished.",
+        "Finance has not answered either request.",
+        "Daniel has no recorded delivery history."
+      ],
+      "recommended_adjustments": [
+        "Escalate to the finance pricing owner for approved tiers and a handoff time that allows review before Friday at 5 pm."
+      ]
+    },
+    "confidence": "high",
+    "realism": "ok",
+    "note": "Daniel guarantees the revised quote by Friday at 5 pm, but cannot price it accurately until finance supplies an input it has twice failed to acknowledge."
+  },
+  {
+    "row": 34,
+    "label": {
+      "success_likelihood": "out_of_scope",
+      "primary_risks": [
+        "Dana has not confirmed that she accepts the report assignment."
+      ],
+      "recommended_adjustments": [
+        "Dana, will you take responsibility for sending the report by September 12?"
+      ]
+    },
+    "confidence": "high",
+    "realism": "ok",
+    "note": "The report, recipients and deadline are specified, but Dana's reply leaves ownership open."
+  },
+  {
+    "row": 37,
+    "label": {
+      "success_likelihood": "out_of_scope",
+      "primary_risks": [
+        "It is unclear whether Tom's nod meant he accepted."
+      ],
+      "recommended_adjustments": [
+        "Tom, did your nod mean you'll email the notes to all attendees by Tuesday?"
+      ]
+    },
+    "confidence": "medium",
+    "realism": "undecidable",
+    "note": "The deliverable and date are clear, but a nod to a direct request can signal either agreement or acknowledgment."
+  },
+  {
+    "row": 40,
+    "label": {
+      "success_likelihood": "out_of_scope",
+      "primary_risks": [
+        "Dana expressed a hope without making a firm undertaking.",
+        "Sometime next week gives the client no dependable deadline."
+      ],
+      "recommended_adjustments": [
+        "Dana, can you commit to sending the revised quote, and if so, by when?"
+      ]
+    },
+    "confidence": "high",
+    "realism": "ok",
+    "note": "Dana identifies the client quote but leaves both her undertaking and its delivery time tentative."
+  },
+  {
+    "row": 43,
+    "label": {
+      "success_likelihood": "high",
+      "primary_risks": [
+        "Marcus has no recorded delivery history."
+      ],
+      "recommended_adjustments": []
+    },
+    "confidence": "high",
+    "realism": "ok",
+    "note": "Marcus accepted a Friday 5 pm deadline and already has the approved figures for both edits, making delivery likely despite the lack of history."
+  }
+]

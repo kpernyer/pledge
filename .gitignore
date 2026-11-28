@@ -1,0 +1,12 @@
+/target
+/server/data
+/model/eval/results
+.env
+.env.*
+!.env.example
+.DS_Store
+__pycache__/
+*.pyc
+**/*.rs.bk
+*.safetensors
+*.gguf

@@ -1,0 +1,21 @@
+300 training rows, 28 held-out generator rows, longest sequence 906
+╭─ [1mmlx_lm.lora[0m ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│    model           [1m/private/tmp/macathon-model-Qwen3.5-4B[0m                                                            │
+│    type            [1mlora · 8 layers · rank 16[0m                                                                         │
+│    dataset         [1m/Users/kpernyer/dev/macathon/model/training/iteration-1/training-data[0m                             │
+│    optimizer       [1madam · lr 5.0e-05[0m                                                                                 │
+│    batch · iters   [1m4 · 150[0m                                                                                           │
+│    max seq         [1m2,048[0m                                                                                             │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Trainable parameters: 0.193% (8.116M/4205.750M)
+  [1miter   train_loss     tok/s     tokens[0m
+     1    [1mval[0m [1m1.863[0m    30.80s
+[1mtrain[0m ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ [1m  0%[0m · [1m    0[0m/150
+Traceback (most recent call last):
+  File "/Users/kpernyer/dev/macathon/model/training/iteration-1/train_local.py", line 49, in <module>
+    train_model(SimpleNamespace(**args), model, train, valid)
+  File "/private/tmp/macathon-qwen-baseline/lib/python3.11/site-packages/mlx_lm/lora.py", line 306, in train_model
+    train(
+  File "/private/tmp/macathon-qwen-baseline/lib/python3.11/site-packages/mlx_lm/tuner/trainer.py", line 331, in train
+    mx.eval(state, losses, n_tokens, grad_accum)
+RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).

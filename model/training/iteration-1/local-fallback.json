@@ -1,0 +1,4 @@
+{
+  "backend": "Apple Silicon MLX",
+  "reason": "Repeated Distil GPU provisioning disconnects; user approved local training and evaluation."
+}

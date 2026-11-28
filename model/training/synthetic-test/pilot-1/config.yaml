@@ -1,0 +1,15 @@
+base:
+  llm_num_parallel_requests: 64
+  student_model_name: Qwen3.5-4B
+  task: question-answering
+  teacher_model_name: zai.glm-5.3-low-thinking
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  output_is_json: true
+  test_generation_target: 150
+trace_processing:
+  teacher_model_name: zai.glm-5.3-low-thinking
+tuning:
+  rlvr_llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+  rlvr_reward_metric: llm-judge-reference-free

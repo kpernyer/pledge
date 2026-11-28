@@ -1,0 +1,62 @@
+[
+  {
+    "row": 3,
+    "text": "Situation: A manager assigned Priya a task in the project tracker: 'Draft the Q3 compliance summary report.' Priya hasn't responded to the assignment yet, and no due date is specified in the request, though the manager mentioned it would be good to have it sometime before the audit in the fall."
+  },
+  {
+    "row": 6,
+    "text": "Commitment: The newly formed customer onboarding team (4 people, 100% allocated, 3-week project, no buffer) has explicitly accepted responsibility for delivering a complete onboarding playbook with 12 templated email sequences by Friday, October 4. The requesting VP has their sign-off. This is the team's first commitment; they were staffed last week and the playbook content is already drafted from a previous team's work."
+  },
+  {
+    "row": 9,
+    "text": "Mobile Team (newly assembled, no prior project history) accepted the commitment to ship the customer-facing mobile app v2.0 to both app stores by September 1. Deliverable: app passing all regression tests and approved in both stores. Duration 10 weeks, budget $220k, schedule buffer 15 days, headcount 9, allocation rate 90%, no external dependencies; designs and API specs are already finalized."
+  },
+  {
+    "row": 12,
+    "text": "Individual commitment: Maria has accepted the task of emailing the final meeting notes from today's client workshop to all attendees. She said she's aiming to have them out by tomorrow morning, and I can count on them by end of day Thursday at the latest. Past outcomes: (1) last month's workshop notes sent the same evening; (2) Q1 board meeting minutes sent within 24 hours as promised; (3) one project status summary sent a day late last spring."
+  },
+  {
+    "row": 15,
+    "text": "Team commitment: The Data Platform team commits to delivering the customer analytics dashboard migration in 8 weeks with a $120,000 budget, 15% schedule buffer, 5 engineers at 100% allocation, and one external dependency on the vendor's new API, which the team has not yet tested or confirmed access to. The deadline is fixed for the quarterly business review. Past outcomes: (1) last migration project delivered 3 weeks late due to an unverified vendor API; (2) previous dashboard release delivered on time but skipped regression testing, requiring a hotfix; (3) ETL rewrite delivered 2 weeks late."
+  },
+  {
+    "row": 18,
+    "text": "Proposed commitment: Owner: unclear — Dana was assigned the task of updating the team wiki page with the new onboarding checklist in yesterday's standup, but she hasn't responded yet. Timing: 'sometime next week, roughly.'"
+  },
+  {
+    "row": 21,
+    "text": "Evaluate this commitment: Owner: Miguel, a product manager. Deliverable: Email the meeting notes and action items to all attendees. Timing: aiming for this evening, guaranteed by tomorrow 10am. Past outcomes: (1) Sprint planning notes - delivered on time, quality good. (2) Quarterly roadmap summary - delivered on time, quality good. (3) Stakeholder sync notes - delivered 2 days late, quality good."
+  },
+  {
+    "row": 24,
+    "text": "Proposed commitment: Owner: Priya (sales rep). Deliverable: Revised pricing quote for the Meridian account, sent to the client by email. Timing: Aiming to send it Monday; the client can count on it by Wednesday EOD. Past outcomes: (1) Priya sent the last three revised quotes within one business day of promising them, no errors flagged. (2) Priya committed to a contract draft by a Friday two months ago and delivered it Thursday."
+  },
+  {
+    "row": 27,
+    "text": "Evaluate this commitment: Priya accepted the task and will post the meeting notes in the shared wiki by end of day tomorrow. Past outcomes: (1) Posted notes on time, well organized. (2) Posted notes on time. (3) Posted notes within 2 hours of the meeting."
+  },
+  {
+    "row": 30,
+    "text": "New commitment: Owner: Priya (marketing analyst). Deliverable: Send the final Q3 campaign performance report as a PDF to the whole marketing team. She has accepted the task and said: 'I'm aiming to send it Wednesday, but you can count on it by Friday end of day.' The data exports from the analytics platform are already pulled and sitting in her drafts folder; she just needs to assemble and format them. Prior commitment history: none on record."
+  },
+  {
+    "row": 33,
+    "text": "New commitment: Owner: Felix (recruiter). Deliverable: Send the shortlist of 5 backend-engineer candidates to the hiring manager. He accepted the request in Slack and wrote: 'You'll have the shortlist by Monday 9am, no later.' Three of the five candidates still need to complete their take-home exercise, which was only sent out yesterday and has a 4-day window; the other two are already evaluated. Prior commitment history: none on record."
+  },
+  {
+    "row": 36,
+    "text": "Proposed commitment: Owner: Priya (product designer). Deliverable: Updated onboarding flow mockups (Figma link) shared with the mobile squad. Deadline: End of day Thursday, October 16. Context: The squad lead posted in the channel: '@Priya can you have the updated mockups ready by Thursday EOD?' Priya reacted with a thumbs-up emoji but hasn't confirmed the date or scope. Past outcomes: (1) Delivered mockups on time twice. (2) Delivered one set 4 days late while juggling two projects."
+  },
+  {
+    "row": 39,
+    "text": "Evaluate this commitment: During the planning meeting, Priya was assigned to compile the customer feedback summary. She hasn't responded to the assignment yet. The summary is expected by next Wednesday."
+  },
+  {
+    "row": 42,
+    "text": "Evaluate this commitment. Owner: Priya Raman. Deliverable: Email the finalized board meeting minutes to all directors. She accepted the task this morning. Deadline: End of day Thursday at 6 PM, latest. Past outcomes: none on record."
+  },
+  {
+    "row": 45,
+    "text": "Evaluate this commitment. Owner: Tom Okafor. Deliverable: Post the monthly expense summary spreadsheet to the finance shared drive. He accepted the request. Deadline: Sometime next week. Past outcomes: none on record."
+  }
+]

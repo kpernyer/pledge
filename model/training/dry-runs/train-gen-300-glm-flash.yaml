@@ -1,0 +1,55 @@
+base:
+  task: question-answering
+  teacher_model_name: zai.glm-5.3-flash-low-thinking
+  student_model_name: Qwen3.5-4B
+  llm_num_parallel_requests: 64
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 300
+  output_is_json: true
+  teacher_temperature: 0.7
+  validation_similarity_threshold: 0.98
+  validation_instructions: >-
+    Verify every generated example against all four rules and reject any example that fails:
+    (1) The assistant output is valid JSON with exact keys success_likelihood, primary_risks, and
+    recommended_adjustments (no decision key, no extra keys, no markdown fences).
+    (2) primary_risks contains at most 3 concise items grounded strictly in the input (no invented facts).
+    (3) success_likelihood accurately forecasts delivering the original scope by the original deadline
+    at the agreed quality as written (before any adjustment); zero prior history is treated as uncertainty;
+    out_of_scope MUST be used when explicit owner acceptance, an observable deliverable, or concrete rely-on
+    timing is missing or unclear (for example: an assigned task not explicitly accepted by the owner, a nod
+    alone, vague timing like 'roughly end of quarter', or a casual wish/personal errand), with primary_risks
+    citing only the unclear element(s) and recommended_adjustments asking the smallest clarifying question.
+    Explicitly agreed target-vs-promise flexibility (e.g. 'aiming for Tuesday, guaranteed by Friday') is valid
+    in-scope timing.
+    (4) recommended_adjustments are concrete and respect fixed constraints (never suggest moving a fixed
+    regulatory, contractual, or immovable deadline), and are empty when success_likelihood is high and
+    no adjustment is needed.
+  mutators:
+    - name: commitment_size
+      target_distribution: [2, 2, 2, 4]
+      values:
+        - "an explicitly owner-accepted simple everyday individual promise (such as emailing meeting notes or sending a revised quote by a concrete date, with no budget or headcount)"
+        - "an explicitly owner-accepted medium-sized individual work deliverable taking days to a few weeks with clear acceptance criteria and rely-on timing"
+        - "an explicitly owner-accepted staffed team project commitment with duration, budget, schedule buffer, headcount, allocation rate, and clear acceptance criteria"
+        - "a needs-clarification or out-of-scope input: an assigned task where the owner has not explicitly accepted (or only nodded), vague timing like 'sometime next week' or 'roughly end of quarter', a missing deliverable, a casual wish, or a personal errand"
+    - name: history
+      target_distribution: [3, 3, 2, 2]
+      values:
+        - "paired with 2 to 4 past outcomes showing consistent on-time, high-quality delivery"
+        - "paired with 2 to 4 past outcomes showing hidden quality risk (hitting dates only by skipping tests, cutting scope, or causing rework)"
+        - "paired with 2 to 4 past outcomes showing repeated late slips, missed deadlines, or mid-flight budget and staffing rescues"
+        - "paired with zero prior history (a new person, newly formed team, or first-of-its-kind work type with no past outcomes on record)"
+    - name: dependencies
+      target_distribution: [4, 3, 3]
+      values:
+        - "self-contained with all prerequisites already ready and no external dependencies"
+        - "blocked or contingent on one concrete prerequisite such as a customer response, upstream approval, or data handoff not yet received"
+        - "dependent on another internal team or an external vendor on the critical path"
+    - name: deadline_flexibility
+      target_distribution: [3, 4, 3]
+      values:
+        - "when a deadline is present, scheduled with a flexible internal deadline and explicit schedule buffer (preserve a stated date when only acceptance is missing; leave timing unclear when timing itself needs clarification)"
+        - "when a deadline is present, scheduled with a tight internal deadline and zero schedule buffer (preserve a stated date when only acceptance is missing; leave timing unclear when timing itself needs clarification)"
+        - "when a deadline is present, bound to a fixed, immovable regulatory, contractual, or external event deadline that cannot move (preserve a stated date when only acceptance is missing; leave timing unclear when timing itself needs clarification)"

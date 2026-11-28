@@ -1,0 +1,142 @@
+[
+  {
+    "pair": 3,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya defers acceptance until she checks with development tomorrow."
+  },
+  {
+    "pair": 9,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya acknowledges the filing request and says confirmation will follow."
+  },
+  {
+    "pair": 4,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya makes acceptance contingent on checking the mobile regression."
+  },
+  {
+    "pair": 2,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Tom\u00e1s reserves his answer until he reviews the extract."
+  },
+  {
+    "pair": 7,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya asks for time to decide whether she can accept."
+  },
+  {
+    "pair": 8,
+    "side": "accepted",
+    "generated": "high",
+    "blind": "high",
+    "note": "Priya accepts the May 16 delivery, sites have completed their responses, and she has no competing deliverables."
+  },
+  {
+    "pair": 7,
+    "side": "accepted",
+    "generated": "medium",
+    "blind": "low",
+    "note": "Priya accepts April 25. A repeat of either recent five-day vendor slips would leave two days for the 14-site summary with just one analyst."
+  },
+  {
+    "pair": 1,
+    "side": "accepted",
+    "generated": "high",
+    "blind": "high",
+    "note": "Marcus accepted the deadline. All six leads confirmed counts will be available, and his last two reconciliations were complete and on time."
+  },
+  {
+    "pair": 10,
+    "side": "accepted",
+    "generated": "medium",
+    "blind": "medium",
+    "note": "Priya accepted. The transcript is expected Wednesday for a Friday draft, but Dana missed two recent deadlines and a late transcript previously left a draft incomplete."
+  },
+  {
+    "pair": 8,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya agreed only to check the query log and reply. She has yet to accept the May 16 dataset delivery."
+  },
+  {
+    "pair": 5,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya promised a reply about Dana's availability. Acceptance of the Friday submission is still pending."
+  },
+  {
+    "pair": 2,
+    "side": "accepted",
+    "generated": "high",
+    "blind": "high",
+    "note": "Tom\u00e1s accepted. The ledger is in hand, the controller reserved Friday for review, and Tom\u00e1s has capacity before Monday's deadline."
+  },
+  {
+    "pair": 5,
+    "side": "accepted",
+    "generated": "medium",
+    "blind": "low",
+    "note": "Priya accepted, but Dana returns only on the submission day. Her required sign-off previously pushed a Friday submission to Saturday."
+  },
+  {
+    "pair": 3,
+    "side": "accepted",
+    "generated": "medium",
+    "blind": "low",
+    "note": "Priya accepted all 240 cases and critical-bug retests. Only half the mobile fixes have landed, tester capacity is at 60%, and a late build previously cost two days."
+  },
+  {
+    "pair": 6,
+    "side": "accepted",
+    "generated": "medium",
+    "blind": "medium",
+    "note": "Dev accepted Thursday and filed the last two packets on time. Another two-day slip from legal would leave only the filing day to assemble the packet."
+  },
+  {
+    "pair": 1,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Marcus promises to confirm tomorrow after checking schedules. Acceptance of the March 12 report is still pending."
+  },
+  {
+    "pair": 6,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Dev explicitly defers accepting the Thursday filing until legal's status is clear."
+  },
+  {
+    "pair": 4,
+    "side": "accepted",
+    "generated": "medium",
+    "blind": "low",
+    "note": "Priya accepted the sign-off. Mobile testing takes 60% of her capacity, she has no backup, and a late fix previously delayed sign-off past the available window."
+  },
+  {
+    "pair": 9,
+    "side": "accepted",
+    "generated": "high",
+    "blind": "high",
+    "note": "Priya accepted a bounded filing task. All 14 PDFs are ready, portal access works, and her filing schedule is clear."
+  },
+  {
+    "pair": 10,
+    "side": "unconfirmed",
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "note": "Priya defers acceptance until she checks her Friday workload."
+  }
+]

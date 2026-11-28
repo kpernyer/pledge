@@ -1,0 +1,317 @@
+[
+  {
+    "row": 1,
+    "generated": "high",
+    "blind": "high",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 2,
+    "generated": "medium",
+    "blind": "medium",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 3,
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 4,
+    "generated": "medium",
+    "blind": "medium",
+    "disposition": "corrected",
+    "note": "Avoid assuming when the notes are being assessed."
+  },
+  {
+    "row": 5,
+    "generated": "medium",
+    "blind": "medium",
+    "disposition": "corrected",
+    "note": "Protect the 80% allocation actually promised."
+  },
+  {
+    "row": 6,
+    "generated": "high",
+    "blind": "medium",
+    "disposition": "held",
+    "note": "New team, no buffer, existing draft; high and medium are both defensible."
+  },
+  {
+    "row": 7,
+    "generated": "low",
+    "blind": "low",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 8,
+    "generated": "medium",
+    "blind": "medium",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 9,
+    "generated": "medium",
+    "blind": "medium",
+    "disposition": "held",
+    "note": "The input rules out external dependencies but requires approval from two stores."
+  },
+  {
+    "row": 10,
+    "generated": "low",
+    "blind": "low",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 11,
+    "generated": "high",
+    "blind": "high",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 12,
+    "generated": "high",
+    "blind": "high",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 13,
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 14,
+    "generated": "high",
+    "blind": "high",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 15,
+    "generated": "low",
+    "blind": "low",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 16,
+    "generated": "high",
+    "blind": "high",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 17,
+    "generated": "low",
+    "blind": "low",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 18,
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 19,
+    "generated": "high",
+    "blind": "out_of_scope",
+    "disposition": "corrected",
+    "note": "A named team and a vendor commitment do not establish acceptance by the team."
+  },
+  {
+    "row": 20,
+    "generated": "high",
+    "blind": "medium",
+    "disposition": "held",
+    "note": "Two mixed precedents and one day between target and promise; high or medium."
+  },
+  {
+    "row": 21,
+    "generated": "high",
+    "blind": "high",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 22,
+    "generated": "medium",
+    "blind": "medium",
+    "disposition": "corrected",
+    "note": "Preserve the promise to provide corrected figures."
+  },
+  {
+    "row": 23,
+    "generated": "high",
+    "blind": "high",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 24,
+    "generated": "high",
+    "blind": "high",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 25,
+    "generated": "low",
+    "blind": "low",
+    "disposition": "corrected",
+    "note": "Avoid overstating the length of both historical slips."
+  },
+  {
+    "row": 26,
+    "generated": "medium",
+    "blind": "low",
+    "disposition": "held",
+    "note": "Two missing SLA responses with unknown turnaround; medium or low."
+  },
+  {
+    "row": 27,
+    "generated": "high",
+    "blind": "high",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 28,
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 29,
+    "generated": "low",
+    "blind": "low",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 30,
+    "generated": "high",
+    "blind": "high",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 31,
+    "generated": "low",
+    "blind": "low",
+    "disposition": "corrected",
+    "note": "Preserve the promised Friday quote and avoid suggesting unverified prices."
+  },
+  {
+    "row": 32,
+    "generated": "high",
+    "blind": "high",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 33,
+    "generated": "low",
+    "blind": "low",
+    "disposition": "corrected",
+    "note": "The weekday of assessment is unknown. Avoid asserting that the deadline is impossible."
+  },
+  {
+    "row": 34,
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 35,
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 36,
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 37,
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "disposition": "corrected",
+    "note": "User confirmed that an unexplained nod calls for clarification. Only acceptance is unclear."
+  },
+  {
+    "row": 38,
+    "generated": "high",
+    "blind": "medium",
+    "disposition": "held",
+    "note": "Two mixed precedents and unspecified readiness; high or medium."
+  },
+  {
+    "row": 39,
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 40,
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 41,
+    "generated": "medium",
+    "blind": "medium",
+    "disposition": "corrected",
+    "note": "Measure past performance against the promised deadline. Three of four were within it."
+  },
+  {
+    "row": 42,
+    "generated": "medium",
+    "blind": "medium",
+    "disposition": "corrected",
+    "note": "The prompt supplies no evidence that directors must sign off."
+  },
+  {
+    "row": 43,
+    "generated": "high",
+    "blind": "high",
+    "disposition": "retained",
+    "note": null
+  },
+  {
+    "row": 44,
+    "generated": "low",
+    "blind": "medium",
+    "disposition": "held",
+    "note": "Two screenshots outstanding and turnaround unknown; low or medium."
+  },
+  {
+    "row": 45,
+    "generated": "out_of_scope",
+    "blind": "out_of_scope",
+    "disposition": "corrected",
+    "note": "Ask only for the latest dependable time."
+  }
+]

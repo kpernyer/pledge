@@ -1,0 +1,447 @@
+[
+  {
+    "raw_pilot_index": 2,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to which onboarding improvement, and by when?"
+  },
+  {
+    "raw_pilot_index": 3,
+    "prior_likelihood": "medium",
+    "question": "Has Elena agreed to migrate the payment service in four weeks?"
+  },
+  {
+    "raw_pilot_index": 4,
+    "prior_likelihood": "low",
+    "question": "Can Mobile Platform commit to shipping offline mode, and by what date?"
+  },
+  {
+    "raw_pilot_index": 5,
+    "prior_likelihood": "high",
+    "question": "Marcus, can the team count on you for the dashboard refresh by the end of Q3?"
+  },
+  {
+    "raw_pilot_index": 6,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to which measurable funnel change, and by when?"
+  },
+  {
+    "raw_pilot_index": 7,
+    "prior_likelihood": "low",
+    "question": "Has Data Platform agreed to complete the warehouse migration ten weeks from now?"
+  },
+  {
+    "raw_pilot_index": 8,
+    "prior_likelihood": "high",
+    "question": "Maria, can you commit to shipping the tested retry library by the end of next month?"
+  },
+  {
+    "raw_pilot_index": 9,
+    "prior_likelihood": "medium",
+    "question": "Has the Mobile team agreed to release v5.0 with redesigned onboarding by June 12?"
+  },
+  {
+    "raw_pilot_index": 10,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to producing what from the Q3 invoice review, and by when?"
+  },
+  {
+    "raw_pilot_index": 12,
+    "prior_likelihood": "high",
+    "question": "By what date can stakeholders count on multi-region failover?"
+  },
+  {
+    "raw_pilot_index": 13,
+    "prior_likelihood": "low",
+    "question": "By what date can we count on the v5.0 launch?"
+  },
+  {
+    "raw_pilot_index": 15,
+    "prior_likelihood": "low",
+    "question": "Has the Data Platform team agreed to migrate the reporting warehouse within 12 weeks?"
+  },
+  {
+    "raw_pilot_index": 16,
+    "prior_likelihood": "high",
+    "question": "Has Priya agreed to ship iOS offline mode six weeks from now?"
+  },
+  {
+    "raw_pilot_index": 17,
+    "prior_likelihood": "medium",
+    "question": "Has the Growth team accepted delivery of the funnel and A/B results for the board meeting?"
+  },
+  {
+    "raw_pilot_index": 18,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to which documentation change, and by when?"
+  },
+  {
+    "raw_pilot_index": 21,
+    "prior_likelihood": "medium",
+    "question": "By what date can stakeholders count on the billing migration?"
+  },
+  {
+    "raw_pilot_index": 23,
+    "prior_likelihood": "low",
+    "question": "By what date can stakeholders count on the mobile v2.0 release?"
+  },
+  {
+    "raw_pilot_index": 25,
+    "prior_likelihood": "low",
+    "question": "By what date can sales rely on the live dashboard?"
+  },
+  {
+    "raw_pilot_index": 27,
+    "prior_likelihood": "high",
+    "question": "By what date will remediation of the top 20 pages be complete?"
+  },
+  {
+    "raw_pilot_index": 31,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to delivering what improvement to morale or communication, and by when?"
+  },
+  {
+    "raw_pilot_index": 32,
+    "prior_likelihood": "low",
+    "question": "Has Data Engineering agreed to put the pipeline into production six weeks from now?"
+  },
+  {
+    "raw_pilot_index": 33,
+    "prior_likelihood": "high",
+    "question": "Has Maria agreed to complete the payments migration documentation and runbook by the end of next month?"
+  },
+  {
+    "raw_pilot_index": 34,
+    "prior_likelihood": "medium",
+    "question": "Has Mobile accepted delivery of v3.0 on both stores for the campaign launch?"
+  },
+  {
+    "raw_pilot_index": 35,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to delivering what onboarding improvement, and by when?"
+  },
+  {
+    "raw_pilot_index": 36,
+    "prior_likelihood": "low",
+    "question": "Has Priya agreed to migrate the payment service by March 15?"
+  },
+  {
+    "raw_pilot_index": 37,
+    "prior_likelihood": "high",
+    "question": "By what date can sales rely on the dashboard?"
+  },
+  {
+    "raw_pilot_index": 38,
+    "prior_likelihood": "low",
+    "question": "By when can stakeholders count on the v3.0 app store release?"
+  },
+  {
+    "raw_pilot_index": 39,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to which onboarding change, and by when?"
+  },
+  {
+    "raw_pilot_index": 41,
+    "prior_likelihood": "high",
+    "question": "Has Priya agreed to deliver the runbook and rollback plan by the end of next month?"
+  },
+  {
+    "raw_pilot_index": 43,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to producing what onboarding improvement or investigation result, and by when?"
+  },
+  {
+    "raw_pilot_index": 44,
+    "prior_likelihood": "low",
+    "question": "Has Data Platform accepted the Q3-end warehouse migration?"
+  },
+  {
+    "raw_pilot_index": 45,
+    "prior_likelihood": "high",
+    "question": "Has Priya agreed to ship rate-limiting middleware v2 by March 15?"
+  },
+  {
+    "raw_pilot_index": 46,
+    "prior_likelihood": "low",
+    "question": "Has Mobile agreed to launch the redesigned checkout on both platforms by November 24?"
+  },
+  {
+    "raw_pilot_index": 47,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to delivering what for brand awareness, and by when?"
+  },
+  {
+    "raw_pilot_index": 51,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to delivering what change or proposal for on-call, and by when?"
+  },
+  {
+    "raw_pilot_index": 55,
+    "prior_likelihood": "out_of_scope",
+    "question": "What result will Marcus deliver from his investigation, and by what date?"
+  },
+  {
+    "raw_pilot_index": 56,
+    "prior_likelihood": "low",
+    "question": "Has Data Platform committed to the warehouse migration twelve weeks from now?"
+  },
+  {
+    "raw_pilot_index": 57,
+    "prior_likelihood": "high",
+    "question": "Has Priya agreed to ship the middleware and observability dashboards within four weeks?"
+  },
+  {
+    "raw_pilot_index": 58,
+    "prior_likelihood": "low",
+    "question": "Has Mobile agreed to release the redesigned checkout by the fixed launch date?"
+  },
+  {
+    "raw_pilot_index": 59,
+    "prior_likelihood": "out_of_scope",
+    "question": "Marcus, what concrete result can others count on you to deliver, and by when?"
+  },
+  {
+    "raw_pilot_index": 60,
+    "prior_likelihood": "high",
+    "question": "Will Platform Infrastructure commit to the logging migration, and by what date?"
+  },
+  {
+    "raw_pilot_index": 64,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to delivering what improvement to the onboarding docs, and by when?"
+  },
+  {
+    "raw_pilot_index": 69,
+    "prior_likelihood": "out_of_scope",
+    "question": "Jordan, what documentation output will you commit to, and by when?"
+  },
+  {
+    "raw_pilot_index": 74,
+    "prior_likelihood": "low",
+    "question": "Dana, can the team count on you for the automated payments suite by March 15?"
+  },
+  {
+    "raw_pilot_index": 75,
+    "prior_likelihood": "high",
+    "question": "Has Platform Infrastructure agreed to migrate all production services to the new container platform within 12 weeks?"
+  },
+  {
+    "raw_pilot_index": 76,
+    "prior_likelihood": "low",
+    "question": "Has Mobile App accepted the June 1 launch commitment for v4.0?"
+  },
+  {
+    "raw_pilot_index": 77,
+    "prior_likelihood": "out_of_scope",
+    "question": "Priya, what rebranding deliverable, if any, can you commit to and by when?"
+  },
+  {
+    "raw_pilot_index": 81,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to which observable customer-focused change, and by when?"
+  },
+  {
+    "raw_pilot_index": 82,
+    "prior_likelihood": "medium",
+    "question": "Has Priya committed to releasing the billing migration six weeks from now?"
+  },
+  {
+    "raw_pilot_index": 83,
+    "prior_likelihood": "high",
+    "question": "Has Marcus accepted delivery of the board deck by the end-of-month meeting?"
+  },
+  {
+    "raw_pilot_index": 84,
+    "prior_likelihood": "low",
+    "question": "Will the Data Platform Team commit to the sales dashboard, and by what date?"
+  },
+  {
+    "raw_pilot_index": 85,
+    "prior_likelihood": "out_of_scope",
+    "question": "Dana, what result can you commit to delivering from the four-day-week review, and by when?"
+  },
+  {
+    "raw_pilot_index": 90,
+    "prior_likelihood": "medium",
+    "question": "Has Sarah agreed to complete the billing migration within six weeks?"
+  },
+  {
+    "raw_pilot_index": 91,
+    "prior_likelihood": "high",
+    "question": "Can Data Platform commit to shipping dashboards v1 to all internal customers, and by what date?"
+  },
+  {
+    "raw_pilot_index": 92,
+    "prior_likelihood": "low",
+    "question": "Can Mobile App commit to launching the onboarding flow, and by what date?"
+  },
+  {
+    "raw_pilot_index": 93,
+    "prior_likelihood": "high",
+    "question": "Has Marcus agreed to draft the competitive landscape summary by the end of next month?"
+  },
+  {
+    "raw_pilot_index": 96,
+    "prior_likelihood": "out_of_scope",
+    "question": "What specific result will Marketing commit to delivering, and by when?"
+  },
+  {
+    "raw_pilot_index": 97,
+    "prior_likelihood": "medium",
+    "question": "Has Priya agreed to migrate the reporting pipeline within six weeks?"
+  },
+  {
+    "raw_pilot_index": 98,
+    "prior_likelihood": "high",
+    "question": "By what date can we count on iOS offline mode shipping?"
+  },
+  {
+    "raw_pilot_index": 100,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to what output from the exploration, and by when?"
+  },
+  {
+    "raw_pilot_index": 104,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to delivering what onboarding improvement, and by when?"
+  },
+  {
+    "raw_pilot_index": 108,
+    "prior_likelihood": "out_of_scope",
+    "question": "Which documentation improvement will Engineering commit to delivering, and by when?"
+  },
+  {
+    "raw_pilot_index": 109,
+    "prior_likelihood": "high",
+    "question": "Has Sarah agreed to migrate the payment service by March 15?"
+  },
+  {
+    "raw_pilot_index": 110,
+    "prior_likelihood": "low",
+    "question": "Can Platform Infrastructure commit to launching multi-region failover, and by what date?"
+  },
+  {
+    "raw_pilot_index": 111,
+    "prior_likelihood": "high",
+    "question": "Marcus, can the team count on you to publish the roadmap deck by the end of next week?"
+  },
+  {
+    "raw_pilot_index": 112,
+    "prior_likelihood": "medium",
+    "question": "Has the Mobile App team agreed to ship iOS offline mode before the November 20 launch?"
+  },
+  {
+    "raw_pilot_index": 113,
+    "prior_likelihood": "high",
+    "question": "Has Priya agreed to deliver the notifications design document three weeks from now?"
+  },
+  {
+    "raw_pilot_index": 114,
+    "prior_likelihood": "medium",
+    "question": "By when can stakeholders count on the migrated warehouse?"
+  },
+  {
+    "raw_pilot_index": 115,
+    "prior_likelihood": "out_of_scope",
+    "question": "What specific website change will the marketing team commit to delivering, and by when?"
+  },
+  {
+    "raw_pilot_index": 120,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to documenting the onboarding process, and by when?"
+  },
+  {
+    "raw_pilot_index": 122,
+    "prior_likelihood": "high",
+    "question": "Can Payments Platform commit to completing the PCI audit remediation, and by what date?"
+  },
+  {
+    "raw_pilot_index": 123,
+    "prior_likelihood": "low",
+    "question": "Can the Mobile App team commit to the v4.0 release, and by what date?"
+  },
+  {
+    "raw_pilot_index": 124,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to delivering what change for the team, and by when?"
+  },
+  {
+    "raw_pilot_index": 128,
+    "prior_likelihood": "out_of_scope",
+    "question": "What observable change will marketing commit to delivering, and by when?"
+  },
+  {
+    "raw_pilot_index": 130,
+    "prior_likelihood": "high",
+    "question": "By what date will Data Platform complete the warehouse migration?"
+  },
+  {
+    "raw_pilot_index": 131,
+    "prior_likelihood": "low",
+    "question": "Has Marcus agreed to ship the notification service by the contract date?"
+  },
+  {
+    "raw_pilot_index": 132,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to which onboarding documentation update, and by when?"
+  },
+  {
+    "raw_pilot_index": 133,
+    "prior_likelihood": "low",
+    "question": "By what date can stakeholders rely on the v5.0 release with offline mode?"
+  },
+  {
+    "raw_pilot_index": 137,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to delivering what collaboration improvement, and by when?"
+  },
+  {
+    "raw_pilot_index": 138,
+    "prior_likelihood": "medium",
+    "question": "Dana, can the team count on you to deliver the automated payments regression suite six weeks from now?"
+  },
+  {
+    "raw_pilot_index": 139,
+    "prior_likelihood": "high",
+    "question": "Who will commit to the dashboard, and by what date?"
+  },
+  {
+    "raw_pilot_index": 140,
+    "prior_likelihood": "low",
+    "question": "Has Priya agreed to deliver the zero-downtime migration by the contract renewal?"
+  },
+  {
+    "raw_pilot_index": 141,
+    "prior_likelihood": "low",
+    "question": "Which team will commit to shipping offline sync, and by what date?"
+  },
+  {
+    "raw_pilot_index": 142,
+    "prior_likelihood": "out_of_scope",
+    "question": "Who will commit to which meeting improvement or proposal, and by when?"
+  },
+  {
+    "raw_pilot_index": 146,
+    "prior_likelihood": "out_of_scope",
+    "question": "What observable change will marketing commit to delivering, and by when?"
+  },
+  {
+    "raw_pilot_index": 147,
+    "prior_likelihood": "low",
+    "question": "Dana, can the team count on you to complete the payment-service migration six weeks from today?"
+  },
+  {
+    "raw_pilot_index": 148,
+    "prior_likelihood": "high",
+    "question": "Will Data Platform commit to the self-serve analytics dashboard, and by what date?"
+  },
+  {
+    "raw_pilot_index": 149,
+    "prior_likelihood": "low",
+    "question": "Can Mobile commit to shipping v3.0 with offline mode, and by what date?"
+  },
+  {
+    "raw_pilot_index": 150,
+    "prior_likelihood": "out_of_scope",
+    "question": "What work commitment would you like evaluated?"
+  }
+]

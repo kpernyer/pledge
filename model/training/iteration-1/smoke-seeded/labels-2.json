@@ -1,0 +1,32 @@
+[
+  {
+    "id": 3,
+    "label": "medium",
+    "note": "Dev accepted Thursday and filed the last two packets on time. Another two-day slip from legal would leave only the filing day to assemble the packet."
+  },
+  {
+    "id": 6,
+    "label": "out_of_scope",
+    "note": "Marcus promises to confirm tomorrow after checking schedules. Acceptance of the March 12 report is still pending."
+  },
+  {
+    "id": 9,
+    "label": "out_of_scope",
+    "note": "Dev explicitly defers accepting the Thursday filing until legal's status is clear."
+  },
+  {
+    "id": 12,
+    "label": "low",
+    "note": "Priya accepted the sign-off. Mobile testing takes 60% of her capacity, she has no backup, and a late fix previously delayed sign-off past the available window."
+  },
+  {
+    "id": 15,
+    "label": "high",
+    "note": "Priya accepted a bounded filing task. All 14 PDFs are ready, portal access works, and her filing schedule is clear."
+  },
+  {
+    "id": 18,
+    "label": "out_of_scope",
+    "note": "Priya defers acceptance until she checks her Friday workload."
+  }
+]

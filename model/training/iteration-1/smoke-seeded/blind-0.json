@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "text": "Planning record:\n\nOwner: Priya (QA lead)\nTask: Complete full regression test pass for the payments release \u2014 240 test cases across web and mobile, all critical-path bugs fixed and retested, sign-off summary written, by Thursday March 20 (release train departs Friday morning, immovable). Prerequisites: the mobile build from the dev team was due Monday but only half the fixes have landed so far. History: Priya's team completed the January release regression on time with 2 critical bugs found late; the October pass slipped two days when the build arrived late; her team currently has two testers out on leave, leaving 60% of normal capacity.\n\nThe build situation worries me \u2014 let me check with dev and confirm by tomorrow morning."
+  },
+  {
+    "id": 4,
+    "text": "Slack message to ops team:\n\nOwner: Priya (operations coordinator)\nTask: File the monthly supplier compliance certificates with the vendor portal \u2014 14 PDFs, each tagged with the correct expiry date, and share the confirmation log with procurement. Due: end of day Thursday March 13. Prerequisites: all 14 certificates are already in the shared drive, portal access confirmed working, Priya has no other filings scheduled this week.\n\nI saw the message \u2014 pretty sure I can get to it, will confirm shortly."
+  },
+  {
+    "id": 7,
+    "text": "Sprint planning note:\n\nOwner: Priya (senior QA engineer)\nTask: Complete regression test pass and sign-off for the payments gateway v4 release \u2014 full 240-case suite executed, all critical defects closed or waived by release board, sign-off summary posted. Due: Thursday March 20, 5pm (release train deploys Friday 9am, immovable). Prerequisites: dev team must finish the refund-edge-case fix by Tuesday March 18 so the suite can run against final build. History: Priya delivered the v3 sign-off on time; the v2 pass slipped two days because the dev fix landed 36 hours late; this sprint she is also carrying the mobile app regression (roughly 60% of her capacity) with no backup tester assigned.\n\nI'd need to check how the mobile regression is tracking before I commit \u2014 I'll let you know by end of day."
+  },
+  {
+    "id": 10,
+    "text": "Project tracker entry:\n\nOwner: Tom\u00e1s (finance analyst)\nTask: Build the board-ready revenue cohort analysis deck \u2014 10 slides maximum, all figures reconciled to the audited ledger, methodology appendix included, reviewed by the controller before submission. Due: Monday April 7 (board packet lock is Tuesday morning, immovable). Prerequisites: audited ledger extract already delivered, controller has blocked 90 minutes Friday for review. History: Tom\u00e1s delivered the Q3 cohort deck on time and reconciled; the Q2 deck was one day late because the ledger extract arrived late; his current workload is light \u2014 the pricing model he was on paused indefinitely.\n\nProbably yes \u2014 let me look at the extract and get back to you this afternoon."
+  },
+  {
+    "id": 13,
+    "text": "Email thread \u2014 clinical data team, April 9:\n\nPriya is asked to deliver the interim safety data summary for the Phase II trial: tables for all 14 sites, adverse-event coding reconciled against the medical monitor's latest review, and a 10-page narrative, due to the regulatory submissions lead by Friday April 25 for the agency pre-meeting package. Prerequisite: the vendor database lock is scheduled for April 18, but the vendor has slipped database lock by five days on the last two data cuts. History: Priya delivered the previous interim summary on time, but that cycle had database lock completed two weeks before the deadline. Priya currently has one analyst fully allocated; the second analyst is on another study through May.\n\nLet me think about it \u2014 the vendor lock timing worries me. I'll get back to you tomorrow."
+  },
+  {
+    "id": 16,
+    "text": "Project plan update \u2014 clinical data team, May 6:\n\nAction item: Priya to deliver the cleaned adverse-event dataset for the Phase 2 study: full query resolution log, all discrepancies closed or flagged with rationale, uploaded to the regulatory shared drive by Friday May 16. Quality bar: dataset must pass the standard validation checklist with zero open critical queries. History: Priya delivered the last three dataset cuts on schedule; one required a one-day extension when a site was slow responding to queries, but all sites have now confirmed query responses are complete. Priya has no competing deliverables scheduled this sprint.\n\nYes, I'll deliver the cleaned dataset with the full query resolution log, all critical queries closed, uploaded to the regulatory drive by Friday May 16."
+  },
+  {
+    "id": 19,
+    "text": "Email thread \u2014 clinical data team, April 9:\n\nPriya is asked to deliver the interim safety data summary for the Phase II trial: tables for all 14 sites, adverse-event coding reconciled against the medical monitor's latest review, and a 10-page narrative, due to the regulatory submissions lead by Friday April 25 for the agency pre-meeting package. Prerequisite: the vendor database lock is scheduled for April 18, but the vendor has slipped database lock by five days on the last two data cuts. History: Priya delivered the previous interim summary on time, but that cycle had database lock completed two weeks before the deadline. Priya currently has one analyst fully allocated; the second analyst is on another study through May.\n\nI'll take it \u2014 full tables, reconciled AE coding, and the narrative to the submissions lead by Friday April 25."
+  }
+]

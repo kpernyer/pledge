@@ -1,0 +1,48 @@
+pub mod stdout;
+pub mod vonage;
+
+use async_trait::async_trait;
+use pledge_domain::{HttpStatusCode, PhoneNumber, PrimitiveError, ProviderMessageId, SmsBody};
+use thiserror::Error;
+
+pub use stdout::StdoutTransport;
+pub use vonage::{
+    VonageAuth, VonageConfig, VonageInboundWebhook, VonageMessagesClient, VonageStatusWebhook,
+};
+
+#[derive(Debug, Error)]
+pub enum TransportError {
+    #[error("HTTP error calling messaging transport: {0}")]
+    Http(#[from] reqwest::Error),
+    #[error("messaging provider rejected request (HTTP {status}): {body}")]
+    ProviderRejected {
+        status: HttpStatusCode,
+        body: String,
+    },
+    #[error("messaging provider returned an invalid identifier: {0}")]
+    InvalidProviderResponse(#[from] PrimitiveError),
+}
+
+/// Outbound message to send to a user over the active transport (SMS, Telegram, Signal, etc.).
+#[derive(Debug, Clone)]
+pub struct OutboundMessage {
+    pub to: PhoneNumber,
+    pub body: SmsBody,
+}
+
+/// Receipt returned by the transport provider after accepting an outbound message.
+#[derive(Debug, Clone)]
+pub struct MessageReceipt {
+    pub provider_message_id: ProviderMessageId,
+}
+
+/// Transport-agnostic messaging interface.
+///
+/// Vonage SMS is the flagship single-standard implementation; Telegram or Signal adapters
+/// can implement this same trait without touching domain or session logic.
+#[async_trait]
+pub trait Transport: Send + Sync {
+    fn transport_name(&self) -> &'static str;
+
+    async fn send(&self, msg: OutboundMessage) -> Result<MessageReceipt, TransportError>;
+}

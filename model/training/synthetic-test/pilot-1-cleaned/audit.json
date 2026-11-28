@@ -1,0 +1,2115 @@
+{
+  "raw_total_rows": 151,
+  "scored_total_rows": 150,
+  "excluded_rows": [
+    {
+      "raw_row_index": 94,
+      "reason": "Ambiguous compound input combining a reminder request, a facilities task due Friday, and a coffee-machine announcement; excluded from scored benchmark to avoid teaching the wrong boundary for simple promises.",
+      "prompt": "Input: Please remind the facilities team to restock the kitchen supplies by Friday and let everyone know the new coffee machine arrives next week."
+    }
+  ],
+  "success_likelihood_counts": {
+    "high": 45,
+    "out_of_scope": 31,
+    "medium": 27,
+    "low": 47
+  },
+  "scope_category_counts": {
+    "individual": 43,
+    "multi_team_or_vendor_dep": 47,
+    "out_of_scope": 31,
+    "team_project": 76,
+    "fixed_deadline": 31,
+    "zero_history": 4
+  },
+  "change_counts": {
+    "removed_decision": 150,
+    "fixed_oos_empty_risks": 7,
+    "fixed_oos_empty_adjs": 14,
+    "trimmed_risks_gt3": 11,
+    "fixed_deadline_violations": 11,
+    "fixed_risky_empty_adjs": 2,
+    "excluded_row_94": 1,
+    "corrected_row_14_clarification": 1
+  },
+  "rows": [
+    {
+      "scored_index": 0,
+      "raw_row_index": 0,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Priya Raman will deliver the finalized vendor onboarding documentation set by end of Q2 (June 30). Owner: Priya Raman, "
+    },
+    {
+      "scored_index": 1,
+      "raw_row_index": 1,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Commitment under review: Maria Chen (owner) will deliver the revised vendor onboarding playbook by Friday, June 6. Track record: Last 2 comm"
+    },
+    {
+      "scored_index": 2,
+      "raw_row_index": 2,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "added missing OOS primary_risks",
+        "added missing OOS recommended_adjustments"
+      ],
+      "prompt_preview": "We should probably think about improving our onboarding process at some point this quarter."
+    },
+    {
+      "scored_index": 3,
+      "raw_row_index": 3,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Elena R. (Senior Backend Engineer). Deliverable: Migration of payment service to new ledger API. Deadline: 4 wee"
+    },
+    {
+      "scored_index": 4,
+      "raw_row_index": 4,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "Proposed commitment: Team: Mobile Platform. Deliverable: Ship offline mode in the flagship app, v2.0. Duration: 12 weeks. Budget: $180k. Sch"
+    },
+    {
+      "scored_index": 5,
+      "raw_row_index": 5,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Marcus T. (Data Analyst). Deliverable: Q3 executive dashboard refresh with three new KPI visualizations. Deadlin"
+    },
+    {
+      "scored_index": 6,
+      "raw_row_index": 6,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: unclear, listed only as 'the growth folks'. Deliverable: 'make the funnel better this quarter'. Deadline: none s"
+    },
+    {
+      "scored_index": 7,
+      "raw_row_index": 7,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Data Platform team. Deliverable: Migrate the reporting warehouse to the new lakehouse architecture. Deadline: 10"
+    },
+    {
+      "scored_index": 8,
+      "raw_row_index": 8,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Maria Chen, Senior Engineer. Deliverable: Ship the payment retry backoff library v1.0 with full unit and integra"
+    },
+    {
+      "scored_index": 9,
+      "raw_row_index": 9,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Mobile team. Deliverable: Release app v5.0 with redesigned onboarding flow. Deadline: fixed launch event on June"
+    },
+    {
+      "scored_index": 10,
+      "raw_row_index": 10,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: unclear, mentioned in passing that 'someone from finance should probably look at Q3 invoices at some point.' No "
+    },
+    {
+      "scored_index": 11,
+      "raw_row_index": 11,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "individual",
+        "fixed_deadline"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "New commitment: Owner: Priya Nair (individual). Deliverable: Migrate customer billing data to the new ledger system. Deadline: March 31 (fix"
+    },
+    {
+      "scored_index": 12,
+      "raw_row_index": 12,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "New commitment: Team: Platform Infrastructure. Deliverable: Ship multi-region failover for the payments service. Duration: 16 weeks. Budget:"
+    },
+    {
+      "scored_index": 13,
+      "raw_row_index": 13,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)",
+        "trimmed primary_risks from 4 to 3"
+      ],
+      "prompt_preview": "New commitment: Team: Mobile App. Deliverable: Launch v5.0 with new onboarding flow. Duration: 12 weeks. Budget: $300K. Schedule buffer: 0 w"
+    },
+    {
+      "scored_index": 14,
+      "raw_row_index": 14,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "kept in out_of_scope (Needs clarification); corrected risks/adjustments to flag ONLY the unconfirmed deadline and ask the smallest clarifying question"
+      ],
+      "prompt_preview": "New commitment: Owner: Daniel Okafor (individual). Deliverable: Draft a memo summarizing options for the office holiday party venue. Deadlin"
+    },
+    {
+      "scored_index": 15,
+      "raw_row_index": 15,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Data Platform team. Deliverable: Migrate legacy reporting warehouse to new pipeline. Deadline: 12 weeks from now"
+    },
+    {
+      "scored_index": 16,
+      "raw_row_index": 16,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Priya N. (senior mobile engineer). Deliverable: Ship offline mode for the iOS app. Deadline: 6 weeks from now. I"
+    },
+    {
+      "scored_index": 17,
+      "raw_row_index": 17,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Growth team. Deliverable: Launch new onboarding funnel with A/B test results. Deadline: 8 weeks, fixed immovable"
+    },
+    {
+      "scored_index": 18,
+      "raw_row_index": 18,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "We should probably think about making the documentation better at some point this quarter. Everyone agrees it needs work."
+    },
+    {
+      "scored_index": 19,
+      "raw_row_index": 19,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Maria will deliver the finalized Q3 compliance report to the audit committee by July 15. Past outcomes: (1) Delivered Q"
+    },
+    {
+      "scored_index": 20,
+      "raw_row_index": 20,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "New commitment: Owner is Priya Raman, deliverable is a customer churn model with AUC >= 0.80 validated on holdout data, deadline is 6 weeks "
+    },
+    {
+      "scored_index": 21,
+      "raw_row_index": 21,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "New commitment: Team project to migrate the billing platform to the new payment provider, 10 weeks, budget $180K, 2 weeks schedule buffer, 5"
+    },
+    {
+      "scored_index": 22,
+      "raw_row_index": 22,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual",
+        "fixed_deadline"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "New commitment: Owner is Dan Okafor, deliverable is a quarterly board presentation deck, deadline is end of quarter, which is fixed and cann"
+    },
+    {
+      "scored_index": 23,
+      "raw_row_index": 23,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "New commitment: Team project to deliver a mobile app v2.0 release, 8 weeks, budget $250K, zero schedule buffer, 6 developers at 50% allocati"
+    },
+    {
+      "scored_index": 24,
+      "raw_row_index": 24,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "New commitment: Owner: Priya (senior engineer). Deliverable: Migrate billing service to new API. Deadline: 6 weeks from today. Past outcomes"
+    },
+    {
+      "scored_index": 25,
+      "raw_row_index": 25,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "New commitment: Team: Data Platform. Deliverable: Real-time analytics dashboard for sales org. Duration: 4 months. Budget: $480k. Schedule b"
+    },
+    {
+      "scored_index": 26,
+      "raw_row_index": 26,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual",
+        "fixed_deadline"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "New commitment: Owner: Marcus (product manager). Deliverable: Ship v2 of mobile app. Deadline: hard launch date tied to a partner announceme"
+    },
+    {
+      "scored_index": 27,
+      "raw_row_index": 27,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "New commitment: Team: Web Platform. Deliverable: Accessibility compliance remediation (WCAG 2.1 AA) across top 20 pages. Duration: 8 weeks. "
+    },
+    {
+      "scored_index": 28,
+      "raw_row_index": 28,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Sarah M. (Backend Engineer) will deliver the payment reconciliation API refactor by March 15. Past outcomes: 1) Q3 API "
+    },
+    {
+      "scored_index": 29,
+      "raw_row_index": 29,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Team Falcon will deliver the customer analytics dashboard in 10 weeks with a $120k budget, 1.5 weeks schedule buffer, 5"
+    },
+    {
+      "scored_index": 30,
+      "raw_row_index": 30,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "Proposed commitment: Team Orion will deliver the mobile app v4.0 release in 8 weeks with a $200k budget, zero schedule buffer, 6 engineers a"
+    },
+    {
+      "scored_index": 31,
+      "raw_row_index": 31,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (approve)",
+        "added missing OOS primary_risks",
+        "added missing OOS recommended_adjustments"
+      ],
+      "prompt_preview": "Proposed commitment: Let's try to improve team morale and communication sometime this quarter."
+    },
+    {
+      "scored_index": 32,
+      "raw_row_index": 32,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Data Engineering team. Deliverable: New customer analytics pipeline in production. Deadline: 6 weeks from now. D"
+    },
+    {
+      "scored_index": 33,
+      "raw_row_index": 33,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Maria Chen, Staff Engineer. Deliverable: Complete migration documentation and runbook for the payments service. "
+    },
+    {
+      "scored_index": 34,
+      "raw_row_index": 34,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Mobile team. Deliverable: v3.0 app release on both app stores. Deadline: Fixed launch date tied to marketing cam"
+    },
+    {
+      "scored_index": 35,
+      "raw_row_index": 35,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: unclear, mentioned in a hallway conversation. Deliverable: someone suggested the company should \"probably look i"
+    },
+    {
+      "scored_index": 36,
+      "raw_row_index": 36,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual",
+        "fixed_deadline"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Evaluate this commitment: Owner: Priya (Backend Engineer). Deliverable: Migrate payment service to new API by March 15 (fixed deadline, cann"
+    },
+    {
+      "scored_index": 37,
+      "raw_row_index": 37,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Team commitment: Team: Data Platform. Deliverable: Self-serve analytics dashboard for sales team. Duration: 10 weeks. Budget: $180,000. Sche"
+    },
+    {
+      "scored_index": 38,
+      "raw_row_index": 38,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "Team commitment: Team: Mobile. Deliverable: Ship v3.0 app release to app stores. Duration: 8 weeks. Budget: $250,000. Schedule buffer: 0%. H"
+    },
+    {
+      "scored_index": 39,
+      "raw_row_index": 39,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Evaluate: 'We should probably think about improving our onboarding experience sometime this year. It feels important but we haven't decided "
+    },
+    {
+      "scored_index": 40,
+      "raw_row_index": 40,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "rewrote fixed-deadline violating adjustments"
+      ],
+      "prompt_preview": "Team: Payments Platform. Commitment: Deliver the new payment reconciliation service to production by March 15 (fixed, tied to a regulatory d"
+    },
+    {
+      "scored_index": 41,
+      "raw_row_index": 41,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Owner: Priya N. (Data Engineering). Deliverable: Ship the customer data warehouse migration runbook and rollback plan. Deadline: end of next"
+    },
+    {
+      "scored_index": 42,
+      "raw_row_index": 42,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Team: Mobile App. Commitment: Release offline mode feature in 8 weeks. Budget: $180,000. Schedule buffer: 1 week. Headcount: 4 engineers, bu"
+    },
+    {
+      "scored_index": 43,
+      "raw_row_index": 43,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (approve)",
+        "added missing OOS recommended_adjustments"
+      ],
+      "prompt_preview": "We should probably think about maybe improving our onboarding experience at some point this quarter, it feels like users are churning during"
+    },
+    {
+      "scored_index": 44,
+      "raw_row_index": 44,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Data Platform team. Deliverable: Migrate the analytics warehouse to the new vendor by Q3 end (12 weeks). Budget:"
+    },
+    {
+      "scored_index": 45,
+      "raw_row_index": 45,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Priya R., Staff Engineer. Deliverable: Ship rate-limiting middleware v2 to production by March 15. Track record:"
+    },
+    {
+      "scored_index": 46,
+      "raw_row_index": 46,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "trimmed primary_risks from 4 to 3"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Mobile team. Deliverable: Launch the redesigned checkout flow on iOS and Android by Black Friday (Nov 24, fixed,"
+    },
+    {
+      "scored_index": 47,
+      "raw_row_index": 47,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Marketing. Deliverable: 'Improve brand awareness somehow this year.' No specific deadline, owner sub-team, or me"
+    },
+    {
+      "scored_index": 48,
+      "raw_row_index": 48,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "trimmed primary_risks from 4 to 3",
+        "rewrote fixed-deadline violating adjustments"
+      ],
+      "prompt_preview": "Proposal: Team project commitment — Team Aurora will deliver the new billing platform migration by March 31 (fixed, immovable deadline tied "
+    },
+    {
+      "scored_index": 49,
+      "raw_row_index": 49,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposal: Individual commitment — Priya Raman (Staff Engineer) will deliver the search relevance evaluation framework, including benchmark s"
+    },
+    {
+      "scored_index": 50,
+      "raw_row_index": 50,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposal: Team project commitment — Team Cobalt will deliver the customer portal redesign by August 30. Duration: 4 months. Budget: $260,000"
+    },
+    {
+      "scored_index": 51,
+      "raw_row_index": 51,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)",
+        "added missing OOS recommended_adjustments"
+      ],
+      "prompt_preview": "Request: We should probably think about improving how our on-call rotation works at some point this year. No one has been assigned to look i"
+    },
+    {
+      "scored_index": 52,
+      "raw_row_index": 52,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Team Delta will deliver the mobile app v2.0 release by March 15. Duration: 10 weeks. Budget: $180,000. Schedule buffer:"
+    },
+    {
+      "scored_index": 53,
+      "raw_row_index": 53,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Sarah Chen (individual) will deliver the finalized Q3 compliance audit report to the regulator by July 31. Past outcome"
+    },
+    {
+      "scored_index": 54,
+      "raw_row_index": 54,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "rewrote fixed-deadline violating adjustments"
+      ],
+      "prompt_preview": "Proposed commitment: The marketing team will redesign and launch the new company website by the fixed date of the annual investor day, Novem"
+    },
+    {
+      "scored_index": 55,
+      "raw_row_index": 55,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Marcus will look into improving team morale at some point this quarter."
+    },
+    {
+      "scored_index": 56,
+      "raw_row_index": 56,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "zero_history"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Evaluate this commitment proposal.  Proposed commitment: Owner: Data Platform team. Deliverable: Migrate the customer analytics warehouse to"
+    },
+    {
+      "scored_index": 57,
+      "raw_row_index": 57,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project",
+        "zero_history"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Evaluate this commitment proposal.  Proposed commitment: Owner: Priya Raman, Staff Engineer. Deliverable: Ship the rate-limiting middleware "
+    },
+    {
+      "scored_index": 58,
+      "raw_row_index": 58,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "zero_history",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Evaluate this commitment proposal.  Proposed commitment: Owner: Mobile team. Deliverable: Release the redesigned checkout flow in the iOS an"
+    },
+    {
+      "scored_index": 59,
+      "raw_row_index": 59,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "Evaluate this commitment proposal.  Proposed commitment: Owner: Marcus Lee. Deliverable: 'Be more collaborative and responsive going forward"
+    },
+    {
+      "scored_index": 60,
+      "raw_row_index": 60,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Team: Platform Infrastructure. Deliverable: Migrate all internal services to the new logging pipeline. Duration: 10 wee"
+    },
+    {
+      "scored_index": 61,
+      "raw_row_index": 61,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "rewrote fixed-deadline violating adjustments"
+      ],
+      "prompt_preview": "Team commitment: The platform team commits to delivering a zero-downtime database migration to the new cluster by March 31 (fixed, immovable"
+    },
+    {
+      "scored_index": 62,
+      "raw_row_index": 62,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Individual commitment: Priya Raman (senior backend engineer) commits to delivering the rate-limiting middleware v2 with full test coverage b"
+    },
+    {
+      "scored_index": 63,
+      "raw_row_index": 63,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Team commitment: The mobile team commits to shipping the offline-mode feature for the customer app by August 30. Duration: 10 weeks. Budget:"
+    },
+    {
+      "scored_index": 64,
+      "raw_row_index": 64,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Our company values open communication and we should all try to be more transparent with each other going forward. Also, someone should proba"
+    },
+    {
+      "scored_index": 65,
+      "raw_row_index": 65,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "New commitment: Individual — Sarah Chen, Senior Engineer, will deliver the authentication service migration documentation by June 15. Past o"
+    },
+    {
+      "scored_index": 66,
+      "raw_row_index": 66,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Evaluate this commitment: Priya Raman, Senior Engineer, commits to delivering the payment gateway migration by March 31. Past outcomes: (1) "
+    },
+    {
+      "scored_index": 67,
+      "raw_row_index": 67,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Team commitment: Platform Team will deliver the customer self-service portal in 10 weeks with a $180,000 budget, 1.5 weeks schedule buffer, "
+    },
+    {
+      "scored_index": 68,
+      "raw_row_index": 68,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "Team commitment: Mobile Team commits to shipping the v4.0 app rewrite in 12 weeks with a $95,000 budget, zero schedule buffer, 4 engineers a"
+    },
+    {
+      "scored_index": 69,
+      "raw_row_index": 69,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Evaluate this commitment: Jordan Lee will 'try to look into improving our onboarding docs sometime this quarter.'"
+    },
+    {
+      "scored_index": 70,
+      "raw_row_index": 70,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Commitment under review: Sarah Chen (Senior Engineer) commits to delivering the API rate-limiting module by March 15. Track record: (1) Rate"
+    },
+    {
+      "scored_index": 71,
+      "raw_row_index": 71,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)",
+        "trimmed primary_risks from 4 to 3"
+      ],
+      "prompt_preview": "Commitment under review: Mobile team commits to shipping the v4.0 app rewrite in 12 weeks with a $180k budget, 0 days schedule buffer, 5 eng"
+    },
+    {
+      "scored_index": 72,
+      "raw_row_index": 72,
+      "success_likelihood": "medium",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project",
+        "zero_history"
+      ],
+      "changes": [
+        "removed decision (approve)",
+        "added concrete adjustments for medium-likelihood zero-history row"
+      ],
+      "prompt_preview": "Commitment under review: The marketing team will produce a competitive analysis report on three rival products, owner is Dana Whitfield, dea"
+    },
+    {
+      "scored_index": 73,
+      "raw_row_index": 73,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)",
+        "trimmed primary_risks from 4 to 3"
+      ],
+      "prompt_preview": "Commitment under review: Platform team commits to migrating all customer data to the new warehouse by December 31 (regulatory deadline, immo"
+    },
+    {
+      "scored_index": 74,
+      "raw_row_index": 74,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Dana (QA lead). Deliverable: Regression test suite for the payments module, fully automated, by March 15. Past o"
+    },
+    {
+      "scored_index": 75,
+      "raw_row_index": 75,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Team: Platform Infrastructure. Deliverable: Migrate all production services to the new container platform in 12 weeks. "
+    },
+    {
+      "scored_index": 76,
+      "raw_row_index": 76,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "trimmed primary_risks from 4 to 3"
+      ],
+      "prompt_preview": "Proposed commitment: Team: Mobile App. Deliverable: Ship v4.0 with new onboarding flow by the fixed App Store feature slot on June 1 (cannot"
+    },
+    {
+      "scored_index": 77,
+      "raw_row_index": 77,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "added missing OOS recommended_adjustments"
+      ],
+      "prompt_preview": "Input: The marketing team has been discussing maybe rebranding at some point next year, and someone suggested Priya could look into it if sh"
+    },
+    {
+      "scored_index": 78,
+      "raw_row_index": 78,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Commitment: Data Platform team will deliver the unified customer data warehouse by Q3 end (Sept 30). Duration: 5 months. Budget: $420k. Sche"
+    },
+    {
+      "scored_index": 79,
+      "raw_row_index": 79,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Commitment: Sarah will deliver the revised pricing model analysis by Friday. Past outcomes: (1) Last pricing analysis - delivered 2 days lat"
+    },
+    {
+      "scored_index": 80,
+      "raw_row_index": 80,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "trimmed primary_risks from 4 to 3",
+        "rewrote fixed-deadline violating adjustments"
+      ],
+      "prompt_preview": "Commitment: Mobile team will ship the v4.0 app rewrite by the fixed launch event on August 15 (cannot move). Duration: 4 months. Budget: $30"
+    },
+    {
+      "scored_index": 81,
+      "raw_row_index": 81,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Commitment: Let's try to be more customer-focused this quarter as a department."
+    },
+    {
+      "scored_index": 82,
+      "raw_row_index": 82,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Evaluate this commitment. Owner: Priya Nair. Deliverable: Production release of the billing microservice migration. Deadline: 6 weeks from n"
+    },
+    {
+      "scored_index": 83,
+      "raw_row_index": 83,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual",
+        "fixed_deadline"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Evaluate this commitment. Owner: Marcus Lee. Deliverable: Quarterly board presentation deck with updated financial projections. Deadline: En"
+    },
+    {
+      "scored_index": 84,
+      "raw_row_index": 84,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "Evaluate this commitment. Team: Data Platform Team. Deliverable: Real-time analytics dashboard for the sales org. Duration: 4 months. Budget"
+    },
+    {
+      "scored_index": 85,
+      "raw_row_index": 85,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "added missing OOS recommended_adjustments"
+      ],
+      "prompt_preview": "Evaluate this commitment. Owner: Dana Whitfield. Deliverable: Explore whether the company should adopt a four-day work week someday. Deadlin"
+    },
+    {
+      "scored_index": 86,
+      "raw_row_index": 86,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "New commitment: Team Beta will deliver the customer analytics dashboard by March 15. Duration: 6 weeks. Budget: $120k. Schedule buffer: 0 da"
+    },
+    {
+      "scored_index": 87,
+      "raw_row_index": 87,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "New commitment: Maria will deliver the revised onboarding documentation set by Friday, May 10. Past outcomes: (1) Q1 policy handbook update "
+    },
+    {
+      "scored_index": 88,
+      "raw_row_index": 88,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "New commitment: Team Delta will launch the mobile app v2.0 on a fixed immovable date of June 30 (marketing campaign already booked). Duratio"
+    },
+    {
+      "scored_index": 89,
+      "raw_row_index": 89,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "New commitment: Team Gamma will deliver the internal knowledge base migration by August 31. Duration: 8 weeks. Budget: $80k. Schedule buffer"
+    },
+    {
+      "scored_index": 90,
+      "raw_row_index": 90,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Sarah Chen (Staff Engineer). Deliverable: Migrate billing service to the new payments API. Deadline: 6 weeks fro"
+    },
+    {
+      "scored_index": 91,
+      "raw_row_index": 91,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Team: Data Platform. Deliverable: Ship self-serve analytics dashboards v1 to all internal customers. Duration: 3 months"
+    },
+    {
+      "scored_index": 92,
+      "raw_row_index": 92,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "Proposed commitment: Team: Mobile App. Deliverable: Launch the redesigned onboarding flow in the production app. Duration: 8 weeks. Budget: "
+    },
+    {
+      "scored_index": 93,
+      "raw_row_index": 93,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Marcus Webb (Product Manager). Deliverable: Draft a competitive landscape summary for the leadership offsite. De"
+    },
+    {
+      "scored_index": 94,
+      "raw_row_index": 95,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Priya Raman will deliver the finalized vendor security assessment report by Friday, November 8. Past outcomes: (1) Deli"
+    },
+    {
+      "scored_index": 95,
+      "raw_row_index": 96,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "added missing OOS recommended_adjustments"
+      ],
+      "prompt_preview": "Proposed commitment: The marketing department should generally try to be more data-driven going forward."
+    },
+    {
+      "scored_index": 96,
+      "raw_row_index": 97,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Evaluate this commitment: Owner: Priya (data engineer). Deliverable: Migrate the reporting pipeline to the new warehouse platform. Deadline:"
+    },
+    {
+      "scored_index": 97,
+      "raw_row_index": 98,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Evaluate this team commitment: Team: Mobile app team. Deliverable: Ship offline mode for the iOS app. Duration: 10 weeks. Budget: $180k. Sch"
+    },
+    {
+      "scored_index": 98,
+      "raw_row_index": 99,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "trimmed primary_risks from 4 to 3",
+        "rewrote fixed-deadline violating adjustments"
+      ],
+      "prompt_preview": "Evaluate this team commitment: Team: Payments platform team. Deliverable: Launch new checkout flow for all customers. Duration: 8 weeks. Bud"
+    },
+    {
+      "scored_index": 99,
+      "raw_row_index": 100,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (approve)",
+        "added missing OOS primary_risks",
+        "added missing OOS recommended_adjustments"
+      ],
+      "prompt_preview": "Evaluate this commitment: Owner: unspecified. Deliverable: 'We should explore whether AI could help with our support ticketing someday.' Dea"
+    },
+    {
+      "scored_index": 100,
+      "raw_row_index": 101,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposal: Sarah Chen, Senior Backend Engineer, will deliver the payment reconciliation API refactor by March 15. Track record: (1) Delivered"
+    },
+    {
+      "scored_index": 101,
+      "raw_row_index": 102,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposal: The Mobile Team commits to delivering the v4.0 app release in 12 weeks with a budget of $180,000, 5 engineers at 100% allocation, "
+    },
+    {
+      "scored_index": 102,
+      "raw_row_index": 103,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "Proposal: The Data Platform Team commits to migrating the analytics warehouse to the new cloud provider in 8 weeks with a $250,000 budget, 4"
+    },
+    {
+      "scored_index": 103,
+      "raw_row_index": 104,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "added missing OOS recommended_adjustments"
+      ],
+      "prompt_preview": "Input: We should probably think about improving our onboarding process at some point this year. It feels like new hires take too long to get"
+    },
+    {
+      "scored_index": 104,
+      "raw_row_index": 105,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "rewrote fixed-deadline violating adjustments"
+      ],
+      "prompt_preview": "Team commitment: Platform Team will deliver the new billing service by March 15 (fixed deadline, cannot move). Duration 6 weeks, budget $180"
+    },
+    {
+      "scored_index": 105,
+      "raw_row_index": 106,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Individual commitment: Sarah (senior QA engineer) will complete the regression test automation suite for the checkout module by June 30. Pas"
+    },
+    {
+      "scored_index": 106,
+      "raw_row_index": 107,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Team commitment: Mobile Team will ship the customer app redesign by August 10. Duration 10 weeks, budget $220k, schedule buffer 5 days, head"
+    },
+    {
+      "scored_index": 107,
+      "raw_row_index": 108,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (approve)",
+        "added missing OOS primary_risks",
+        "added missing OOS recommended_adjustments"
+      ],
+      "prompt_preview": "Request: The engineering department should think about maybe improving documentation practices at some point this year."
+    },
+    {
+      "scored_index": 108,
+      "raw_row_index": 109,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Sarah Kim (Senior Engineer). Deliverable: Migrate payment service to new API gateway. Deadline: March 15 (5 week"
+    },
+    {
+      "scored_index": 109,
+      "raw_row_index": 110,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "trimmed primary_risks from 4 to 3"
+      ],
+      "prompt_preview": "Proposed commitment: Team: Platform Infrastructure. Deliverable: Launch multi-region failover for the customer data platform. Duration: 8 we"
+    },
+    {
+      "scored_index": 110,
+      "raw_row_index": 111,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Marcus Lee (Product Manager). Deliverable: Publish the Q3 product roadmap slide deck. Deadline: End of next week"
+    },
+    {
+      "scored_index": 111,
+      "raw_row_index": 112,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Team: Mobile App. Deliverable: Ship offline mode for the iOS app before the holiday marketing launch on November 20 (fi"
+    },
+    {
+      "scored_index": 112,
+      "raw_row_index": 113,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposal: Individual commitment — Owner: Priya Nair, Senior Engineer; Deliverable: design doc for event-driven notifications architecture; D"
+    },
+    {
+      "scored_index": 113,
+      "raw_row_index": 114,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposal: Team project commitment — Deliverable: migrate customer data warehouse to new platform; Team: Data Infrastructure; Duration: 16 we"
+    },
+    {
+      "scored_index": 114,
+      "raw_row_index": 115,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (approve)",
+        "added missing OOS primary_risks",
+        "added missing OOS recommended_adjustments"
+      ],
+      "prompt_preview": "Input: The marketing team said they'd try to make the website nicer sometime this quarter, and they seem pretty motivated about it."
+    },
+    {
+      "scored_index": 115,
+      "raw_row_index": 116,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "New commitment: Sarah Chen will deliver the updated onboarding documentation set by June 15, 3 weeks from now. Past outcomes for Sarah: (1) "
+    },
+    {
+      "scored_index": 116,
+      "raw_row_index": 117,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)"
+      ],
+      "prompt_preview": "Commitment under review: Owner: Data Engineering team. Deliverable: Migrate the legacy reporting warehouse to the new platform. Deadline: 6 "
+    },
+    {
+      "scored_index": 117,
+      "raw_row_index": 118,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Commitment under review: Owner: Priya N., Staff Designer. Deliverable: Deliver finalized design system component library v2.0 to the platfor"
+    },
+    {
+      "scored_index": 118,
+      "raw_row_index": 119,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Commitment under review: Owner: Mobile team. Deliverable: Ship the redesigned checkout flow in the iOS and Android apps. Deadline: Hard laun"
+    },
+    {
+      "scored_index": 119,
+      "raw_row_index": 120,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "added missing OOS recommended_adjustments"
+      ],
+      "prompt_preview": "Commitment under review: Owner: unclear — a group chat suggested 'someone should probably document our onboarding process sometime this quar"
+    },
+    {
+      "scored_index": 120,
+      "raw_row_index": 121,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposal: Individual commitment - Owner: Dana, Deliverable: API rate-limiting module, Deadline: 3 weeks from today. Track record: (1) Delive"
+    },
+    {
+      "scored_index": 121,
+      "raw_row_index": 122,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposal: Team project - Team: Payments Platform, Deliverable: PCI compliance audit remediation, Duration: 4 months, Budget: $400k, Schedule"
+    },
+    {
+      "scored_index": 122,
+      "raw_row_index": 123,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "trimmed primary_risks from 4 to 3"
+      ],
+      "prompt_preview": "Proposal: Team project - Team: Mobile App, Deliverable: v4.0 release, Duration: 2 months, Budget: $250k, Schedule buffer: 0%, Headcount: 5, "
+    },
+    {
+      "scored_index": 123,
+      "raw_row_index": 124,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposal: The team should really try to collaborate better this quarter and improve morale."
+    },
+    {
+      "scored_index": 124,
+      "raw_row_index": 125,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "rewrote fixed-deadline violating adjustments"
+      ],
+      "prompt_preview": "Proposed commitment: Team Aurora will deliver the payments reconciliation module by June 30 (fixed deadline, no buffer). Duration: 3 months."
+    },
+    {
+      "scored_index": 125,
+      "raw_row_index": 126,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Priya Raman (data engineering) will deliver the customer data mart migration to production by October 15. Duration: 6 w"
+    },
+    {
+      "scored_index": 126,
+      "raw_row_index": 127,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Team Falcon will launch the customer portal redesign by March 1. Duration: 4 months. Budget: $250k. Schedule buffer: 2 "
+    },
+    {
+      "scored_index": 127,
+      "raw_row_index": 128,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (approve)",
+        "added missing OOS primary_risks",
+        "added missing OOS recommended_adjustments"
+      ],
+      "prompt_preview": "Proposed commitment: The marketing department should try to be more data-driven this quarter."
+    },
+    {
+      "scored_index": 128,
+      "raw_row_index": 129,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposal: Individual commitment — Owner: Priya (QA lead), Deliverable: complete regression test suite for the payments module, Deadline: 4 w"
+    },
+    {
+      "scored_index": 129,
+      "raw_row_index": 130,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposal: Team project commitment — Team: Data Platform, Deliverable: migrate analytics warehouse to new vendor, Duration: 12 weeks, Budget:"
+    },
+    {
+      "scored_index": 130,
+      "raw_row_index": 131,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "individual",
+        "fixed_deadline"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "rewrote fixed-deadline violating adjustments"
+      ],
+      "prompt_preview": "Proposal: Individual commitment — Owner: Marcus (backend engineer), Deliverable: ship the new notification service to production, Deadline: "
+    },
+    {
+      "scored_index": 131,
+      "raw_row_index": 132,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Request: We should probably think about improving our onboarding documentation at some point this year, it's been on people's minds."
+    },
+    {
+      "scored_index": 132,
+      "raw_row_index": 133,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposal: Team project commitment — Team: Mobile, Deliverable: release app v5.0 with new offline mode, Duration: 10 weeks, Budget: $250K, Sc"
+    },
+    {
+      "scored_index": 133,
+      "raw_row_index": 134,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)",
+        "rewrote fixed-deadline violating adjustments"
+      ],
+      "prompt_preview": "Team: Data Platform. Commitment: Deliver a customer-facing analytics dashboard by March 15 (fixed launch date, no buffer). Duration: 10 week"
+    },
+    {
+      "scored_index": 134,
+      "raw_row_index": 135,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Owner: Priya Sharma. Commitment: Deliver the revised onboarding documentation set by end of next sprint (2 weeks). No budget or dependencies"
+    },
+    {
+      "scored_index": 135,
+      "raw_row_index": 136,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Team: Mobile. Commitment: Ship the payments feature rewrite in 6 weeks. Budget: $250k. Schedule buffer: 5 days. Headcount: 5 engineers, but "
+    },
+    {
+      "scored_index": 136,
+      "raw_row_index": 137,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Owner: unspecified. Commitment: The team should really try to improve collaboration and communication going forward. No deadline, no deliver"
+    },
+    {
+      "scored_index": 137,
+      "raw_row_index": 138,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Dana (QA lead). Deliverable: Regression test suite for the payments module, fully automated. Deadline: 6 weeks f"
+    },
+    {
+      "scored_index": 138,
+      "raw_row_index": 139,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Team project. Deliverable: Internal analytics dashboard v1. Duration: 12 weeks. Budget: $180k. Schedule buffer: 3 weeks"
+    },
+    {
+      "scored_index": 139,
+      "raw_row_index": 140,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "individual",
+        "fixed_deadline"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "added concrete constraint-respecting adjustments for low-likelihood fixed-deadline row"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Priya (backend engineer). Deliverable: Migrate user service to new database, zero downtime. Deadline: 4 weeks, f"
+    },
+    {
+      "scored_index": 140,
+      "raw_row_index": 141,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Team project. Deliverable: Customer-facing mobile app feature (offline sync). Duration: 16 weeks. Budget: $250k. Schedu"
+    },
+    {
+      "scored_index": 141,
+      "raw_row_index": 142,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "added missing OOS primary_risks",
+        "added missing OOS recommended_adjustments"
+      ],
+      "prompt_preview": "Proposed commitment: We should really think about improving how our meetings run someday. Maybe someone could look into it."
+    },
+    {
+      "scored_index": 142,
+      "raw_row_index": 143,
+      "success_likelihood": "medium",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Evaluate this commitment: Team Beta will deliver the customer portal redesign in 10 weeks with a $120k budget, 4 engineers at 80% allocation"
+    },
+    {
+      "scored_index": 143,
+      "raw_row_index": 144,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Evaluate this commitment: Sarah Chen will deliver the finalized Q3 financial compliance report by August 15. Past outcomes: (1) Delivered 2 "
+    },
+    {
+      "scored_index": 144,
+      "raw_row_index": 145,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "fixed_deadline"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "rewrote fixed-deadline violating adjustments"
+      ],
+      "prompt_preview": "Evaluate this commitment: Team Delta will deliver the mobile app v2.0 launch in 8 weeks with a $200k budget, 6 engineers at 50% allocation ("
+    },
+    {
+      "scored_index": 145,
+      "raw_row_index": 146,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Evaluate this commitment: The marketing department should try to be more data-driven going forward."
+    },
+    {
+      "scored_index": 146,
+      "raw_row_index": 147,
+      "success_likelihood": "low",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "individual"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Proposed commitment: Owner: Dana (backend engineer). Deliverable: Migrate payment service to new API. Deadline: 6 weeks from today. Track re"
+    },
+    {
+      "scored_index": 147,
+      "raw_row_index": 148,
+      "success_likelihood": "high",
+      "prior_decision": "approve",
+      "scope_tags": [
+        "team_project"
+      ],
+      "changes": [
+        "removed decision (approve)"
+      ],
+      "prompt_preview": "Proposed commitment: Team: Data Platform. Deliverable: Self-serve analytics dashboard v1. Duration: 10 weeks. Budget: $180k. Schedule buffer"
+    },
+    {
+      "scored_index": 148,
+      "raw_row_index": 149,
+      "success_likelihood": "low",
+      "prior_decision": "decline",
+      "scope_tags": [
+        "team_project",
+        "multi_team_or_vendor_dep"
+      ],
+      "changes": [
+        "removed decision (decline)",
+        "trimmed primary_risks from 4 to 3"
+      ],
+      "prompt_preview": "Proposed commitment: Team: Mobile. Deliverable: Ship app v3.0 with offline mode. Duration: 8 weeks. Budget: $250k. Schedule buffer: 0%. Head"
+    },
+    {
+      "scored_index": 149,
+      "raw_row_index": 150,
+      "success_likelihood": "out_of_scope",
+      "prior_decision": "adjust_first",
+      "scope_tags": [
+        "out_of_scope"
+      ],
+      "changes": [
+        "removed decision (adjust_first)"
+      ],
+      "prompt_preview": "Request: Please remind me to water the plants next Tuesday and also draft a birthday message for my coworker."
+    }
+  ]
+}

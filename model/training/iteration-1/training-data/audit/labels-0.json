@@ -1,0 +1,12 @@
+[
+  {"id": 1, "label": "medium", "note": "Daniel accepts and has the source links, but refreshing 12 cards and writing the memo by the next afternoon leaves little time and no comparable history is given."},
+  {"id": 4, "label": "out_of_scope", "note": "Priya reserves her answer until she checks her schedule."},
+  {"id": 7, "label": "out_of_scope", "note": "Priya defers acceptance until she checks the standards and instrument booking."},
+  {"id": 10, "label": "out_of_scope", "note": "Priya only agrees to check the inspector's schedule."},
+  {"id": 13, "label": "out_of_scope", "note": "Priya will assess the rework before answering the handoff request."},
+  {"id": 16, "label": "out_of_scope", "note": "Priya defers her answer until she checks the sandbox build."},
+  {"id": 19, "label": "high", "note": "Priya accepts the Friday deadline, both revisions are approved, and waiting for approval caused the earlier slip."},
+  {"id": 22, "label": "low", "note": "Dan accepts June 6, but the required legal review starts June 9."},
+  {"id": 25, "label": "medium", "note": "Crews and scanners are ready, but night-shift coverage limits Priya's time to investigate discrepancies and finish the report by Thursday."},
+  {"id": 28, "label": "out_of_scope", "note": "Dan explicitly withholds acceptance pending a timing check with legal."}
+]

@@ -1,0 +1,4 @@
+{
+  "task_description": "Predict the likelihood of success before an organization makes a new commitment, based on the proposed commitment details (scope, deadline, budget, resources, dependencies) and the organization's track record of past commitments and outcomes (on-time delivery, delays, failures, quality compromises, and mid-flight adjustments). Output a JSON object with success_likelihood (high, medium, or low), decision (approve, adjust_first, or decline), primary_risks, and recommended_adjustments.",
+  "llm_as_a_judge_instructions": "Output 'good' if the prediction returns valid JSON with success_likelihood, decision, primary_risks, and recommended_adjustments that accurately reflect the proposed commitment and organizational track record, otherwise output 'bad'."
+}

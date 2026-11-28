@@ -1,0 +1,42 @@
+[
+  {
+    "id": 2,
+    "text": "Slack message from Priya (product marketing) in #launch-team, Tuesday:\n\nPriya: We need the competitor pricing teardown deck updated before Thursday's steering review \u2014 refresh all 12 competitor cards with current pricing from their public pages, flag any changes since last quarter in red, and include the two-page summary memo. Can you own this, Daniel? Deck due to me by Wednesday 5pm so I can circulate it ahead of the meeting. All the source bookmarks are already in the shared folder and you have full access.\n\nLet me take a quick look at the folder first \u2014 I'll confirm within the hour."
+  },
+  {
+    "id": 5,
+    "text": "Slack thread \u2014 product launch planning:\n\nDana asked: \"Priya, can you own the competitor pricing comparison deck \u2014 all four rival tiers mapped against our planned pricing, with margin impact notes \u2014 for the go/no-go meeting Thursday at 2pm? Prerequisite: finance needs to release the updated cost model first; they said it should land Monday but it's slipped once already. Priya is out Tuesday for a conference.\"\n\nYes, I'll have the full four-competitor pricing comparison with margin impact notes ready before Thursday's 2pm meeting."
+  },
+  {
+    "id": 8,
+    "text": "From the ops planning thread:\n\nOwner: Priya (warehouse coordinator)\nTask: Produce the quarterly inventory cycle-count report \u2014 full count of aisles 1\u201312, discrepancy log with root-cause notes for any variance over 2%, and updated bin-location sheet, delivered to the regional ops director by Thursday 5pm. Prerequisites: count crews are scheduled Tuesday\u2013Wednesday; the handheld scanners were serviced last week and are working. Priya is currently covering for a colleague on the night shift through Wednesday, so her daytime hours are limited until then.\n\nThursday 5pm is tight with the night shift coverage \u2014 let me check the crew schedule and reply tomorrow."
+  },
+  {
+    "id": 11,
+    "text": "Project plan excerpt \u2014 clinic software rollout, updated April 2:\n\nAction item: Priya to complete end-user training materials for the new patient-scheduling module: three slide decks, a one-page quick-reference guide, and a recorded 15-minute walkthrough, delivered to the training coordinator by Friday April 11. Prerequisite: final module build is locked and available in the sandbox as of April 1. History: Priya produced the materials for the last two module rollouts on schedule; the walkthrough recording for the billing module needed one re-record due to audio issues, but still landed on time. Priya's calendar shows no competing deliverables this week.\n\nYes, I'll have all three decks, the quick-reference guide, and the recorded walkthrough to the training coordinator by Friday April 11."
+  },
+  {
+    "id": 14,
+    "text": "Planning record \u2014 clinical lab ops, April 2:\n\nAction item: Priya to deliver the validated assay transfer protocol for the new hematology analyzer to the quality director by Friday April 11. Quality bar: protocol must include validation run data from at least 20 consecutive patient samples on the new instrument and sign-off from the lead biomedical technician. Prerequisite: the analyzer is not scheduled for installation and commissioning until April 21, and the lead biomedical technician is on approved leave through April 25. No prior transfer work has been done at this site.\n\nUnderstood, I'll take it on and get the protocol to you by April 11."
+  },
+  {
+    "id": 17,
+    "text": "Slack message from project lead, posted in #design-channel:\n\nPriya, we need the updated mobile app onboarding flow mockups \u2014 all five screens with revised accessibility contrast fixes \u2014 ready for the dev team's sprint planning Monday at 10am. Dependency: the final brand color palette from marketing, which they said they'd send by Thursday but haven't confirmed yet. Can you own this and deliver by Friday EOD so devs can review before planning?\n\nYes, I'll own it \u2014 all five onboarding screens with the contrast fixes delivered by Friday EOD."
+  },
+  {
+    "id": 20,
+    "text": "Planning record \u2014 clinical documentation team, May 2:\n\nAction item: Priya to deliver the updated patient intake form packet \u2014 revised form, translated Spanish and Mandarin versions, and compliance sign-off from the legal reviewer \u2014 to the clinic operations director by Friday May 9. Quality bar: all three language versions must match the revised English text exactly and carry legal's approval stamp. Prerequisite: the legal reviewer is out on leave until May 14 and has no delegate assigned for compliance sign-offs.\n\nI'll take it on and deliver the full packet by Friday May 9."
+  },
+  {
+    "id": 23,
+    "text": "Slack message from project lead, posted in #design-channel:\n\nPriya, we need the updated mobile app onboarding flow mockups \u2014 all five screens with revised accessibility contrast fixes \u2014 ready for the dev team's sprint planning Monday at 10am. Dependency: the final brand color palette from marketing, which they said they'd send by Thursday but haven't confirmed yet. Can you own this and deliver by Friday EOD so devs can review before planning?\n\nLet me check my week and get back to you this afternoon."
+  },
+  {
+    "id": 26,
+    "text": "Team handoff note:\n\nOwner: Priya (marketing coordinator)\nTask: Export the April campaign contact list from the CRM, deduplicate it, and upload the cleaned list to the email platform by Thursday May 15 at 3 PM so the newsletter send can be scheduled. Prerequisites: CRM access already provisioned, email platform credentials shared, no other campaigns scheduled this week. History: none \u2014 Priya joined the team two weeks ago and this is her first assigned upload.\n\nLet me check the export filters and confirm shortly."
+  },
+  {
+    "id": 29,
+    "text": "Project tracker entry:\n\nOwner: Tom\u00e1s (finance analyst)\nTask: Build the board-ready revenue cohort analysis deck \u2014 10 slides maximum, all figures reconciled to the audited ledger, methodology appendix included, reviewed by the controller before submission. Due: Monday April 7 (board packet lock is Tuesday morning, immovable). Prerequisites: audited ledger extract already delivered, controller has blocked 90 minutes Friday for review. History: Tom\u00e1s delivered the Q3 cohort deck on time and reconciled; the Q2 deck was one day late because the ledger extract arrived late; his current workload is light \u2014 the pricing model he was on paused indefinitely.\n\nYes, I'll own it \u2014 reconciled 10-slide cohort deck with methodology appendix, controller-reviewed, delivered Monday April 7."
+  }
+]
