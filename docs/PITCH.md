@@ -43,6 +43,10 @@
 ### 5. The Close (10s)
 > "Pledge turns every phone into a private, continuously learning commitment partner—idiomatic Rust, Vonage SMS, and a local 4B model proven by honest benchmarks."
 
+> “Thank you to {Tech: Europe}, Google DeepMind, and all the BIG BERLIN HACK partners. We built our SMS flow with Vonage and trained on commitment examples we generated with Distil Labs.”
+
+[Full organizer, venue, and partner credits](../README.md#hackathon-credits)
+
 ---
 
 ## Anticipated Judge Questions

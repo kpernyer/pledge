@@ -146,3 +146,14 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
+
+## Hackathon credits
+
+We built Pledge at BIG BERLIN HACK in Berlin on November 28–29, 2026. Thank you to **{Tech: Europe}** for organizing the hackathon, **Google DeepMind** for co-hosting, and **The Delta Campus** and **CODE** for providing the venue. [Official event and partner list](https://hackathons.techeurope.io/dashboard/hackathons/big-berlin-hack-350-builders-from-all-over-europe)
+
+| Event role | Partners |
+|---|---|
+| Technology partners | Aikido, ClickHouse, Gradium, Tavily, Vonage |
+| Track partners | Almedia, Arbio, Cortea, Distil Labs, F13, Qontext, Reonic |
+
+Two partners contributed tools we used directly. Pledge uses **Vonage** for SMS and **Distil Labs** to generate synthetic commitment examples and train our cloud model.
