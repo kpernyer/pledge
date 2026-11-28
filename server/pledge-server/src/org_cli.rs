@@ -3,8 +3,9 @@ use std::io::{self, Write as _};
 
 use chrono::{DateTime, Local, Utc};
 use pledge_domain::{
-    DisplayName, EndpointUrl, Likelihood, OrgId, OrgName, OrgView, Organisation, OutcomeStatus,
-    PhoneNumber, PollInterval, RequestTimeout, User,
+    ActivityChannel, ActivityDirection, ActivityEvent, DisplayName, EndpointUrl, Likelihood,
+    MonitorSnapshot, OrgId, OrgName, OrgView, Organisation, OutcomeStatus, PhoneNumber,
+    PollInterval, RequestTimeout, User,
 };
 use serde::Deserialize;
 
@@ -60,6 +61,159 @@ pub async fn join_org_remote(
         return Err(format!("server returned {status}: {body}").into());
     }
     Ok(resp.json::<User>().await?)
+}
+
+/// Interactive CLI session connected live to a running `pledge serve` (`POST /api/v1/chat`),
+/// sharing the exact same org memory and local model as Vonage SMS/WhatsApp participants.
+pub async fn chat_remote(
+    server_url: &EndpointUrl,
+    phone: &PhoneNumber,
+) -> Result<(), Box<dyn std::error::Error>> {
+    #[derive(Deserialize)]
+    struct ChatResp {
+        reply: String,
+    }
+
+    let client = build_http_client()?;
+    let url = format!("{}/api/v1/chat", server_url.as_str());
+    println!("Pledge Live Session ({phone}) -> {}", server_url.as_str());
+    println!(
+        "Type messages just like SMS/WhatsApp (e.g. `JOIN ORG-5347 Alice`, `What is cooking?`, or a promise). Type `quit` to exit.\n"
+    );
+
+    let stdin = io::stdin();
+    let mut line = String::new();
+    loop {
+        print!("YOU> ");
+        io::stdout().flush()?;
+        line.clear();
+        if stdin.read_line(&mut line)? == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.eq_ignore_ascii_case("quit") || trimmed.eq_ignore_ascii_case("exit") {
+            break;
+        }
+        if trimmed.is_empty() {
+            continue;
+        }
+        let resp = client
+            .post(&url)
+            .json(&serde_json::json!({
+                "phone": phone.as_str(),
+                "text": trimmed,
+            }))
+            .send()
+            .await?;
+        if !resp.status().is_success() {
+            let status = resp.status();
+            let body = resp.text().await.unwrap_or_default();
+            println!("\n[Server Error {status}] {body}\n");
+            continue;
+        }
+        let chat = resp.json::<ChatResp>().await?;
+        println!("\n[Pledge]\n{}\n", chat.reply);
+    }
+    Ok(())
+}
+
+/// Streams a live server-wide monitor showing ALL incoming & outgoing traffic (`GET /api/v1/monitor`).
+pub async fn monitor_remote(
+    server_url: &EndpointUrl,
+    interval: PollInterval,
+    once: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let client = build_http_client()?;
+    let mon_url = format!("{}/api/v1/monitor", server_url.as_str());
+    let health_url = format!("{}/health", server_url.as_str());
+
+    loop {
+        let health_info = match client
+            .get(&health_url)
+            .send()
+            .await
+            .ok()
+            .filter(|r| r.status().is_success())
+        {
+            Some(r) => r.json::<HealthInfo>().await.ok(),
+            None => None,
+        };
+
+        let resp = client.get(&mon_url).send().await?;
+        if !resp.status().is_success() {
+            let status = resp.status();
+            let body = resp.text().await.unwrap_or_default();
+            return Err(format!("server returned {status}: {body}").into());
+        }
+        let snapshot = resp.json::<MonitorSnapshot>().await?;
+        let rendered =
+            render_monitor_dashboard(&snapshot, health_info.as_ref(), Utc::now(), interval);
+
+        let mut stdout = io::stdout().lock();
+        if !once {
+            write!(stdout, "\x1b[2J\x1b[H")?;
+        }
+        write!(stdout, "{rendered}")?;
+        stdout.flush()?;
+
+        if once {
+            return Ok(());
+        }
+
+        tokio::select! {
+            () = tokio::time::sleep(interval.as_duration()) => {}
+            _ = tokio::signal::ctrl_c() => {
+                return Ok(());
+            }
+        }
+    }
+}
+
+/// Renders a crisp ANSI terminal dashboard for the server-wide live traffic monitor.
+#[must_use]
+pub fn render_monitor_dashboard(
+    snapshot: &MonitorSnapshot,
+    health: Option<&HealthInfo>,
+    refreshed_at: DateTime<Utc>,
+    interval: PollInterval,
+) -> String {
+    let mut out = String::with_capacity(2048);
+    let local_time = refreshed_at.with_timezone(&Local).format("%H:%M:%S");
+
+    let _ = writeln!(
+        out,
+        "\x1b[1;35mPLEDGE LIVE SERVER MONITOR\x1b[0m  \x1b[2m({} events) · Updated {local_time} · every {}s · Ctrl-C to exit\x1b[0m",
+        snapshot.total_events,
+        interval.as_duration().as_secs()
+    );
+    if let Some(h) = health {
+        let sig_badge = if h.webhook_signature_enforced {
+            "\x1b[32mHS256 JWT ENFORCED\x1b[0m"
+        } else {
+            "\x1b[33mSANDBOX (JWT optional)\x1b[0m"
+        };
+        let _ = writeln!(
+            out,
+            "\x1b[2mModel:\x1b[0m {}   \x1b[2mTransport:\x1b[0m {}   \x1b[2mVonage Security:\x1b[0m {sig_badge}",
+            short_model_name(&h.model_backend),
+            h.transport
+        );
+    }
+    let _ = writeln!(out, "{}", "─".repeat(92));
+
+    if snapshot.events.is_empty() {
+        let _ = writeln!(
+            out,
+            "  \x1b[2m(waiting for incoming Vonage SMS/WhatsApp or CLI chat messages…)\x1b[0m\n"
+        );
+        return out;
+    }
+
+    for ev in snapshot.events.iter().take(25) {
+        write_activity_line(&mut out, ev);
+    }
+    let _ = writeln!(out);
+    out
 }
 
 /// Streams a live-updating ANSI terminal dashboard for an `Organisation` from a running `pledge serve`.
@@ -255,6 +409,47 @@ fn write_commitments_section(out: &mut String, view: &OrgView) {
             }
         }
     }
+
+    if !view.recent_activity.is_empty() {
+        let _ = writeln!(out, "\n\x1b[1mLIVE ACTIVITY FEED\x1b[0m");
+        for ev in view.recent_activity.iter().take(6) {
+            write_activity_line(out, ev);
+        }
+    }
+}
+
+fn write_activity_line(out: &mut String, ev: &ActivityEvent) {
+    let ts = ev.timestamp.with_timezone(&Local).format("%H:%M:%S");
+    let dir = match ev.direction {
+        ActivityDirection::Inbound => "\x1b[36mIN \x1b[0m",
+        ActivityDirection::Outbound => "\x1b[32mOUT\x1b[0m",
+        ActivityDirection::System => "\x1b[33mSYS\x1b[0m",
+    };
+    let chan = match ev.channel {
+        ActivityChannel::VonageWebhook => "VONAGE",
+        ActivityChannel::CliChat => "CLI   ",
+        ActivityChannel::AdminApi => "ADMIN ",
+    };
+    let who = ev.actor.as_ref().map_or_else(
+        || {
+            ev.phone
+                .as_ref()
+                .map_or_else(|| "system".to_string(), ToString::to_string)
+        },
+        ToString::to_string,
+    );
+    let org_tag = ev
+        .org_id
+        .as_ref()
+        .map_or_else(|| "—".to_string(), ToString::to_string);
+    let single_line = ev.summary.replace('\n', " ↵ ");
+    let _ = writeln!(
+        out,
+        "  \x1b[2m{ts}\x1b[0m {dir} \x1b[2m[{chan}]\x1b[0m \x1b[1m{:<10}\x1b[0m \x1b[2m({:<8})\x1b[0m {}",
+        truncate(&who, 10),
+        org_tag,
+        truncate(&single_line, 56)
+    );
 }
 
 fn format_commitment_meta(c: &pledge_domain::CommitmentRecord) -> String {
@@ -340,6 +535,7 @@ mod tests {
                 missed_count: 0,
                 learning_trace_count: 2,
             },
+            recent_activity: Vec::new(),
         };
         let health = HealthInfo {
             status: "ok".to_string(),

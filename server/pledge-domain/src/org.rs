@@ -280,6 +280,43 @@ impl OrgStats {
     }
 }
 
+/// Direction of a live server activity event.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ActivityDirection {
+    Inbound,
+    Outbound,
+    System,
+}
+
+/// Source channel of a live server activity event.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ActivityChannel {
+    VonageWebhook,
+    CliChat,
+    AdminApi,
+}
+
+/// A single live event captured by the server monitor and org view.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ActivityEvent {
+    pub timestamp: DateTime<Utc>,
+    pub channel: ActivityChannel,
+    pub direction: ActivityDirection,
+    pub org_id: Option<OrgId>,
+    pub phone: Option<PhoneNumber>,
+    pub actor: Option<DisplayName>,
+    pub summary: String,
+}
+
+/// Server-wide live monitor snapshot across all incoming and outgoing traffic.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MonitorSnapshot {
+    pub total_events: usize,
+    pub events: Vec<ActivityEvent>,
+}
+
 /// Read-only live snapshot of a mini-organisation's members, open commitments, and learning memory.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct OrgView {
@@ -288,4 +325,6 @@ pub struct OrgView {
     pub open_commitments: Vec<CommitmentRecord>,
     pub recent_closed: Vec<CommitmentRecord>,
     pub stats: OrgStats,
+    #[serde(default)]
+    pub recent_activity: Vec<ActivityEvent>,
 }

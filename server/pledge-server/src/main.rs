@@ -139,6 +139,22 @@ enum SubCommand {
         #[arg(long)]
         output: Option<PathBuf>,
     },
+    /// Open a live server-wide monitor showing ALL incoming & outgoing messages across channels.
+    Monitor {
+        /// Base URL of the running `pledge serve` HTTP server.
+        #[arg(
+            long,
+            env = "PLEDGE_SERVER_URL",
+            default_value = "http://127.0.0.1:3001"
+        )]
+        server: String,
+        /// Refresh interval in seconds (`1..=60`).
+        #[arg(long, default_value_t = 1)]
+        interval_secs: u64,
+        /// Render one snapshot and exit instead of monitoring continuously.
+        #[arg(long)]
+        once: bool,
+    },
     /// Manage mini-organisations and open a live terminal org view against a running `pledge serve`.
     Org {
         /// Base URL of the running `pledge serve` HTTP server.
@@ -183,6 +199,12 @@ enum OrgAction {
         #[arg(long)]
         once: bool,
     },
+    /// Join the live server session from your terminal (shares org memory with SMS/WhatsApp users).
+    Chat {
+        /// E.164 phone number identifying your session (e.g. `+46701234567`).
+        #[arg(long, default_value = "+46701234567")]
+        phone: String,
+    },
 }
 
 #[tokio::main]
@@ -192,7 +214,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let filter = match cli.command {
         // Keep interactive CLI commands clean from RUST_LOG=info noise in .env.
-        SubCommand::Sim { .. } | SubCommand::ExportTraces { .. } | SubCommand::Org { .. } => {
+        SubCommand::Sim { .. }
+        | SubCommand::ExportTraces { .. }
+        | SubCommand::Org { .. }
+        | SubCommand::Monitor { .. } => {
             EnvFilter::try_from_env("PLEDGE_SIM_LOG").unwrap_or_else(|_| EnvFilter::new("warn"))
         }
         SubCommand::Serve { .. } => {
@@ -201,27 +226,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     tracing_subscriber::fmt().with_env_filter(filter).init();
 
-    // `pledge org ...` talks to the running HTTP server so it never contends with TursoDB's file lock.
-    if let SubCommand::Org { server, action } = cli.command {
-        return run_org_command(&server, action).await;
+    // `pledge org ...` and `pledge monitor` talk over HTTP so they never contend with TursoDB's file lock.
+    match cli.command {
+        SubCommand::Org { server, action } => return run_org_command(&server, action).await,
+        SubCommand::Monitor {
+            server,
+            interval_secs,
+            once,
+        } => {
+            let server_url = EndpointUrl::parse(&server)?;
+            let interval = PollInterval::from_secs(interval_secs)?;
+            return org_cli::monitor_remote(&server_url, interval, once).await;
+        }
+        _ => {}
     }
 
-    let (model, composer): (Arc<dyn ModelClient>, Arc<dyn SmsComposer>) = match cli.model_backend {
-        ModelBackend::Mock => {
-            let mock = Arc::new(HeuristicMockClient);
-            (mock.clone(), mock)
-        }
-        ModelBackend::OpenaiCompat => {
-            let client = Arc::new(OpenAiCompatClient::new(OpenAiCompatConfig {
-                base_url: EndpointUrl::parse(&cli.model_url)?,
-                model: ModelName::parse(&cli.model_name)?,
-                api_key: non_empty(cli.model_api_key),
-                timeout: RequestTimeout::DEFAULT_MODEL,
-                temperature: SamplingTemperature::DETERMINISTIC,
-            })?);
-            (client.clone(), client)
-        }
-    };
+    let (model, composer) = build_model_clients(&cli)?;
 
     let store: Arc<dyn Store> = if cli
         .ledger_path
@@ -279,7 +299,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 AppService::with_composer(model, composer, store, Arc::new(StdoutTransport));
             export_traces_cli(&service, output).await?;
         }
-        SubCommand::Org { .. } => unreachable!("handled before opening local store"),
+        SubCommand::Org { .. } | SubCommand::Monitor { .. } => {
+            unreachable!("handled before opening local store")
+        }
     }
 
     Ok(())
@@ -324,6 +346,10 @@ async fn run_org_command(
             let interval = PollInterval::from_secs(interval_secs)?;
             org_cli::watch_org_remote(&server_url, &org_id, interval, once).await?;
         }
+        OrgAction::Chat { phone } => {
+            let phone = PhoneNumber::parse(&phone)?;
+            org_cli::chat_remote(&server_url, &phone).await?;
+        }
     }
     Ok(())
 }
@@ -354,6 +380,27 @@ async fn export_traces_cli(
         print!("{lines}");
     }
     Ok(())
+}
+
+type ModelClients = (Arc<dyn ModelClient>, Arc<dyn SmsComposer>);
+
+fn build_model_clients(cli: &Cli) -> Result<ModelClients, Box<dyn std::error::Error>> {
+    match cli.model_backend {
+        ModelBackend::Mock => {
+            let mock = Arc::new(HeuristicMockClient);
+            Ok((mock.clone(), mock))
+        }
+        ModelBackend::OpenaiCompat => {
+            let client = Arc::new(OpenAiCompatClient::new(OpenAiCompatConfig {
+                base_url: EndpointUrl::parse(&cli.model_url)?,
+                model: ModelName::parse(&cli.model_name)?,
+                api_key: non_empty(cli.model_api_key.clone()),
+                timeout: RequestTimeout::DEFAULT_MODEL,
+                temperature: SamplingTemperature::DETERMINISTIC,
+            })?);
+            Ok((client.clone(), client))
+        }
+    }
 }
 
 fn non_empty(value: Option<String>) -> Option<String> {

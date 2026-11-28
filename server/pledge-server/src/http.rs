@@ -6,9 +6,11 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
+use chrono::Utc;
 use pledge_domain::{
-    DisplayName, Forecast, LearningTrace, OrgId, OrgName, OrgView, Organisation, PhoneNumber,
-    ProposalText, ProviderMessageId, User,
+    ActivityChannel, ActivityDirection, ActivityEvent, DisplayName, Forecast, LearningTrace,
+    MonitorSnapshot, OrgId, OrgName, OrgView, Organisation, PhoneNumber, ProposalText,
+    ProviderMessageId, User,
 };
 use pledge_transport::{VonageInboundWebhook, VonageStatusWebhook, verify_vonage_webhook_jwt};
 use serde::{Deserialize, Serialize};
@@ -42,6 +44,8 @@ pub fn router_with_webhook_secret(
         .route("/webhooks/vonage/inbound", post(vonage_inbound))
         .route("/webhooks/vonage/status", post(vonage_status))
         .route("/api/v1/forecast", post(direct_forecast))
+        .route("/api/v1/chat", post(cli_chat))
+        .route("/api/v1/monitor", get(get_monitor))
         .route("/api/v1/traces", get(export_traces))
         .route("/api/v1/orgs", post(create_org))
         .route("/api/v1/orgs/{org_id}/view", get(get_org_view))
@@ -102,6 +106,18 @@ async fn vonage_inbound(
             message_uuid = %uuid,
             "ignoring duplicate Vonage inbound webhook retry"
         );
+        state
+            .service
+            .record_activity(ActivityEvent {
+                timestamp: Utc::now(),
+                channel: ActivityChannel::VonageWebhook,
+                direction: ActivityDirection::System,
+                org_id: None,
+                phone: PhoneNumber::parse(&payload.from).ok(),
+                actor: None,
+                summary: format!("duplicate webhook retry ignored ({uuid})"),
+            })
+            .await;
         return Ok(Json(WebhookAck {
             received: true,
             duplicate: true,
@@ -172,6 +188,37 @@ async fn export_traces(
 ) -> Result<Json<Vec<LearningTrace>>, HttpError> {
     let traces = state.service.export_learning_traces().await?;
     Ok(Json(traces))
+}
+
+#[derive(Deserialize)]
+struct CliChatRequest {
+    phone: String,
+    text: String,
+}
+
+#[derive(Serialize)]
+struct CliChatResponse {
+    reply: String,
+}
+
+async fn cli_chat(
+    State(state): State<HttpState>,
+    Json(req): Json<CliChatRequest>,
+) -> Result<Json<CliChatResponse>, HttpError> {
+    let phone = PhoneNumber::parse(&req.phone).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    if req.text.trim().is_empty() {
+        return Err(HttpError::BadRequest(
+            "message text must not be empty".to_string(),
+        ));
+    }
+    let reply = state.service.handle_cli_chat(&phone, &req.text).await?;
+    Ok(Json(CliChatResponse {
+        reply: reply.as_str().to_string(),
+    }))
+}
+
+async fn get_monitor(State(state): State<HttpState>) -> Json<MonitorSnapshot> {
+    Json(state.service.monitor_snapshot().await)
 }
 
 #[derive(Deserialize)]
@@ -334,6 +381,7 @@ mod tests {
         assert_eq!(missing_resp.status(), StatusCode::NOT_FOUND);
 
         let bad_resp = app
+            .clone()
             .oneshot(
                 Request::builder()
                     .uri("/api/v1/orgs/ORG-BAD!ID/view")
@@ -343,5 +391,43 @@ mod tests {
             .await
             .expect("resp");
         assert_eq!(bad_resp.status(), StatusCode::BAD_REQUEST);
+
+        // Live CLI chat feeds the server monitor
+        let chat_resp = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/chat")
+                    .header("content-type", "application/json")
+                    .body(Body::from(format!(
+                        r#"{{"phone":"{}","text":"What is cooking?"}}"#,
+                        phone.as_str()
+                    )))
+                    .expect("req"),
+            )
+            .await
+            .expect("resp");
+        assert_eq!(chat_resp.status(), StatusCode::OK);
+
+        let mon_resp = app
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/monitor")
+                    .body(Body::empty())
+                    .expect("req"),
+            )
+            .await
+            .expect("resp");
+        assert_eq!(mon_resp.status(), StatusCode::OK);
+        let mon_body = mon_resp
+            .into_body()
+            .collect()
+            .await
+            .expect("body")
+            .to_bytes();
+        let snapshot: pledge_domain::MonitorSnapshot =
+            serde_json::from_slice(&mon_body).expect("monitor json");
+        assert!(snapshot.total_events >= 2);
     }
 }

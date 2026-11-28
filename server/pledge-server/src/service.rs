@@ -1,18 +1,22 @@
+use std::collections::VecDeque;
 use std::sync::Arc;
 
 use chrono::Utc;
 use pledge_domain::{
-    Adjustment, AdjustmentChoice, ClarificationRound, Command, CommitmentId, CommitmentRecord,
-    DialogContext, DisplayName, Forecast, HistoryLimit, LearningTrace, Likelihood, OrgId, OrgName,
-    OrgStats, OrgView, Organisation, OutcomeStatus, OwnerName, PhoneNumber, PrimitiveError,
-    ProposalText, ProviderMessageId, Session, SessionState, SmsBody, TopicLabel, User, UserId,
-    build_model_input,
+    ActivityChannel, ActivityDirection, ActivityEvent, Adjustment, AdjustmentChoice,
+    ClarificationRound, Command, CommitmentId, CommitmentRecord, DialogContext, DisplayName,
+    Forecast, HistoryLimit, LearningTrace, Likelihood, MonitorSnapshot, OrgId, OrgName, OrgStats,
+    OrgView, Organisation, OutcomeStatus, OwnerName, PhoneNumber, PrimitiveError, ProposalText,
+    ProviderMessageId, Session, SessionState, SmsBody, TopicLabel, User, UserId, build_model_input,
 };
 use pledge_inference::{FallbackSmsComposer, InferenceError, ModelClient, SmsComposer};
 use pledge_store::{Store, StoreError};
 use pledge_transport::{OutboundMessage, Transport, TransportError};
 use thiserror::Error;
+use tokio::sync::RwLock;
 use tracing::info;
+
+const MAX_ACTIVITY_EVENTS: usize = 100;
 
 #[derive(Debug, Error)]
 pub enum ServiceError {
@@ -34,6 +38,7 @@ pub struct AppService {
     composer: Arc<dyn SmsComposer>,
     store: Arc<dyn Store>,
     transport: Arc<dyn Transport>,
+    activity: Arc<RwLock<VecDeque<ActivityEvent>>>,
 }
 
 impl AppService {
@@ -58,6 +63,26 @@ impl AppService {
             composer,
             store,
             transport,
+            activity: Arc::new(RwLock::new(VecDeque::with_capacity(MAX_ACTIVITY_EVENTS))),
+        }
+    }
+
+    /// Appends a live activity event to the bounded server monitor ring buffer.
+    pub async fn record_activity(&self, event: ActivityEvent) {
+        let mut guard = self.activity.write().await;
+        if guard.len() >= MAX_ACTIVITY_EVENTS {
+            guard.pop_front();
+        }
+        guard.push_back(event);
+    }
+
+    /// Returns the live server monitor snapshot (most recent events first).
+    pub async fn monitor_snapshot(&self) -> MonitorSnapshot {
+        let guard = self.activity.read().await;
+        let events: Vec<ActivityEvent> = guard.iter().rev().cloned().collect();
+        MonitorSnapshot {
+            total_events: events.len(),
+            events,
         }
     }
 
@@ -183,12 +208,23 @@ impl AppService {
         }
 
         closed.truncate(10);
+        let recent_activity: Vec<ActivityEvent> = {
+            let guard = self.activity.read().await;
+            guard
+                .iter()
+                .rev()
+                .filter(|e| e.org_id.as_ref() == Some(org_id))
+                .take(10)
+                .cloned()
+                .collect()
+        };
         Ok(Some(OrgView {
             org,
             users,
             open_commitments,
             recent_closed: closed,
             stats,
+            recent_activity,
         }))
     }
 
@@ -208,7 +244,19 @@ impl AppService {
         raw_body: &str,
     ) -> Result<Option<SmsBody>, ServiceError> {
         let cmd = Command::parse(raw_body);
-        if let Some(user) = self.store.get_user_by_phone(from).await?
+        let pre_user = self.store.get_user_by_phone(from).await?;
+        self.record_activity(ActivityEvent {
+            timestamp: Utc::now(),
+            channel: ActivityChannel::VonageWebhook,
+            direction: ActivityDirection::Inbound,
+            org_id: pre_user.as_ref().map(|u| u.org_id.clone()),
+            phone: Some(from.clone()),
+            actor: pre_user.as_ref().map(|u| u.display_name.clone()),
+            summary: raw_body.trim().to_string(),
+        })
+        .await;
+
+        if let Some(user) = pre_user
             && user.opted_out
             && cmd != Command::OptIn
         {
@@ -223,7 +271,55 @@ impl AppService {
                 body: reply.clone(),
             })
             .await?;
+
+        let post_user = self.store.get_user_by_phone(from).await?;
+        self.record_activity(ActivityEvent {
+            timestamp: Utc::now(),
+            channel: ActivityChannel::VonageWebhook,
+            direction: ActivityDirection::Outbound,
+            org_id: post_user.as_ref().map(|u| u.org_id.clone()),
+            phone: Some(from.clone()),
+            actor: post_user.as_ref().map(|u| u.display_name.clone()),
+            summary: reply.as_str().to_string(),
+        })
+        .await;
+
         Ok(Some(reply))
+    }
+
+    /// Joins the live server session from the CLI (`POST /api/v1/chat`), sharing the exact same
+    /// org memory and model backend as Vonage SMS/WhatsApp without sending an outbound SMS.
+    pub async fn handle_cli_chat(
+        &self,
+        from: &PhoneNumber,
+        raw_body: &str,
+    ) -> Result<SmsBody, ServiceError> {
+        let pre_user = self.store.get_user_by_phone(from).await?;
+        self.record_activity(ActivityEvent {
+            timestamp: Utc::now(),
+            channel: ActivityChannel::CliChat,
+            direction: ActivityDirection::Inbound,
+            org_id: pre_user.as_ref().map(|u| u.org_id.clone()),
+            phone: Some(from.clone()),
+            actor: pre_user.as_ref().map(|u| u.display_name.clone()),
+            summary: raw_body.trim().to_string(),
+        })
+        .await;
+
+        let reply = self.process_message(from, raw_body).await?;
+        let post_user = self.store.get_user_by_phone(from).await?;
+        self.record_activity(ActivityEvent {
+            timestamp: Utc::now(),
+            channel: ActivityChannel::CliChat,
+            direction: ActivityDirection::Outbound,
+            org_id: post_user.as_ref().map(|u| u.org_id.clone()),
+            phone: Some(from.clone()),
+            actor: post_user.as_ref().map(|u| u.display_name.clone()),
+            summary: reply.as_str().to_string(),
+        })
+        .await;
+
+        Ok(reply)
     }
 
     /// Forgiving multi-turn session-handling logic returning the validated SMS reply body.
