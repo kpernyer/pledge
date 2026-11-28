@@ -6,7 +6,9 @@ use pledge_domain::{DialogContext, Forecast, ForecastError, HttpStatusCode, Mode
 use thiserror::Error;
 
 pub use mock::HeuristicMockClient;
-pub use openai_compat::{COMPOSER_SYSTEM_PROMPT, OpenAiCompatClient, OpenAiCompatConfig};
+pub use openai_compat::{
+    COMPOSER_SYSTEM_PROMPT, OpenAiCompatClient, OpenAiCompatConfig, strip_think_blocks,
+};
 
 #[derive(Debug, Error)]
 pub enum InferenceError {

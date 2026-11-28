@@ -86,7 +86,8 @@ impl ProposalText {
 
     /// Combines an existing draft proposal with a user's follow-up clarification or tweak.
     pub fn merge_clarification(&self, addition: &Self) -> Result<Self, PrimitiveError> {
-        let combined = format!("{} | Additional detail: {}", self.0, addition.0);
+        let base = self.0.trim_end_matches('.');
+        let combined = format!("{base}. {}", addition.0);
         Self::parse(&combined)
     }
 

@@ -9,18 +9,25 @@ use tracing::{debug, warn};
 
 use crate::{InferenceError, ModelClient, SmsComposer};
 
-/// System prompt for the conversational SMS voice layer.
-/// Keeps replies short, natural, and completely free of internal terminology.
+/// System prompt for the SMS voice layer when asking a clarifying question.
+pub const COMPOSER_CLARIFICATION_PROMPT: &str = "\
+You write a single short, friendly SMS (1-2 sentences, under 220 characters) as a helpful colleague.\n\
+Ask ONLY for the missing detail(s) listed — never repeat details the user already gave.\n\
+STRICT RULES:\n\
+- NEVER say 'out of scope', 'out_of_scope', 'deliverable', 'identifiable owner', 'step 1/3', or JSON.\n\
+- NEVER include numbered lists (1), 2), 3)) and NEVER say 'Reply YES' or 'Reply 1'.\n\
+- If asking who owns it, suggest the exact owner options given (e.g. 'you, Hans, or someone else').\n\
+- If asking when it's due, suggest the exact date options given or another date.\n\
+- If a default confirmation assumption is given, mention it in a few words.";
+
+/// System prompt for the SMS voice layer when presenting a forecast.
 pub const COMPOSER_SYSTEM_PROMPT: &str = "\
-You write short, natural SMS replies (2-4 lines, under 320 characters) for Pledge, a commitment check-in assistant.\n\
-Sound like a sharp, helpful colleague texting back — never like a form or bot.\n\
-Rules:\n\
-1. NEVER use internal jargon (no 'out_of_scope', 'deliverable', 'identifiable owner', 'step 1/3', 'Pledge check', or JSON).\n\
-2. Preserve the exact likelihood judgment and any numbered adjustment options (1), 2), 3)) from the structured forecast.\n\
-3. If asking who owns it, suggest 'you', any recent owner(s) listed, or 'someone else'.\n\
-4. If asking when it's due, offer the suggested dates listed or another date.\n\
-5. If a receiving party is named and confirmation wasn't already specified, briefly note you assume it's done once they confirm OK.\n\
-6. End with one clear, easy next step (e.g., reply 1 to apply, text a tweak, YES to track as-is, or NO to drop).";
+You write a short, natural SMS reply (2-4 lines, under 320 characters) as a helpful colleague.\n\
+STRICT RULES:\n\
+- NEVER say 'out_of_scope', 'deliverable', 'Pledge check', or JSON.\n\
+- Keep the exact outlook (high, medium, or low) and the exact numbered options 1), 2), 3) if present.\n\
+- If outlook is high, keep it to one line and ask to reply YES to track it.\n\
+- If outlook is medium or low with numbered options, end with: Reply 1 (or 1-N) to apply, text a tweak, YES to track as-is, or NO to drop.";
 
 /// Validated configuration for an OpenAI-compatible local inference server
 /// (`mlx_lm.server`, `llama-server`, `ollama`, `vllm`, etc.).
@@ -127,9 +134,23 @@ impl ModelClient for OpenAiCompatClient {
             .ok_or(InferenceError::EmptyCompletion)?;
 
         debug!(raw_content = %raw_content, "received completion from local model");
-        let forecast = Forecast::parse_and_validate(&raw_content)?;
+        let cleaned = strip_think_blocks(&raw_content);
+        let forecast = Forecast::parse_and_validate(cleaned)?;
         Ok(forecast)
     }
+}
+
+/// Strips `<think>...</think>` reasoning blocks emitted by reasoning models (e.g. Qwen3.5)
+/// so internal chain-of-thought never breaks JSON parsing or leaks into an SMS reply.
+#[must_use]
+pub fn strip_think_blocks(raw: &str) -> &str {
+    let trimmed = raw.trim();
+    if let Some(after_close) = trimmed.rsplit_once("</think>").map(|(_, rest)| rest.trim())
+        && !after_close.is_empty()
+    {
+        return after_close;
+    }
+    trimmed
 }
 
 #[async_trait]
@@ -137,14 +158,20 @@ impl SmsComposer for OpenAiCompatClient {
     async fn compose_reply(&self, ctx: &DialogContext) -> SmsBody {
         let url = self.config.base_url.join_path("/chat/completions");
         let user_prompt = ctx.build_composer_prompt();
+        let system_prompt =
+            if ctx.forecast.success_likelihood() == pledge_domain::Likelihood::OutOfScope {
+                COMPOSER_CLARIFICATION_PROMPT
+            } else {
+                COMPOSER_SYSTEM_PROMPT
+            };
 
         let payload = ChatCompletionRequest {
             model: self.config.model.as_str(),
-            temperature: 0.4,
+            temperature: 0.3,
             messages: [
                 ChatMessage {
                     role: "system",
-                    content: COMPOSER_SYSTEM_PROMPT,
+                    content: system_prompt,
                 },
                 ChatMessage {
                     role: "user",
@@ -167,7 +194,8 @@ impl SmsComposer for OpenAiCompatClient {
                         .next()
                         .and_then(|c| c.message.content)
                 {
-                    let bounded: String = raw
+                    let cleaned = strip_think_blocks(&raw);
+                    let bounded: String = cleaned
                         .trim()
                         .chars()
                         .take(pledge_domain::primitives::MAX_SMS_CHARS)

@@ -43,3 +43,16 @@ async fn respects_fixed_deadline_in_adjustments() {
             .any(|a| a.as_str().to_ascii_lowercase().contains("fixed deadline"))
     );
 }
+
+#[test]
+fn strips_reasoning_think_blocks_from_local_model_output() {
+    let raw = "<think>Checking deadline and history...</think>\n{\"success_likelihood\":\"high\",\"primary_risks\":[],\"recommended_adjustments\":[]}";
+    let cleaned = pledge_inference::strip_think_blocks(raw);
+    assert!(cleaned.starts_with("{\"success_likelihood\""));
+
+    let sms_raw = "<think>drafting sms</think>\nLooks solid! Reply YES to track it.";
+    assert_eq!(
+        pledge_inference::strip_think_blocks(sms_raw),
+        "Looks solid! Reply YES to track it."
+    );
+}

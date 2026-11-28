@@ -198,13 +198,54 @@ impl DialogContext {
     }
 
     /// Builds a structured prompt for an LLM `SmsComposer` to render a warm, natural SMS reply.
+    /// Never passes raw internal labels like `out_of_scope` to the voice model.
     #[must_use]
     pub fn build_composer_prompt(&self) -> String {
         let mut out = String::new();
-        out.push_str("Draft commitment text:\n");
+        out.push_str("What the user has told us so far:\n");
         out.push_str(self.proposal.as_str());
-        out.push_str("\n\nStructured forecast (do NOT change the judgment or drop adjustments):\n");
-        let _ = writeln!(out, "- likelihood: {}", self.forecast.success_likelihood());
+        out.push('\n');
+
+        if self.forecast.success_likelihood() == Likelihood::OutOfScope {
+            out.push_str("\nStill needed before we can check this:\n");
+            for r in self.forecast.primary_risks() {
+                let _ = writeln!(out, "- {r}");
+            }
+            if let Some(party) = &self.counterparty {
+                let _ = writeln!(
+                    out,
+                    "Default assumption: done once {party} confirms OK (mention briefly if turn 1)."
+                );
+            }
+            if self.recent_owners.is_empty() {
+                out.push_str(
+                    "Owner options to suggest if owner is missing: you, or someone else.\n",
+                );
+            } else {
+                let names: Vec<&str> = self.recent_owners.iter().map(OwnerName::as_str).collect();
+                let _ = writeln!(
+                    out,
+                    "Owner options to suggest if owner is missing: you, {}, or someone else.",
+                    names.join(", ")
+                );
+            }
+            if !self.suggested_dates.is_empty() {
+                let dates: Vec<&str> = self
+                    .suggested_dates
+                    .iter()
+                    .map(|d| d.label.as_str())
+                    .collect();
+                let _ = writeln!(
+                    out,
+                    "Date options to suggest if due date is missing: {}, or another date.",
+                    dates.join(", ")
+                );
+            }
+            return out;
+        }
+
+        out.push_str("\nForecast (keep this exact outlook and numbered options):\n");
+        let _ = writeln!(out, "- outlook: {}", self.forecast.success_likelihood());
         if !self.forecast.primary_risks().is_empty() {
             out.push_str("- risks:\n");
             for r in self.forecast.primary_risks() {
@@ -212,49 +253,28 @@ impl DialogContext {
             }
         }
         if !self.forecast.recommended_adjustments().is_empty() {
-            out.push_str("- adjustments:\n");
-            for (idx, adj) in self.forecast.recommended_adjustments().iter().enumerate() {
+            out.push_str("- options:\n");
+            for (idx, adj) in self
+                .forecast
+                .recommended_adjustments()
+                .iter()
+                .take(usize::from(crate::primitives::MAX_ADJUSTMENT_CHOICES))
+                .enumerate()
+            {
                 let _ = writeln!(out, "  {}) {adj}", idx + 1);
             }
         }
-
         if let Some(adj) = &self.applied_adjustment {
-            let _ = writeln!(out, "\nJust applied adjustment: {adj}");
+            let _ = writeln!(out, "\nJust applied: {adj}");
         }
-
-        if let Some(party) = &self.counterparty {
-            let _ = writeln!(
-                out,
-                "\nReceiving party: {party} (assume done once {party} confirms OK unless stated otherwise)"
-            );
-        }
-
-        if self.recent_owners.is_empty() {
-            out.push_str("Owner suggestions: you (the sender), or someone else\n");
-        } else {
-            let names: Vec<&str> = self.recent_owners.iter().map(OwnerName::as_str).collect();
-            let _ = writeln!(
-                out,
-                "Owner suggestions: you (the sender), {}, or someone else",
-                names.join(", ")
-            );
-        }
-
-        if !self.suggested_dates.is_empty() {
-            let dates: Vec<&str> = self
-                .suggested_dates
-                .iter()
-                .map(|d| d.label.as_str())
-                .collect();
-            let _ = writeln!(
-                out,
-                "Suggested dates: {}, or another date",
-                dates.join(", ")
-            );
-        }
-
-        if let Some(round) = self.clarification_round {
-            let _ = writeln!(out, "Clarification turn: {}", round.get());
+        if let Some(party) = &self.counterparty
+            && !self
+                .proposal
+                .as_str()
+                .to_ascii_lowercase()
+                .contains("confirm")
+        {
+            let _ = writeln!(out, "Default assumption: done once {party} confirms OK.");
         }
 
         out
