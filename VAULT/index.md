@@ -34,6 +34,7 @@ ai-first: true
 - [[ADR-004 — Forgiving Multi-Turn Dialog and Continuous Learning Loop]] — 3-turn SMS clarification state machine and closed-loop trace export for local model retraining
 - [[ADR-005 — Commitment Evidence and Outcome Learning]] — Proposed separation of promise recognition, clarification and delivery forecasting after iteration one
 - [[ADR-006 — Pure-Rust TursoDB Memory and Conversational Voice Layer]] — Pure-Rust TursoDB default store, `SmsComposer` voice layer, multi-topic live drafts, `VonageChannel` sandbox 2-way, and live `GET /api/v1/traces`
+- [[ADR-007 — Commitment-Centric v2 Dataset and Feature Reduction]] — Parallel de-identified, 5-feature commitment-only datasets (`train-v2` & `test-v2`) cleaned from existing v1 data
 
 ## Boards & Daily
 - [[Hackathon Board]] — Kanban board for Macathon deliverables

@@ -1,0 +1,57 @@
+{
+  "schema_version": "v2-commitment-centric",
+  "test_v2": {
+    "path": "model/training/benchmark/v2/test.jsonl",
+    "rows": 184,
+    "sha256": "2d5ec004962b8fa7a032df8b8d8473e83fa9bcae075e55538b1614e29beab58c",
+    "distribution": {
+      "high": 48,
+      "medium": 32,
+      "low": 43,
+      "out_of_scope": 61
+    },
+    "transformations": {
+      "kept_pilot_in_scope": 60,
+      "kept_pilot_orig_oos": 31,
+      "restored_pilot_from_owner_only": 35,
+      "kept_pilot_unanchored_duration_oos": 24,
+      "kept_topup_in_scope": 27,
+      "kept_topup_timing_oos": 6,
+      "restored_topup_planning_card": 1,
+      "dropped_speech_act_only": 5
+    }
+  },
+  "train_v2": {
+    "path": "model/training/v2/dataset/train.jsonl",
+    "rows": 226,
+    "sha256": "5a0db453105b260411e87eb5a6fb3a7010459991aa2490561a3fa514f35d112e",
+    "distribution": {
+      "high": 40,
+      "medium": 57,
+      "low": 59,
+      "out_of_scope": 70
+    },
+    "unique_teacher_scenarios_used": 156
+  },
+  "valid_v2": {
+    "path": "model/training/v2/valid.jsonl",
+    "rows": 24,
+    "sha256": "4844a71f4f7b62faf87086703e4a6246de7fd88ea9a0ad9753f04773297ca56d",
+    "distribution": {
+      "high": 5,
+      "medium": 5,
+      "low": 6,
+      "out_of_scope": 8
+    },
+    "unique_teacher_scenarios_used": 16
+  },
+  "cleaning_repairs": {
+    "repaired_high_non_empty_adjustments": 32,
+    "repaired_immovable_deadline_adjustments": 18,
+    "skipped_duplicate_source": 2
+  },
+  "leakage_checks": {
+    "max_5gram_jaccard_train_or_valid_vs_test": 0.0526,
+    "max_5gram_jaccard_train_vs_valid": 0.2727
+  }
+}
