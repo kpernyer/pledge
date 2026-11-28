@@ -3,10 +3,10 @@ use std::time::Duration;
 use chrono::{TimeDelta, Utc};
 use pledge_domain::{
     Adjustment, AdjustmentChoice, ClarificationRound, Command, CommitmentError, CommitmentId,
-    CommitmentRecord, CommitmentWindow, EndpointUrl, Forecast, ForecastError, HistoryLimit,
-    HttpStatusCode, Likelihood, ModelName, OutcomeNote, OutcomeStatus, PhoneNumber, PrimitiveError,
-    ProposalText, ProviderMessageId, RequestTimeout, RiskDriver, RiskList, SamplingTemperature,
-    SmsBody, SmsSender, build_model_input,
+    CommitmentRecord, CommitmentWindow, CounterpartyName, DialogContext, EndpointUrl, Forecast,
+    ForecastError, HistoryLimit, HttpStatusCode, Likelihood, ModelName, OutcomeNote, OutcomeStatus,
+    OwnerName, PhoneNumber, PrimitiveError, ProposalText, ProviderMessageId, RequestTimeout,
+    RiskDriver, RiskList, SamplingTemperature, SmsBody, SmsSender, build_model_input,
 };
 use proptest::prelude::*;
 
@@ -222,13 +222,40 @@ fn command_parse_supports_propose_and_steer_choices_and_rejects_out_of_range() {
     assert!(matches!(Command::parse("0"), Command::Proposal(_)));
     assert!(matches!(Command::parse("4"), Command::Proposal(_)));
     assert!(matches!(Command::parse("adjust 9"), Command::Proposal(_)));
+
+    // Natural phrases starting with DONE/LATE/MISSED must NOT hijack as outcome IDs
+    assert!(matches!(
+        Command::parse("done by November 30"),
+        Command::Proposal(_)
+    ));
+    assert!(matches!(
+        Command::parse("late next week"),
+        Command::Proposal(_)
+    ));
+    assert!(matches!(
+        Command::parse("missed the meeting"),
+        Command::Proposal(_)
+    ));
+    // Explicit IDs still parse as outcome commands
+    assert!(matches!(
+        Command::parse("DONE C-A1B2"),
+        Command::RecordDone { .. }
+    ));
+    assert!(matches!(
+        Command::parse("DONE #A1B2"),
+        Command::RecordDone { .. }
+    ));
+    assert!(matches!(
+        Command::parse("LATE 0042 vendor delayed"),
+        Command::RecordLate { .. }
+    ));
 }
 
 #[test]
-fn format_sms_offers_numbered_next_steps_for_low_and_medium() {
+fn format_sms_uses_natural_language_with_no_internal_jargon() {
     let low = Forecast::new(
         Likelihood::Low,
-        RiskList::new(vec![RiskDriver::parse("Zero buffer").unwrap()]).unwrap(),
+        RiskList::new(vec![RiskDriver::parse("zero buffer").unwrap()]).unwrap(),
         vec![
             Adjustment::parse("Cut scope to core MVP").unwrap(),
             Adjustment::parse("Dedicate 2 engineers full-time").unwrap(),
@@ -236,15 +263,16 @@ fn format_sms_offers_numbered_next_steps_for_low_and_medium() {
     )
     .unwrap();
     let sms = low.format_sms();
-    assert!(sms.as_str().contains("Pledge check: LOW"));
-    assert!(sms.as_str().contains("Next step?"));
+    assert!(sms.as_str().contains("Heads up"));
+    assert!(sms.as_str().contains("Want to tighten it up?"));
     assert!(sms.as_str().contains("1) Cut scope to core MVP"));
     assert!(sms.as_str().contains("2) Dedicate 2 engineers full-time"));
     assert!(sms.as_str().contains("Reply 1-2 to apply"));
-    assert!(sms.as_str().contains("YES/KEEP"));
+    assert!(!sms.as_str().contains("Pledge check:"));
+    assert!(!sms.as_str().contains("Risks:"));
 
     let high = Forecast::new(Likelihood::High, RiskList::default(), vec![]).unwrap();
-    assert!(high.format_sms().as_str().contains("Looks solid."));
+    assert!(high.format_sms().as_str().contains("Looks solid"));
     assert_eq!(Likelihood::OutOfScope.sms_badge(), "NEEDS CLARIFICATION");
 
     let base = ProposalText::parse("Kenneth will send the quote by Friday.").unwrap();
@@ -254,6 +282,67 @@ fn format_sms_offers_numbered_next_steps_for_low_and_medium() {
         updated
             .as_str()
             .contains("Adjustment: Confirm pricing input today")
+    );
+}
+
+#[test]
+fn dialog_context_suggests_owners_dates_and_counterparty_ok_default() {
+    // Negative primitive checks
+    assert!(OwnerName::parse("   ").is_err());
+    assert!(CounterpartyName::parse("").is_err());
+
+    let phone = PhoneNumber::parse("+46701234567").unwrap();
+    let history = vec![CommitmentRecord {
+        id: CommitmentId::parse("C-0001").unwrap(),
+        owner_phone: phone,
+        proposal: ProposalText::parse("Hans will send the onboarding pack by Friday.").unwrap(),
+        predicted_likelihood: Likelihood::High,
+        created_at: Utc::now(),
+        observed_at: Some(Utc::now()),
+        outcome: OutcomeStatus::DeliveredOnTime,
+    }];
+
+    let owners = DialogContext::extract_recent_owners(&history, 2);
+    assert_eq!(owners, vec![OwnerName::parse("Hans").unwrap()]);
+
+    let proposal =
+        ProposalText::parse("Send a contract for system 47111 to customer Oslo Bank").unwrap();
+    let party = DialogContext::extract_counterparty(&proposal).unwrap();
+    assert_eq!(party.as_str(), "Oslo Bank");
+
+    let sat = chrono::DateTime::parse_from_rfc3339("2026-11-28T12:00:00Z")
+        .unwrap()
+        .with_timezone(&Utc);
+    let dates = DialogContext::suggest_dates(sat);
+    assert_eq!(dates.len(), 2);
+    assert_eq!(dates[0].label, "Monday (Nov 30)");
+    assert_eq!(dates[1].label, "Friday (Dec 4)");
+
+    let oos = Forecast::new(
+        Likelihood::OutOfScope,
+        RiskList::new(vec![
+            RiskDriver::parse("Missing who's taking it on and when it's due").unwrap(),
+        ])
+        .unwrap(),
+        vec![Adjustment::parse("Got it — who's taking this on, and when is it due?").unwrap()],
+    )
+    .unwrap();
+
+    let ctx = DialogContext {
+        proposal,
+        forecast: oos,
+        clarification_round: Some(ClarificationRound::FIRST),
+        recent_owners: owners,
+        suggested_dates: dates,
+        counterparty: Some(party),
+        applied_adjustment: None,
+    };
+    let sms = ctx.compose_fallback();
+    assert!(sms.as_str().contains("Oslo Bank confirms OK"));
+    assert!(sms.as_str().contains("you, Hans, or someone else"));
+    assert!(
+        sms.as_str()
+            .contains("Monday (Nov 30), Friday (Dec 4), or another date")
     );
 }
 
@@ -408,7 +497,7 @@ proptest! {
         let json = serde_json::to_string(&forecast).unwrap();
         let parsed = Forecast::parse_and_validate(&json).unwrap();
         prop_assert_eq!(&parsed, &forecast);
-        prop_assert!(forecast.format_sms().as_str().contains("Pledge check:"));
+        prop_assert!(!forecast.format_sms().as_str().is_empty());
     }
 
     #[test]

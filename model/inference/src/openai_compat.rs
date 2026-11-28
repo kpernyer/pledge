@@ -1,13 +1,26 @@
 use async_trait::async_trait;
 use pledge_domain::{
-    EndpointUrl, Forecast, HttpStatusCode, ModelName, ModelPrompt, RequestTimeout, SYSTEM_PROMPT,
-    SamplingTemperature,
+    DialogContext, EndpointUrl, Forecast, HttpStatusCode, ModelName, ModelPrompt, RequestTimeout,
+    SYSTEM_PROMPT, SamplingTemperature, SmsBody,
 };
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
-use tracing::debug;
+use tracing::{debug, warn};
 
-use crate::{InferenceError, ModelClient};
+use crate::{InferenceError, ModelClient, SmsComposer};
+
+/// System prompt for the conversational SMS voice layer.
+/// Keeps replies short, natural, and completely free of internal terminology.
+pub const COMPOSER_SYSTEM_PROMPT: &str = "\
+You write short, natural SMS replies (2-4 lines, under 320 characters) for Pledge, a commitment check-in assistant.\n\
+Sound like a sharp, helpful colleague texting back — never like a form or bot.\n\
+Rules:\n\
+1. NEVER use internal jargon (no 'out_of_scope', 'deliverable', 'identifiable owner', 'step 1/3', 'Pledge check', or JSON).\n\
+2. Preserve the exact likelihood judgment and any numbered adjustment options (1), 2), 3)) from the structured forecast.\n\
+3. If asking who owns it, suggest 'you', any recent owner(s) listed, or 'someone else'.\n\
+4. If asking when it's due, offer the suggested dates listed or another date.\n\
+5. If a receiving party is named and confirmation wasn't already specified, briefly note you assume it's done once they confirm OK.\n\
+6. End with one clear, easy next step (e.g., reply 1 to apply, text a tweak, YES to track as-is, or NO to drop).";
 
 /// Validated configuration for an OpenAI-compatible local inference server
 /// (`mlx_lm.server`, `llama-server`, `ollama`, `vllm`, etc.).
@@ -116,5 +129,64 @@ impl ModelClient for OpenAiCompatClient {
         debug!(raw_content = %raw_content, "received completion from local model");
         let forecast = Forecast::parse_and_validate(&raw_content)?;
         Ok(forecast)
+    }
+}
+
+#[async_trait]
+impl SmsComposer for OpenAiCompatClient {
+    async fn compose_reply(&self, ctx: &DialogContext) -> SmsBody {
+        let url = self.config.base_url.join_path("/chat/completions");
+        let user_prompt = ctx.build_composer_prompt();
+
+        let payload = ChatCompletionRequest {
+            model: self.config.model.as_str(),
+            temperature: 0.4,
+            messages: [
+                ChatMessage {
+                    role: "system",
+                    content: COMPOSER_SYSTEM_PROMPT,
+                },
+                ChatMessage {
+                    role: "user",
+                    content: &user_prompt,
+                },
+            ],
+        };
+
+        let mut req = self.http.post(&url).json(&payload);
+        if let Some(key) = &self.config.api_key {
+            req = req.bearer_auth(key);
+        }
+
+        match req.send().await {
+            Ok(resp) if resp.status().is_success() => {
+                if let Ok(parsed) = resp.json::<ChatCompletionResponse>().await
+                    && let Some(raw) = parsed
+                        .choices
+                        .into_iter()
+                        .next()
+                        .and_then(|c| c.message.content)
+                {
+                    let bounded: String = raw
+                        .trim()
+                        .chars()
+                        .take(pledge_domain::primitives::MAX_SMS_CHARS)
+                        .collect();
+                    if let Ok(body) = SmsBody::parse(&bounded) {
+                        return body;
+                    }
+                }
+                warn!("LLM SMS composer returned empty/unparseable content; using fallback");
+                ctx.compose_fallback()
+            }
+            Ok(resp) => {
+                warn!(status = %resp.status(), "LLM SMS composer returned non-2xx; using fallback");
+                ctx.compose_fallback()
+            }
+            Err(err) => {
+                warn!(error = %err, "LLM SMS composer request failed; using fallback");
+                ctx.compose_fallback()
+            }
+        }
     }
 }

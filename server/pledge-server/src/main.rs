@@ -7,7 +7,9 @@ use clap::{Parser, Subcommand, ValueEnum};
 use pledge_domain::{
     EndpointUrl, ModelName, PhoneNumber, RequestTimeout, SamplingTemperature, SmsSender,
 };
-use pledge_inference::{HeuristicMockClient, ModelClient, OpenAiCompatClient, OpenAiCompatConfig};
+use pledge_inference::{
+    HeuristicMockClient, ModelClient, OpenAiCompatClient, OpenAiCompatConfig, SmsComposer,
+};
 use pledge_server::{AppService, http};
 use pledge_store::JsonFileStore;
 use pledge_transport::{
@@ -130,15 +132,21 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
         .init();
 
-    let model: Arc<dyn ModelClient> = match cli.model_backend {
-        ModelBackend::Mock => Arc::new(HeuristicMockClient),
-        ModelBackend::OpenaiCompat => Arc::new(OpenAiCompatClient::new(OpenAiCompatConfig {
-            base_url: EndpointUrl::parse(&cli.model_url)?,
-            model: ModelName::parse(&cli.model_name)?,
-            api_key: non_empty(cli.model_api_key),
-            timeout: RequestTimeout::DEFAULT_MODEL,
-            temperature: SamplingTemperature::DETERMINISTIC,
-        })?),
+    let (model, composer): (Arc<dyn ModelClient>, Arc<dyn SmsComposer>) = match cli.model_backend {
+        ModelBackend::Mock => {
+            let mock = Arc::new(HeuristicMockClient);
+            (mock.clone(), mock)
+        }
+        ModelBackend::OpenaiCompat => {
+            let client = Arc::new(OpenAiCompatClient::new(OpenAiCompatConfig {
+                base_url: EndpointUrl::parse(&cli.model_url)?,
+                model: ModelName::parse(&cli.model_name)?,
+                api_key: non_empty(cli.model_api_key),
+                timeout: RequestTimeout::DEFAULT_MODEL,
+                temperature: SamplingTemperature::DETERMINISTIC,
+            })?);
+            (client.clone(), client)
+        }
     };
 
     let store = Arc::new(JsonFileStore::open(&cli.ledger_path)?);
@@ -160,7 +168,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 vonage_api_secret,
             )?;
 
-            let service = AppService::new(model, store, transport);
+            let service = AppService::with_composer(model, composer, store, transport);
             info!(
                 %bind,
                 model = %service.model_backend(),
@@ -175,11 +183,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         SubCommand::Sim { from } => {
             let phone = PhoneNumber::parse(&from)?;
-            let service = AppService::new(model, store, Arc::new(StdoutTransport));
+            let service =
+                AppService::with_composer(model, composer, store, Arc::new(StdoutTransport));
             run_simulator(service, phone).await?;
         }
         SubCommand::ExportTraces { output } => {
-            let service = AppService::new(model, store, Arc::new(StdoutTransport));
+            let service =
+                AppService::with_composer(model, composer, store, Arc::new(StdoutTransport));
             let traces = service.export_learning_traces().await?;
             let mut lines = String::new();
             for trace in &traces {

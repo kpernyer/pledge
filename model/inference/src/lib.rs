@@ -2,11 +2,11 @@ pub mod mock;
 pub mod openai_compat;
 
 use async_trait::async_trait;
-use pledge_domain::{Forecast, ForecastError, HttpStatusCode, ModelPrompt};
+use pledge_domain::{DialogContext, Forecast, ForecastError, HttpStatusCode, ModelPrompt, SmsBody};
 use thiserror::Error;
 
 pub use mock::HeuristicMockClient;
-pub use openai_compat::{OpenAiCompatClient, OpenAiCompatConfig};
+pub use openai_compat::{COMPOSER_SYSTEM_PROMPT, OpenAiCompatClient, OpenAiCompatConfig};
 
 #[derive(Debug, Error)]
 pub enum InferenceError {
@@ -33,4 +33,23 @@ pub trait ModelClient: Send + Sync {
 
     /// Forecasts the likelihood of success for a formatted proposal + history prompt.
     async fn forecast(&self, prompt: &ModelPrompt) -> Result<Forecast, InferenceError>;
+}
+
+/// Composes natural, jargon-free conversational SMS replies from a structured `DialogContext`.
+///
+/// Always returns a validated `SmsBody` (falling back to deterministic phrasing if an LLM call fails).
+#[async_trait]
+pub trait SmsComposer: Send + Sync {
+    async fn compose_reply(&self, ctx: &DialogContext) -> SmsBody;
+}
+
+/// Deterministic zero-network SMS composer using `DialogContext::compose_fallback`.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct FallbackSmsComposer;
+
+#[async_trait]
+impl SmsComposer for FallbackSmsComposer {
+    async fn compose_reply(&self, ctx: &DialogContext) -> SmsBody {
+        ctx.compose_fallback()
+    }
 }

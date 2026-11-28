@@ -105,6 +105,7 @@ impl Command {
         let mut parts = trimmed.splitn(3, char::is_whitespace);
         let verb = parts.next().unwrap_or_default().to_ascii_uppercase();
         if let Some(id_token) = parts.next()
+            && looks_like_sms_commitment_id(id_token)
             && let Ok(id) = CommitmentId::parse(id_token)
         {
             let note = parts.next().and_then(|s| OutcomeNote::parse(s).ok());
@@ -121,4 +122,14 @@ impl Command {
             Err(_) => Self::ProposalTooLong,
         }
     }
+}
+
+/// Guards outcome commands (`DONE`, `LATE`, `MISSED`) so natural phrases like
+/// `"done by November 30"` are not misparsed as a commitment ID (`C-BY`).
+fn looks_like_sms_commitment_id(token: &str) -> bool {
+    let trimmed = token.trim();
+    if trimmed.starts_with('#') || trimmed.starts_with("C-") || trimmed.starts_with("c-") {
+        return true;
+    }
+    trimmed.chars().any(|c| c.is_ascii_digit())
 }

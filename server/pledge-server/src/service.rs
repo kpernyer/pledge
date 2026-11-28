@@ -3,10 +3,10 @@ use std::sync::Arc;
 use chrono::Utc;
 use pledge_domain::{
     Adjustment, AdjustmentChoice, ClarificationRound, Command, CommitmentId, CommitmentRecord,
-    Forecast, HistoryLimit, LearningTrace, Likelihood, OutcomeStatus, PhoneNumber, PrimitiveError,
-    ProposalText, Session, SessionState, SmsBody, build_model_input,
+    DialogContext, Forecast, HistoryLimit, LearningTrace, Likelihood, OutcomeStatus, PhoneNumber,
+    PrimitiveError, ProposalText, Session, SessionState, SmsBody, build_model_input,
 };
-use pledge_inference::{InferenceError, ModelClient};
+use pledge_inference::{FallbackSmsComposer, InferenceError, ModelClient, SmsComposer};
 use pledge_store::{Store, StoreError};
 use pledge_transport::{OutboundMessage, Transport, TransportError};
 use thiserror::Error;
@@ -29,6 +29,7 @@ pub enum ServiceError {
 #[derive(Clone)]
 pub struct AppService {
     model: Arc<dyn ModelClient>,
+    composer: Arc<dyn SmsComposer>,
     store: Arc<dyn Store>,
     transport: Arc<dyn Transport>,
 }
@@ -40,8 +41,19 @@ impl AppService {
         store: Arc<dyn Store>,
         transport: Arc<dyn Transport>,
     ) -> Self {
+        Self::with_composer(model, Arc::new(FallbackSmsComposer), store, transport)
+    }
+
+    #[must_use]
+    pub fn with_composer(
+        model: Arc<dyn ModelClient>,
+        composer: Arc<dyn SmsComposer>,
+        store: Arc<dyn Store>,
+        transport: Arc<dyn Transport>,
+    ) -> Self {
         Self {
             model,
+            composer,
             store,
             transport,
         }
@@ -179,7 +191,7 @@ impl AppService {
                 self.store.save_session(session).await?;
 
                 Ok(SmsBody::parse(&format!(
-                    "Locked in {id} ({badge}).\nWhen done, text: DONE {id}, LATE {id}, or MISSED {id}."
+                    "Tracked as {id} ({badge}).\nWhen it wraps up, text DONE {id}, LATE {id}, or MISSED {id}."
                 ))?)
             }
             SessionState::Clarifying {
@@ -187,7 +199,10 @@ impl AppService {
                 round,
                 last_forecast,
             } => {
-                let reply = last_forecast.format_clarification_sms(round);
+                let ctx = self
+                    .build_dialog_context(from, &draft, &last_forecast, Some(round), now, None)
+                    .await?;
+                let reply = self.composer.compose_reply(&ctx).await;
                 session.state = SessionState::Clarifying {
                     draft,
                     round,
@@ -257,7 +272,10 @@ impl AppService {
                 round,
                 last_forecast,
             } => {
-                let reply = last_forecast.format_clarification_sms(round);
+                let ctx = self
+                    .build_dialog_context(from, &draft, &last_forecast, Some(round), now, None)
+                    .await?;
+                let reply = self.composer.compose_reply(&ctx).await;
                 session.state = SessionState::Clarifying {
                     draft,
                     round,
@@ -315,7 +333,10 @@ impl AppService {
 
         if forecast.success_likelihood() == Likelihood::OutOfScope {
             if let Some(round) = next_round {
-                let reply = forecast.format_clarification_sms(round);
+                let ctx = self
+                    .build_dialog_context(from, &candidate, &forecast, Some(round), now, None)
+                    .await?;
+                let reply = self.composer.compose_reply(&ctx).await;
                 session.state = SessionState::Clarifying {
                     draft: candidate,
                     round,
@@ -330,21 +351,14 @@ impl AppService {
             session.updated_at = now;
             self.store.save_session(session).await?;
             return Ok(SmsBody::parse(
-                "Let's pause and start fresh — I still couldn't spot an owner, deliverable, and deadline.\n\
-                 Example: \"Kenneth will email the revised Acme quote by Friday.\"",
+                "Let's start fresh — try texting it in one line, like: \"Hans will send the Oslo Bank contract by Nov 30.\"",
             )?);
         }
 
-        let base_reply = forecast.format_sms();
-        let sms_reply = if let Some(adj) = applied_adjustment {
-            let combined: String = format!("Applied: {adj}\n{base_reply}")
-                .chars()
-                .take(pledge_domain::primitives::MAX_SMS_CHARS)
-                .collect();
-            SmsBody::parse(&combined)?
-        } else {
-            base_reply
-        };
+        let ctx = self
+            .build_dialog_context(from, &candidate, &forecast, None, now, applied_adjustment)
+            .await?;
+        let sms_reply = self.composer.compose_reply(&ctx).await;
 
         session.state = SessionState::AwaitingConfirmation {
             proposal: candidate,
@@ -353,6 +367,33 @@ impl AppService {
         session.updated_at = now;
         self.store.save_session(session).await?;
         Ok(sms_reply)
+    }
+
+    async fn build_dialog_context(
+        &self,
+        from: &PhoneNumber,
+        proposal: &ProposalText,
+        forecast: &Forecast,
+        clarification_round: Option<ClarificationRound>,
+        now: chrono::DateTime<Utc>,
+        applied_adjustment: Option<&Adjustment>,
+    ) -> Result<DialogContext, ServiceError> {
+        let mut combined_records = self.store.list_open_commitments(from).await?;
+        let recent_closed = self
+            .store
+            .list_recent_outcomes(from, HistoryLimit::MAX)
+            .await?;
+        combined_records.extend(recent_closed);
+
+        Ok(DialogContext {
+            proposal: proposal.clone(),
+            forecast: forecast.clone(),
+            clarification_round,
+            recent_owners: DialogContext::extract_recent_owners(&combined_records, 2),
+            suggested_dates: DialogContext::suggest_dates(now),
+            counterparty: DialogContext::extract_counterparty(proposal),
+            applied_adjustment: applied_adjustment.cloned(),
+        })
     }
 
     async fn render_status(&self, from: &PhoneNumber) -> Result<SmsBody, ServiceError> {

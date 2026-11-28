@@ -39,3 +39,9 @@ On two retries, macOS interrupted a Metal command to maintain display responsive
 python train_local.py /path/to/Qwen3.5-4B
 python ../baseline/qwen3.5-4b/evaluate.py /path/to/Qwen3.5-4B --adapter local-adapter --output local-eval
 ```
+
+Completed all 150 local optimizer updates. Final D5 score was 107/189 versus 109/189 for the base. Clarification recall was 39/102, accepted risk-band agreement was 68/87, and 183/189 answers passed the structural checks. The remote capacity job was left untouched and last observed as JOB_RUNNING. [Full benchmark results](local-eval/results.md)
+
+## Overnight Distil capacity check
+
+The Mac login agent `ai.pledge.distil-capacity-watch` checks the 128-row capacity job every two minutes while online. Distil was still reattaching to GPU job 1054 at setup. The monitor waits during active provider retries and submits the same dataset and config again after a terminal failure, checking available credit and reconciling an ambiguous creation response against the remote job list. [Live status and attempt IDs](server-watch/status.json) · [Monitor](server-watch/watch.py). The full 300-row cloud experiment remains deferred pending the recognition-data revision.

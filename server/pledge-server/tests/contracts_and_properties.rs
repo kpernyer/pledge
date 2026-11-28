@@ -48,11 +48,11 @@ async fn full_sms_session_lifecycle() {
         )
         .await
         .unwrap();
-    assert!(r1.as_str().contains("Pledge check:"));
-    assert!(r1.as_str().contains("YES/KEEP"));
+    assert!(r1.as_str().contains("Looks doable"));
+    assert!(r1.as_str().contains("YES to track it as-is"));
 
     let r2 = svc.handle_inbound_sms(&phone, "YES").await.unwrap();
-    assert!(r2.as_str().contains("Locked in C-"));
+    assert!(r2.as_str().contains("Tracked as C-"));
 
     let id = r2
         .as_str()
@@ -84,28 +84,55 @@ async fn forgiving_multi_turn_clarification_merges_and_advises() {
     let svc = test_service();
     let phone = PhoneNumber::parse("+46701234568").unwrap();
 
-    // Turn 1: incomplete promise (missing deadline) -> enters Clarifying step 1/3
+    // Turn 1: missing owner & due date -> natural question, suggests owner + dates + counterparty OK
     let t1 = svc
-        .process_message(&phone, "Send the Acme quote")
+        .process_message(
+            &phone,
+            "Send a contract for system 47111 to customer Oslo Bank",
+        )
         .await
         .unwrap();
-    assert!(t1.as_str().contains("step 1/3"));
+    assert!(t1.as_str().contains("Oslo Bank confirms OK"));
+    assert!(t1.as_str().contains("you or someone else"));
+    assert!(t1.as_str().contains("or another date"));
+    assert!(!t1.as_str().contains("step 1/3"));
+    assert!(!t1.as_str().contains("deliverable"));
 
-    // Replying YES while still clarifying does NOT lock an incomplete commitment
+    // Replying YES while still clarifying does NOT track an incomplete commitment
     let premature_yes = svc.process_message(&phone, "YES").await.unwrap();
-    assert!(premature_yes.as_str().contains("step 1/3"));
+    assert!(premature_yes.as_str().contains("you or someone else"));
 
-    // Turn 2: user supplies the missing owner & deadline -> merged with draft -> forecasts!
+    // Turn 2: supplies owner -> asks ONLY for the due date with concrete suggestions
     let t2 = svc
-        .process_message(&phone, "Kenneth owns it, due by Friday")
+        .process_message(
+            &phone,
+            "Hans owns it. Oslo need to confirm that they received it",
+        )
         .await
         .unwrap();
-    assert!(t2.as_str().contains("Pledge check:"));
-    assert!(t2.as_str().contains("YES/KEEP"));
+    assert!(t2.as_str().contains("When should it be done by"));
+    assert!(t2.as_str().contains("or another date"));
+    assert!(!t2.as_str().contains("someone else"));
 
-    // Confirming now locks the merged commitment
+    // Turn 3: "done by November 30" must NOT parse as RecordDone C-BY!
+    let t3 = svc
+        .process_message(&phone, "done by November 30")
+        .await
+        .unwrap();
+    assert!(t3.as_str().contains("Looks doable"));
+    assert!(!t3.as_str().contains("C-BY"));
+
+    // Confirming now tracks the merged commitment
     let locked = svc.process_message(&phone, "YES").await.unwrap();
-    assert!(locked.as_str().contains("Locked in C-"));
+    assert!(locked.as_str().contains("Tracked as C-"));
+
+    // Next incomplete commitment from the same phone now suggests Hans as a recent owner!
+    let next_t1 = svc
+        .process_message(&phone, "Send the updated SLA to customer Nordea")
+        .await
+        .unwrap();
+    assert!(next_t1.as_str().contains("Nordea confirms OK"));
+    assert!(next_t1.as_str().contains("you, Hans, or someone else"));
 }
 
 #[tokio::test]
@@ -114,18 +141,18 @@ async fn forgiving_clarification_resets_gracefully_after_three_vague_turns() {
     let phone = PhoneNumber::parse("+46701234569").unwrap();
 
     let t1 = svc.process_message(&phone, "hmm").await.unwrap();
-    assert!(t1.as_str().contains("step 1/3"));
+    assert!(t1.as_str().contains("What's the promise"));
 
     let t2 = svc.process_message(&phone, "not sure").await.unwrap();
-    assert!(t2.as_str().contains("step 2/3"));
+    assert!(t2.as_str().contains("NO to start over"));
 
     let t3 = svc.process_message(&phone, "maybe later").await.unwrap();
-    assert!(t3.as_str().contains("step 3/3"));
+    assert!(t3.as_str().contains("NO to start over"));
 
-    // 4th vague turn resets gracefully with a concrete example
+    // 4th vague turn resets gracefully with a natural example
     let t4 = svc.process_message(&phone, "still vague").await.unwrap();
     assert!(t4.as_str().contains("start fresh"));
-    assert!(t4.as_str().contains("Example:"));
+    assert!(t4.as_str().contains("Oslo Bank"));
 }
 
 #[tokio::test]
@@ -133,7 +160,7 @@ async fn low_or_medium_propose_and_steer_applies_adjustment_and_merges_tweaks() 
     let svc = test_service();
     let phone = PhoneNumber::parse("+46701234570").unwrap();
 
-    // Risky proposal triggers MEDIUM/LOW with numbered Next step? options
+    // Risky proposal triggers MEDIUM/LOW with numbered adjustment options
     let t1 = svc
         .process_message(
             &phone,
@@ -141,28 +168,23 @@ async fn low_or_medium_propose_and_steer_applies_adjustment_and_merges_tweaks() 
         )
         .await
         .unwrap();
-    assert!(
-        t1.as_str().contains("Pledge check: LOW") || t1.as_str().contains("Pledge check: MEDIUM")
-    );
-    assert!(t1.as_str().contains("Next step?"));
+    assert!(t1.as_str().contains("Want to tighten it up?"));
     assert!(t1.as_str().contains("1) "));
 
     // One-tap "1" applies the first suggested adjustment and immediately re-forecasts
     let t2 = svc.process_message(&phone, "1").await.unwrap();
-    assert!(t2.as_str().contains("Applied:"));
-    assert!(t2.as_str().contains("Pledge check:"));
+    assert!(t2.as_str().contains("Updated with:"));
 
     // Free-text tweak in AwaitingConfirmation merges onto the pending proposal (does NOT wipe it!)
     let t3 = svc
         .process_message(&phone, "Also add a Thursday dry-run checkpoint")
         .await
         .unwrap();
-    assert!(t3.as_str().contains("Pledge check:"));
-    assert!(!t3.as_str().contains("step 1/3"));
+    assert!(t3.as_str().contains("Want to tighten it up?"));
 
     // KEEP consciously locks in the adjusted commitment
     let locked = svc.process_message(&phone, "KEEP").await.unwrap();
-    assert!(locked.as_str().contains("Locked in C-"));
+    assert!(locked.as_str().contains("Tracked as C-"));
 
     // Verify STATUS shows the merged adjustment & tweak on the saved commitment
     let status = svc.process_message(&phone, "STATUS").await.unwrap();
@@ -191,7 +213,7 @@ async fn apply_adjustment_negative_contracts() {
         )
         .await
         .unwrap();
-    assert!(t1.as_str().contains("Pledge check: MEDIUM"));
+    assert!(t1.as_str().contains("Looks doable"));
 
     // Selecting option 3 when fewer than 3 options were offered keeps session pending
     let bad_opt = svc.process_message(&phone, "3").await.unwrap();
@@ -199,7 +221,7 @@ async fn apply_adjustment_negative_contracts() {
 
     // User can still lock in with YES right after
     let locked = svc.process_message(&phone, "YES").await.unwrap();
-    assert!(locked.as_str().contains("Locked in C-"));
+    assert!(locked.as_str().contains("Tracked as C-"));
 }
 
 #[tokio::test]

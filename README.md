@@ -30,6 +30,8 @@ Pledge is a self-hosted Rust system that turns any phone into a blunt, private c
 - **Server-side intelligence, local privacy:** Running the 4B model on your own server gives every user shared organizational memory with zero cloud data egress and sub-second inference.
 - **Honest science, not hype:** On our frozen **189-row `D5` benchmark** ([`model/eval/EVALUATION.md`](model/eval/EVALUATION.md)), even a frontier cloud LLM (`gemini-3.1-pro-preview`, 8.1s, ~$3.17/1k) scores **56.6%**—slightly below untrained local `Qwen3.5-4B` (**57.7%**, **79.3%** in-scope likelihood, 100% strict 3-field JSON, 0/30 costly mistakes), while specialized cloud decision models (**Jev** 76.2%, **Eevo** 70.4–74.1%) lead on the clarity gate (85–97%) without generating SMS advice. Post-training local `Qwen3.5-4B` on that exact gap—and continuously retraining on real `pledge export-traces` outcomes—gives you task-specific accuracy, full SMS guidance, and zero cloud data egress.
 
+- **Local 1-layer LoRA vs. full-depth cloud LoRA:** On Apple Silicon (`model/training/iteration-1/train_local.py`), our fast on-device LoRA adapts only the **final 1 of 32 layers** (`num_layers: 1`, `rank: 16`, 3.7 MB adapter, first 31 layers frozen & cached) for speed and memory safety—acting as a conservative lower bound compared to **full-depth 32-layer LoRA** on Distil cloud GPUs (`model/training/iteration-1/train.yaml`).
+
 ---
 
 ## Systems Within the System

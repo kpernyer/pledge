@@ -32,6 +32,7 @@ ai-first: true
 - [[ADR-002 — SMS as the Single Standard via Vonage]] — Why SMS is the flagship UX behind a transport-agnostic Rust trait
 - [[ADR-003 — Strict Semantic Types and Property Testing]] — Why we ban stringly-typed APIs, anonymous intervals, and untyped semantic numbers
 - [[ADR-004 — Forgiving Multi-Turn Dialog and Continuous Learning Loop]] — 3-turn SMS clarification state machine and closed-loop trace export for local model retraining
+- [[ADR-005 — Commitment Evidence and Outcome Learning]] — Proposed separation of promise recognition, clarification and delivery forecasting after iteration one
 
 ## Boards & Daily
 - [[Hackathon Board]] — Kanban board for Macathon deliverables

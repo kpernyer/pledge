@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Conversational SMS voice layer (`SmsComposer`):** Separated judgment (`ModelClient` strict 3-field JSON) from voice (`SmsComposer`, backed by the local OpenAI-compatible LLM with a deterministic fallback).
+- **Smart dialog defaults (`DialogContext`):**
+  - Suggests concrete owners from recent commitment history (`you, <recent owner>, or someone else`).
+  - Proposes calendar-aware upcoming dates (next business day + upcoming Friday) to move timing forward.
+  - Assumes by default that "done" means the receiving party confirms OK (e.g., `"I'll assume it's done once Oslo Bank confirms OK"`).
+
+### Fixed
+- Prevented natural phrases starting with `done`/`late`/`missed` (e.g., `"done by November 30"`) from being misparsed as outcome commands (`C-BY`) by requiring an explicit commitment ID token (`C-...`, `#...`, or digits).
+- Replaced form-like SMS templates (`step 1/3`, `Unclear:`, `Pledge check:`, `deliverable`, `identifiable owner`) with natural, zero-jargon conversational replies.
+- Upgraded `HeuristicMockClient` to detect which specific detail is still missing (owner vs. due date) instead of repeating the same generic prompt across turns.
+
 ## [0.1.0] - 2026-11-28
 
 Baseline release for the Macathon hackathon — private, local-model commitment reality-check over SMS.

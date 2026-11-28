@@ -18,7 +18,9 @@ Raw per-row predictions and confusion matrices saved locally in `model/eval/resu
 | **B3: `jev-1.14.0` (Decision)** | **76.2%** | 51.7% | **97.1% / 85.0%** | 0.0% (0/30) | N/A (prob) | **197 / 223 ms** | $0.373 | Cloud |
 | **B4a: `eevo-1.4` SystemOne** | 74.1% | 48.3% | 96.1% / 84.8% | 0.0% (0/30) | N/A (prob) | 258 / 561 ms | **$0.024** | Cloud |
 | **B4b: `eevo-1.4` Consequence** | 70.4% | 52.9% | 85.3% / 82.1% | 0.0% (0/30) | N/A (prob) | 277 / 413 ms | **$0.041** | Cloud |
-| **S1: Post-Trained `Qwen3.5-4B` (Ours)** | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | **$0.000** | **Local** |
+| **S1: Qwen3.5-4B, first local LoRA** | 56.6% | 78.2% | 38.2% / 54.9% | 0.0% (0/30) | 96.8% | local | **$0.000** | **Local** |
+
+The first adapter matched 107 of 189 labels. The base model matched 109. The adapter recognized 39 of 102 cases requiring clarification and produced six malformed JSON answers. Keep the base model as the local reference. [First training results](../training/iteration-1/local-eval/results.md)
 
 ### Key Finding From the Frozen Baseline
 1. **Two completely complementary strengths:**
@@ -30,7 +32,18 @@ Raw per-row predictions and confusion matrices saved locally in `model/eval/resu
 
 ---
 
-## 2. Re-Running Once `S1` (Post-Trained `Qwen3.5-4B`) Is Ready
+## 2. Local 1-Layer LoRA vs. Full-Depth Distil Cloud LoRA
+
+Both train `Qwen/Qwen3.5-4B` (`enable_thinking: false`, 2 epochs) on the same synthetic data, with one key capacity difference:
+
+| Aspect | Local MLX LoRA (`model/training/iteration-1/train_local.py`) | Distil Cloud Post-Training (`model/training/iteration-1/train.yaml`) |
+|---|---|---|
+| **Layers adapted** | Final **1 of 32** layers (`num_layers: 1`, `rank: 16`, `scale: 4.0`, 3.7 MB adapter; layers 0–30 frozen & cached) | **Full-depth LoRA across all 32 layers** |
+| **Role in experiment** | Fast, memory-safe Apple Silicon lower bound | Full representational capacity for deeper attention shifts |
+
+---
+
+## 3. Re-running the local adapter evaluation
 
 ```bash
 # Score your post-trained local Qwen3.5-4B against the locked 189-row baseline
@@ -42,7 +55,7 @@ python3 model/eval/run_benchmark.py --limit 189 --workers 4 \
 
 ---
 
-## 3. Data Scaling Reality
+## 4. Data Scaling Reality
 
 | Stage | Dataset Size | Cost (GLM Flash) | What It Solves | What It Still Cannot Solve |
 |---|---|---|---|---|

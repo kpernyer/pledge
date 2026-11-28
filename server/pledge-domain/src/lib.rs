@@ -1,4 +1,5 @@
 pub mod commitment;
+pub mod dialog;
 pub mod forecast;
 pub mod primitives;
 pub mod prompt;
@@ -8,6 +9,7 @@ pub use commitment::{
     CommitmentError, CommitmentId, CommitmentRecord, CommitmentWindow, LearningTrace,
     OutcomeStatus, PhoneNumber, SmsSender,
 };
+pub use dialog::{CounterpartyName, DateSuggestion, DialogContext, OwnerName};
 pub use forecast::{Adjustment, Forecast, ForecastError, Likelihood, RiskDriver, RiskList};
 pub use primitives::{
     AdjustmentChoice, ClarificationRound, EndpointUrl, HistoryLimit, HttpStatusCode, ModelName,

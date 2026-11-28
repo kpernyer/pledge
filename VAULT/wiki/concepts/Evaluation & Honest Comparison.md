@@ -30,6 +30,10 @@ ai-first: true
 
 **Core Takeaway:** Zero-shot LLMs (`Qwen3.5-4B` & `gemini-3.1-pro-preview`) dominate Step 2 likelihood forecasting (75–79%), while decision models (`Jev` & `Eevo`) dominate Step 1 owner-acceptance detection (85–97% OOS recall). Post-training `Qwen3.5-4B` to close Step 1 while keeping Step 2 intact is a clear, measurable win.
 
+## Local 1-Layer MLX LoRA vs. Full-Depth Distil Cloud LoRA
+- **Local MLX LoRA** (`model/training/iteration-1/train_local.py`): adapts only the **final 1 of 32 layers** (`num_layers: 1`, `rank: 16`, `scale: 4.0`, 3.7 MB adapter) with layers 0–30 frozen & cached for fast, memory-safe Apple Silicon execution. Acts as a conservative lower bound.
+- **Distil Cloud LoRA** (`model/training/iteration-1/train.yaml`): full-depth LoRA across **all 32 layers** on cloud GPUs—much higher capacity to reshape deeper attention patterns for owner-acceptance vs. assignment.
+
 ## Data Scaling Reality
 - **300 synthetic rows (~$0.38):** Schema discipline + obvious risk signals.
 - **1,000–2,000 synthetic rows (~$1.50–$3.00):** Counterfactual sensitivity (zero-history, simple email promises, fixed deadlines, quality rework).

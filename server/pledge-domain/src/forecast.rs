@@ -251,66 +251,77 @@ impl Forecast {
         Ok(forecast)
     }
 
-    /// Formats a fluid, single-question clarification reply for round `round` of `MAX_CLARIFICATION_ROUNDS`.
+    /// Formats a natural, single-question clarification reply with zero internal jargon.
     #[must_use]
     pub fn format_clarification_sms(&self, round: crate::ClarificationRound) -> SmsBody {
-        let mut lines = vec![format!(
-            "Almost there (step {}/{}):",
-            round.get(),
-            crate::primitives::MAX_CLARIFICATION_ROUNDS
-        )];
+        let question = self.recommended_adjustments.first().map_or(
+            "Who's taking this on, what's the result, and when is it due?",
+            Adjustment::as_str,
+        );
 
-        if let Some(first_question) = self.recommended_adjustments.first() {
-            lines.push(first_question.to_string());
-        }
+        let text = if round.get() == 1 {
+            question.to_string()
+        } else {
+            format!("{question} (Or reply NO to start over.)")
+        };
 
-        if let Some(first_risk) = self.primary_risks.as_slice().first() {
-            lines.push(format!("Unclear: {first_risk}"));
-        }
-
-        lines.push("Just reply with that detail (or NO to start over).".to_string());
-
-        let joined: String = lines
-            .join("\n")
+        let bounded: String = text
             .chars()
             .take(crate::primitives::MAX_SMS_CHARS)
             .collect();
-        SmsBody::parse(&joined).unwrap_or_else(|_| {
-            SmsBody::parse("Please add owner, deliverable, and deadline.")
+        SmsBody::parse(&bounded).unwrap_or_else(|_| {
+            SmsBody::parse("Who's taking this on, what's the result, and when is it due?")
                 .unwrap_or_else(|_| unreachable!())
         })
     }
 
-    /// Formats the forecast as a concise, propose-and-steer SMS reply.
+    /// Formats the forecast as a concise, natural, propose-and-steer SMS reply.
     #[must_use]
     pub fn format_sms(&self) -> SmsBody {
         let mut lines = Vec::new();
-        lines.push(format!(
-            "Pledge check: {}",
-            self.success_likelihood.sms_badge()
-        ));
-
-        if !self.primary_risks.is_empty() {
-            lines.push("Risks:".to_string());
-            for risk in self.primary_risks.as_slice() {
-                lines.push(format!("- {risk}"));
-            }
-        }
 
         match self.success_likelihood {
             Likelihood::OutOfScope => {
-                if let Some(question) = self.recommended_adjustments.first() {
-                    lines.push(question.to_string());
-                }
-                lines.push("Just reply with the missing detail (or NO to drop).".to_string());
+                let question = self.recommended_adjustments.first().map_or(
+                    "Who's taking this on, what's the result, and when is it due?",
+                    Adjustment::as_str,
+                );
+                lines.push(question.to_string());
             }
             Likelihood::High => {
                 lines.push(
-                    "Looks solid. Reply YES to lock it in, text any tweak, or NO to drop."
+                    "Looks solid — high chance of landing on time. Reply YES to track it, or text any tweak."
                         .to_string(),
                 );
             }
             Likelihood::Medium | Likelihood::Low => {
+                let risk_summary = self
+                    .primary_risks
+                    .as_slice()
+                    .iter()
+                    .map(RiskDriver::as_str)
+                    .collect::<Vec<_>>()
+                    .join("; ");
+
+                let lead = match self.success_likelihood {
+                    Likelihood::Low => {
+                        if risk_summary.is_empty() {
+                            "Heads up — this looks tough to hit as written.".to_string()
+                        } else {
+                            format!("Heads up — tough to hit as written: {risk_summary}.")
+                        }
+                    }
+                    Likelihood::Medium => {
+                        if risk_summary.is_empty() {
+                            "Looks doable, with a bit of risk.".to_string()
+                        } else {
+                            format!("Looks doable, with some risk: {risk_summary}.")
+                        }
+                    }
+                    Likelihood::High | Likelihood::OutOfScope => unreachable!(),
+                };
+                lines.push(lead);
+
                 let choices: Vec<&Adjustment> = self
                     .recommended_adjustments
                     .iter()
@@ -319,11 +330,10 @@ impl Forecast {
 
                 if choices.is_empty() {
                     lines.push(
-                        "Reply YES/KEEP to lock it in as-is, text a tweak, or NO to drop."
-                            .to_string(),
+                        "Reply YES to track it as-is, text a tweak, or NO to drop.".to_string(),
                     );
                 } else {
-                    lines.push("Next step?".to_string());
+                    lines.push("Want to tighten it up?".to_string());
                     for (idx, adj) in choices.iter().enumerate() {
                         lines.push(format!("{}) {adj}", idx + 1));
                     }
@@ -333,7 +343,7 @@ impl Forecast {
                         format!("1-{}", choices.len())
                     };
                     lines.push(format!(
-                        "Reply {range_hint} to apply & re-check, text your own tweak, YES/KEEP to lock in as-is, or NO to drop."
+                        "Reply {range_hint} to apply, text a tweak, YES to track it as-is, or NO to drop."
                     ));
                 }
             }
@@ -345,8 +355,8 @@ impl Forecast {
             .take(crate::primitives::MAX_SMS_CHARS)
             .collect();
         SmsBody::parse(&bounded).unwrap_or_else(|_| {
-            // Guaranteed non-empty because the header line is always present.
-            SmsBody::parse("Pledge check ready.").unwrap_or_else(|_| unreachable!())
+            SmsBody::parse("Ready when you are — reply YES to track it or text a tweak.")
+                .unwrap_or_else(|_| unreachable!())
         })
     }
 }
