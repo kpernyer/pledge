@@ -32,3 +32,10 @@ The Distil GPU capacity check repeatedly disconnected during provisioning. With 
 The first local attempt ran out of GPU memory on its first backward pass with eight trainable blocks and a batch of four. For the retry, the adapter targets the final full-attention block. The first 31 blocks use frozen weights and the MLX inference kernel. Rank 16 gives approximately 958,000 trainable parameters. Training uses one example per microbatch, four microbatches per optimizer update, and 600 microbatches across two passes. The seed is 114 and the learning rate is 0.00005. Only the assistant completion contributes to the loss.
 
 Validation uses the 28 unused synthetic rows. The final adapter is selected in advance for evaluation on all 189 D5 cases, using the baseline runner with greedy decoding, thinking disabled, and a 384-token response limit.
+
+On two retries, macOS interrupted a Metal command to maintain display responsiveness. The local runner now caches the frozen blocks' outputs in 128-token chunks, keeping their attention and recurrent state across chunks. It trains the final block on the full sequence and computes cross-entropy only on assistant tokens. It saves the adapter and optimizer state every five updates. Run from this directory with the same MLX-LM environment as the baseline:
+
+```sh
+python train_local.py /path/to/Qwen3.5-4B
+python ../baseline/qwen3.5-4b/evaluate.py /path/to/Qwen3.5-4B --adapter local-adapter --output local-eval
+```

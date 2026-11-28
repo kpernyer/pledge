@@ -1,0 +1,48 @@
+train.jsonl cached 25/300
+train.jsonl cached 50/300
+train.jsonl cached 75/300
+train.jsonl cached 100/300
+train.jsonl cached 125/300
+train.jsonl cached 150/300
+train.jsonl cached 175/300
+train.jsonl cached 200/300
+train.jsonl cached 225/300
+train.jsonl cached 250/300
+train.jsonl cached 275/300
+train.jsonl cached 300/300
+valid.jsonl cached 25/28
+valid.jsonl cached 28/28
+Initial validation loss 1.4295
+Update 5/150, batch loss 1.0808
+Update 10/150, batch loss 0.7502
+Update 15/150, batch loss 1.3637
+Update 20/150, batch loss 1.0035
+Update 25/150, batch loss 1.0903
+Update 30/150, batch loss 0.8180
+Update 35/150, batch loss 0.9640
+Update 40/150, batch loss 0.6041
+Update 45/150, batch loss 1.0021
+Update 50/150, batch loss 1.2086
+Update 55/150, batch loss 0.7897
+Update 60/150, batch loss 0.8824
+Update 65/150, batch loss 0.6342
+Update 70/150, batch loss 0.8911
+Update 75/150, batch loss 0.6790
+Epoch 1 validation loss 0.8822
+Update 80/150, batch loss 0.2269
+Update 85/150, batch loss 0.3882
+Update 90/150, batch loss 0.5564
+Update 95/150, batch loss 0.7158
+Update 100/150, batch loss 0.5426
+Update 105/150, batch loss 0.8066
+Update 110/150, batch loss 0.4965
+Update 115/150, batch loss 1.0036
+Update 120/150, batch loss 0.8232
+Update 125/150, batch loss 0.9023
+Update 130/150, batch loss 0.7827
+Update 135/150, batch loss 0.7257
+Update 140/150, batch loss 0.6008
+Update 145/150, batch loss 0.9826
+Update 150/150, batch loss 0.8152
+Epoch 2 validation loss 0.8421
+Completed two epochs on 300 training rows

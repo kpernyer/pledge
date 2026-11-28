@@ -9,3 +9,14 @@
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 Trainable parameters: 0.023% (0.958M/4205.750M)
   [1miter   train_loss     tok/s     tokens[0m
+     1    [1mval[0m [1m1.864[0m    30.51s
+    20    [1m1.503 ▼[0m    [1m   58[0m      1.5k
+[1mtrain[0m █▎░░░░░░░░░░░░░░░░░░░░░░░░░░░░ [1m  4%[0m · [1m   25[0m/600
+Traceback (most recent call last):
+  File "/Users/kpernyer/dev/macathon/model/training/iteration-1/train_local.py", line 65, in <module>
+    train_model(SimpleNamespace(**args), model, train, valid)
+  File "/private/tmp/macathon-qwen-baseline/lib/python3.11/site-packages/mlx_lm/lora.py", line 306, in train_model
+    train(
+  File "/private/tmp/macathon-qwen-baseline/lib/python3.11/site-packages/mlx_lm/tuner/trainer.py", line 331, in train
+    mx.eval(state, losses, n_tokens, grad_accum)
+RuntimeError: [METAL] Command buffer execution failed: Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity).
