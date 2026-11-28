@@ -4,7 +4,7 @@ use chrono::Utc;
 use pledge_domain::{
     Adjustment, AdjustmentChoice, ClarificationRound, Command, CommitmentId, CommitmentRecord,
     DialogContext, Forecast, HistoryLimit, LearningTrace, Likelihood, OutcomeStatus, PhoneNumber,
-    PrimitiveError, ProposalText, Session, SessionState, SmsBody, build_model_input,
+    PrimitiveError, ProposalText, Session, SessionState, SmsBody, TopicLabel, build_model_input,
 };
 use pledge_inference::{FallbackSmsComposer, InferenceError, ModelClient, SmsComposer};
 use pledge_store::{Store, StoreError};
@@ -134,7 +134,7 @@ impl AppService {
             Command::ProposalTooLong => SmsBody::parse(
                 "That message is a bit too long for an SMS check. Try summarizing who, what, and when in under 2000 characters.",
             )?,
-            Command::Status => self.render_status(from).await?,
+            Command::Status => self.render_status(from, &session).await?,
             Command::RecordDone { id } => {
                 self.record_outcome_reply(from, &id, OutcomeStatus::DeliveredOnTime)
                     .await?
@@ -187,11 +187,12 @@ impl AppService {
                     outcome: OutcomeStatus::Open,
                 };
                 self.store.save_commitment(record).await?;
+                let parked_note = format_parked_hint(&session);
                 session.updated_at = now;
                 self.store.save_session(session).await?;
 
                 Ok(SmsBody::parse(&format!(
-                    "Tracked as {id} ({badge}).\nWhen it wraps up, text DONE {id}, LATE {id}, or MISSED {id}."
+                    "Tracked as {id} ({badge}).\nWhen it wraps up, text DONE {id}, LATE {id}, or MISSED {id}.{parked_note}"
                 ))?)
             }
             SessionState::Clarifying {
@@ -298,6 +299,40 @@ impl AppService {
         incoming: ProposalText,
         now: chrono::DateTime<Utc>,
     ) -> Result<SmsBody, ServiceError> {
+        let mut topic_note: Option<String> = None;
+
+        // 1. If the user mentions a parked topic by name, swap it back in cleanly.
+        if let Some(resumed) = session.resume_matching_parked(&incoming, now) {
+            topic_note = Some(format!("(Picking back up {resumed}.)"));
+        } else if is_distinct_new_topic(&session.state, &incoming) {
+            // 2. If the user introduces a clearly different receiving party, park the current topic
+            //    so both topics stay live in TursoDB instead of colliding.
+            if let Some(parked) = session.park_active(now) {
+                topic_note = Some(format!("(Parked {parked} for later.)"));
+            }
+        } else if session.is_stale_at(now) {
+            // 3. If a pending draft/confirmation is from an earlier session (>10 min idle),
+            //    acknowledge it explicitly instead of silently merging the new message onto it.
+            let reply = match &session.state {
+                SessionState::Clarifying { draft, .. } => {
+                    let preview = short_preview(draft.as_str(), 100);
+                    format!(
+                        "Quick heads-up — we still have an unfinished draft from last session: \"{preview}\".\nReply with the missing detail to continue it, or NO to drop it and start fresh."
+                    )
+                }
+                SessionState::AwaitingConfirmation { proposal, .. } => {
+                    let preview = short_preview(proposal.as_str(), 100);
+                    format!(
+                        "Quick heads-up — we still have a pending promise from last session: \"{preview}\".\nReply YES to track it, text a tweak, or NO to drop it and start fresh."
+                    )
+                }
+                SessionState::Idle => unreachable!(),
+            };
+            session.updated_at = now;
+            self.store.save_session(session).await?;
+            return Ok(SmsBody::parse(&reply)?);
+        }
+
         let (candidate, next_round) =
             match std::mem::replace(&mut session.state, SessionState::Idle) {
                 SessionState::Clarifying { draft, round, .. } => {
@@ -311,8 +346,19 @@ impl AppService {
                 SessionState::Idle => (incoming, Some(ClarificationRound::FIRST)),
             };
 
-        self.evaluate_candidate(from, session, candidate, next_round, now, None)
-            .await
+        let reply = self
+            .evaluate_candidate(from, session, candidate, next_round, now, None)
+            .await?;
+
+        if let Some(note) = topic_note {
+            let combined: String = format!("{note}\n{reply}")
+                .chars()
+                .take(pledge_domain::primitives::MAX_SMS_CHARS)
+                .collect();
+            Ok(SmsBody::parse(&combined)?)
+        } else {
+            Ok(reply)
+        }
     }
 
     async fn evaluate_candidate(
@@ -396,23 +442,84 @@ impl AppService {
         })
     }
 
-    async fn render_status(&self, from: &PhoneNumber) -> Result<SmsBody, ServiceError> {
+    async fn render_status(
+        &self,
+        from: &PhoneNumber,
+        session: &Session,
+    ) -> Result<SmsBody, ServiceError> {
         let open = self.store.list_open_commitments(from).await?;
-        if open.is_empty() {
+        let recent = self
+            .store
+            .list_recent_outcomes(from, HistoryLimit::MAX)
+            .await?;
+
+        let mut drafts: Vec<String> = Vec::new();
+        match &session.state {
+            SessionState::Clarifying { draft, .. } => {
+                let label = TopicLabel::from_proposal(draft);
+                drafts.push(format!(
+                    "- {label} (needs a detail): {}",
+                    short_preview(draft.as_str(), 70)
+                ));
+            }
+            SessionState::AwaitingConfirmation { proposal, forecast } => {
+                let label = TopicLabel::from_proposal(proposal);
+                drafts.push(format!(
+                    "- {label} (ready to track, {}): {}",
+                    forecast.success_likelihood().sms_badge(),
+                    short_preview(proposal.as_str(), 70)
+                ));
+            }
+            SessionState::Idle => {}
+        }
+        for parked in &session.parked_topics {
+            let preview = match &parked.state {
+                SessionState::Clarifying { draft, .. } => short_preview(draft.as_str(), 70),
+                SessionState::AwaitingConfirmation { proposal, .. } => {
+                    short_preview(proposal.as_str(), 70)
+                }
+                SessionState::Idle => continue,
+            };
+            drafts.push(format!("- {} (parked): {preview}", parked.label));
+        }
+
+        if open.is_empty() && recent.is_empty() && drafts.is_empty() {
             return Ok(SmsBody::parse(
-                "No open commitments. Text a new promise (owner, deliverable, deadline) to check it.",
+                "All clear — no open commitments or drafts yet. Text a promise whenever you're ready.",
             )?);
         }
-        let mut lines = vec![format!("Open commitments ({}):", open.len())];
-        for c in open {
-            lines.push(format!(
-                "- {} [{}]: {}",
-                c.id,
-                c.predicted_likelihood.sms_badge(),
-                c.proposal
-            ));
+
+        let mut lines = Vec::new();
+        if !open.is_empty() {
+            lines.push(format!("Open commitments ({}):", open.len()));
+            for c in &open {
+                lines.push(format!(
+                    "- {} [{}]: {}",
+                    c.id,
+                    c.predicted_likelihood.sms_badge(),
+                    c.proposal
+                ));
+            }
         }
-        lines.push("Close one with: DONE <ID> | LATE <ID> | MISSED <ID>".to_string());
+        if !recent.is_empty() {
+            lines.push(format!("Recent outcomes ({}):", recent.len()));
+            for c in recent.iter().take(3) {
+                lines.push(format!(
+                    "- {} ({}): {}",
+                    c.id,
+                    c.outcome.summary(),
+                    short_preview(c.proposal.as_str(), 60)
+                ));
+            }
+        }
+        if !drafts.is_empty() {
+            lines.push("In-progress topics:".to_string());
+            lines.extend(drafts);
+        }
+        if !open.is_empty() {
+            lines.push("Close one with: DONE <ID> | LATE <ID> | MISSED <ID>".to_string());
+        }
+
         let joined: String = lines
             .join("\n")
             .chars()
@@ -438,6 +545,66 @@ impl AppService {
             ))?),
             Err(err) => Err(ServiceError::Store(err)),
         }
+    }
+}
+
+fn is_distinct_new_topic(state: &SessionState, incoming: &ProposalText) -> bool {
+    let active_proposal = match state {
+        SessionState::Clarifying { draft, .. } => draft,
+        SessionState::AwaitingConfirmation { proposal, .. } => proposal,
+        SessionState::Idle => return false,
+    };
+
+    let lower = incoming.as_str().to_ascii_lowercase();
+    let explicit_new_topic = [
+        "add a commitment",
+        "new commitment",
+        "another commitment",
+        "add a promise",
+        "new promise",
+        "new topic",
+        "separate commitment",
+        "different topic",
+    ]
+    .iter()
+    .any(|phrase| lower.contains(phrase));
+    if explicit_new_topic {
+        return true;
+    }
+
+    let Some(active_party) = DialogContext::extract_counterparty(active_proposal) else {
+        return false;
+    };
+    let Some(new_party) = DialogContext::extract_counterparty(incoming) else {
+        return false;
+    };
+    !active_party
+        .as_str()
+        .eq_ignore_ascii_case(new_party.as_str())
+}
+
+fn format_parked_hint(session: &Session) -> String {
+    if session.parked_topics.is_empty() {
+        return String::new();
+    }
+    let labels: Vec<&str> = session
+        .parked_topics
+        .iter()
+        .map(|t| t.label.as_str())
+        .collect();
+    format!(
+        "\n(Still parked: {} — mention one anytime to pick back up.)",
+        labels.join(", ")
+    )
+}
+
+fn short_preview(text: &str, max_chars: usize) -> String {
+    let count = text.chars().count();
+    if count <= max_chars {
+        text.to_string()
+    } else {
+        let truncated: String = text.chars().take(max_chars.saturating_sub(1)).collect();
+        format!("{truncated}…")
     }
 }
 

@@ -225,6 +225,115 @@ async fn apply_adjustment_negative_contracts() {
 }
 
 #[tokio::test]
+async fn stale_pending_session_is_acknowledged_instead_of_silently_merged() {
+    use chrono::{Duration, Utc};
+    use pledge_domain::{
+        Adjustment, ClarificationRound, Likelihood, ProposalText, RiskDriver, RiskList, Session,
+        SessionState,
+    };
+    use pledge_store::Store;
+
+    let store = Arc::new(JsonFileStore::in_memory());
+    let phone = PhoneNumber::parse("+46701234572").unwrap();
+
+    // Seed a Clarifying session from 20 minutes ago
+    let old_forecast = Forecast::new(
+        Likelihood::OutOfScope,
+        RiskList::new(vec![RiskDriver::parse("No due date yet").unwrap()]).unwrap(),
+        vec![Adjustment::parse("When is it due?").unwrap()],
+    )
+    .unwrap();
+    let stale_session = Session {
+        phone: phone.clone(),
+        state: SessionState::Clarifying {
+            draft: ProposalText::parse("Send a contract for system 47111 to customer Oslo Bank")
+                .unwrap(),
+            round: ClarificationRound::FIRST,
+            last_forecast: old_forecast,
+        },
+        parked_topics: Vec::new(),
+        updated_at: Utc::now() - Duration::minutes(20),
+    };
+    store.save_session(stale_session).await.unwrap();
+
+    let svc = AppService::new(
+        Arc::new(HeuristicMockClient),
+        store,
+        Arc::new(StdoutTransport),
+    );
+
+    // An unrelated non-status message after 20 min acknowledges the pending draft instead of merging!
+    let reply = svc
+        .process_message(&phone, "We should review Q4 pricing soon")
+        .await
+        .unwrap();
+    assert!(reply.as_str().contains("from last session"));
+    assert!(reply.as_str().contains("Oslo Bank"));
+    assert!(reply.as_str().contains("NO to drop it"));
+}
+
+#[tokio::test]
+async fn multi_topic_persistence_and_natural_status_questions_in_turso() {
+    let store = Arc::new(pledge_store::TursoStore::in_memory().await.unwrap());
+    let svc = AppService::new(
+        Arc::new(HeuristicMockClient),
+        store,
+        Arc::new(StdoutTransport),
+    );
+    let phone = PhoneNumber::parse("+46701234573").unwrap();
+
+    // 1. Start Topic A (Oslo Bank)
+    let t1 = svc
+        .process_message(
+            &phone,
+            "Send a contract for system 47111 to customer Oslo Bank",
+        )
+        .await
+        .unwrap();
+    assert!(t1.as_str().contains("Oslo Bank confirms OK"));
+
+    // 2. Ask natural questions — answered from TursoDB without polluting Oslo Bank!
+    let q1 = svc
+        .process_message(&phone, "What is cooking?")
+        .await
+        .unwrap();
+    assert!(q1.as_str().contains("In-progress topics:"));
+    assert!(q1.as_str().contains("Oslo Bank"));
+
+    let q2 = svc
+        .process_message(&phone, "What commitments have I made recently")
+        .await
+        .unwrap();
+    assert!(q2.as_str().contains("Oslo Bank"));
+
+    // 3. Introduce Topic B (Nordea) — parks Oslo Bank instead of colliding!
+    let t2 = svc
+        .process_message(&phone, "Send the updated SLA to customer Nordea")
+        .await
+        .unwrap();
+    assert!(t2.as_str().contains("Parked Oslo Bank for later"));
+    assert!(t2.as_str().contains("Nordea confirms OK"));
+
+    // 4. STATUS shows both Nordea (active) and Oslo Bank (parked)
+    let st = svc.process_message(&phone, "STATUS").await.unwrap();
+    assert!(st.as_str().contains("Nordea"));
+    assert!(st.as_str().contains("Oslo Bank (parked)"));
+
+    // 5. Mention Oslo Bank again — resumes Oslo Bank (parking Nordea) and forecasts!
+    let t3 = svc
+        .process_message(&phone, "Oslo Bank: Hans owns it, done by Nov 30")
+        .await
+        .unwrap();
+    assert!(t3.as_str().contains("Picking back up Oslo Bank"));
+    assert!(t3.as_str().contains("Looks doable"));
+
+    // 6. Lock Oslo Bank — reminds user that Nordea is still parked
+    let locked = svc.process_message(&phone, "YES").await.unwrap();
+    assert!(locked.as_str().contains("Tracked as C-"));
+    assert!(locked.as_str().contains("Still parked: Nordea"));
+}
+
+#[tokio::test]
 async fn http_health_and_forecast_positive_contracts() {
     let app = http::router(test_service());
 

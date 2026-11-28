@@ -52,3 +52,5 @@ Best model: pending
 - 2026-11-28: First training batch uploaded as f4a5c76f-22d5-454e-81dc-1f3a654eda18. It combines 150 teacher-authored matched pairs (300 ordinary three-field forecasts) with the frozen 189-case benchmark. Blind sample agreed on acceptance in 30/30 and exact risk label in 28/30. See iteration-1/run.md. Qwen3.5-4B capacity check 3542c3dd-fd6c-4e4e-a583-90641ebbd000 was quoted at $0.03, full two-epoch training quoted at $0.12.
 
 Completed the first local Qwen3.5-4B adapter on the M2 Max with the 300 examples in f4a5c76f. On frozen D5, exact agreement was 107/189 (base 109), clarification recall 39/102 (base 40), and valid JSON 183/189 (base 189). Retained the base as the local reference. [First local training and benchmark](iteration-1/local-eval/results.md)
+
+- 2026-11-28: Submitted 300-row Qwen3.5-4B cloud training alongside the existing capacity job. Full job 6d075f5f-c0d2-4d6d-82ae-453af71d2e07, dataset f4a5c76f, two epochs, frozen 189-row D5. Quoted $0.12.

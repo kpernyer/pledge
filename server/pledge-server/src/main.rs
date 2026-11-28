@@ -11,7 +11,7 @@ use pledge_inference::{
     HeuristicMockClient, ModelClient, OpenAiCompatClient, OpenAiCompatConfig, SmsComposer,
 };
 use pledge_server::{AppService, http};
-use pledge_store::JsonFileStore;
+use pledge_store::{JsonFileStore, Store, TursoStore};
 use pledge_transport::{
     StdoutTransport, Transport, VonageAuth, VonageConfig, VonageMessagesClient,
 };
@@ -56,12 +56,12 @@ struct Cli {
     #[arg(long, global = true, env = "PLEDGE_MODEL_API_KEY")]
     model_api_key: Option<String>,
 
-    /// Path to the persistent JSON commitment ledger.
+    /// Path to the persistent commitment database (Turso `.db` by default, or `.json` for legacy JSON).
     #[arg(
         long,
         global = true,
         env = "PLEDGE_LEDGER_PATH",
-        default_value = "server/data/ledger.json"
+        default_value = "server/data/pledge.db"
     )]
     ledger_path: PathBuf,
 
@@ -122,15 +122,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let _ = dotenvy::dotenv();
     let cli = Cli::parse();
 
-    let default_log = match cli.command {
-        SubCommand::Sim { .. } | SubCommand::ExportTraces { .. } => "warn",
-        SubCommand::Serve { .. } => "info",
+    let filter = match cli.command {
+        // Keep the interactive SMS simulator clean from RUST_LOG=info noise in .env.
+        SubCommand::Sim { .. } | SubCommand::ExportTraces { .. } => {
+            EnvFilter::try_from_env("PLEDGE_SIM_LOG").unwrap_or_else(|_| EnvFilter::new("warn"))
+        }
+        SubCommand::Serve { .. } => {
+            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"))
+        }
     };
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(default_log)),
-        )
-        .init();
+    tracing_subscriber::fmt().with_env_filter(filter).init();
 
     let (model, composer): (Arc<dyn ModelClient>, Arc<dyn SmsComposer>) = match cli.model_backend {
         ModelBackend::Mock => {
@@ -149,7 +150,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     };
 
-    let store = Arc::new(JsonFileStore::open(&cli.ledger_path)?);
+    let store: Arc<dyn Store> = if cli
+        .ledger_path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
+    {
+        Arc::new(JsonFileStore::open(&cli.ledger_path)?)
+    } else {
+        Arc::new(TursoStore::open(&cli.ledger_path).await?)
+    };
 
     match cli.command {
         SubCommand::Serve {

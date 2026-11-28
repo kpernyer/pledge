@@ -249,6 +249,20 @@ fn command_parse_supports_propose_and_steer_choices_and_rejects_out_of_range() {
         Command::parse("LATE 0042 vendor delayed"),
         Command::RecordLate { .. }
     ));
+
+    // Natural status/memory questions parse as Command::Status
+    for q in [
+        "What is cooking?",
+        "What commitments have I made recently",
+        "What's pending?",
+        "Show my commitments",
+    ] {
+        assert_eq!(
+            Command::parse(q),
+            Command::Status,
+            "expected Status for {q:?}"
+        );
+    }
 }
 
 #[test]

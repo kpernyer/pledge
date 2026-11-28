@@ -43,9 +43,13 @@ test:
     cargo clippy --workspace --all-targets -- -D warnings
     cargo test --workspace
 
-# Run the local interactive SMS simulator (shortcutted without Vonage)
+# Run the local interactive SMS simulator (uses PLEDGE_MODEL_BACKEND from .env)
 sim from="+46701234567":
-    cargo run --bin pledge -- sim --from {{from}}
+    cargo run --quiet --bin pledge -- sim --from {{from}}
+
+# Run the interactive SMS simulator against the live local Qwen3.5-4B server (127.0.0.1:8080)
+sim-local from="+46701234567" model="/private/tmp/macathon-model-Qwen3.5-4B" url="http://127.0.0.1:8080/v1":
+    cargo run --quiet --bin pledge -- --model-backend openai-compat --model-url {{url}} --model-name {{model}} sim --from {{from}}
 
 # Start the HTTP webhook server (uses Vonage SMS when configured in .env)
 serve:

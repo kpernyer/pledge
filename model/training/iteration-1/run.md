@@ -45,3 +45,9 @@ Completed all 150 local optimizer updates. Final D5 score was 107/189 versus 109
 ## Overnight Distil capacity check
 
 The Mac login agent `ai.pledge.distil-capacity-watch` checks the 128-row capacity job every two minutes while online. Distil was still reattaching to GPU job 1054 at setup. The monitor waits during active provider retries and submits the same dataset and config again after a terminal failure, checking available credit and reconciling an ambiguous creation response against the remote job list. [Live status and attempt IDs](server-watch/status.json) · [Monitor](server-watch/watch.py). The full 300-row cloud experiment remains deferred pending the recognition-data revision.
+
+## Full cloud run on the original 300 examples
+
+Requested alongside the capacity check, using the original full dataset f4a5c76f-22d5-454e-81dc-1f3a654eda18 for two epochs with frozen D5 for evaluation. The fresh quote is $0.12 for 452,150 training tokens. Available credit before submission was $199.97.
+
+Distil accepted [6d075f5f-c0d2-4d6d-82ae-453af71d2e07](https://app.distillabs.ai/slms/6d075f5f-c0d2-4d6d-82ae-453af71d2e07) at 20:02 UTC. [Full-run monitor](full-server-watch/status.json)

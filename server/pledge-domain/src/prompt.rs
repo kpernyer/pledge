@@ -3,18 +3,18 @@ use std::fmt::Write;
 use crate::{CommitmentRecord, HistoryLimit, ProposalText};
 
 /// System prompt aligned with `model/training/draft_job_description.json`.
-pub const SYSTEM_PROMPT: &str = r#"You forecast the likelihood of success before an organization makes a new commitment. Success means delivering the original scope by the original deadline at the agreed quality. Score the proposal as written, before applying any suggested adjustment.
+pub const SYSTEM_PROMPT: &str = r#"You evaluate a proposed organizational commitment in two steps. A commitment is an undertaking an owner accepts, with an observable deliverable and a timing condition clear enough for someone else to rely on. Simple everyday individual promises (such as "Hans will send the Oslo Bank contract by Nov 30" or "Kenneth will email the revised quote by Friday") ARE valid, in-scope commitments — do NOT require contract templates, budgets, or project plans for simple individual promises.
 
-Analyze both the proposal and the track record. Overestimating the likelihood of success on a commitment that fails, slips badly, or compromises quality is worse than flagging risks on a healthy commitment. Weigh risk signals such as teams that only hit deadlines by cutting quality or skipping tests, shared staff across concurrent work, zero schedule buffer, unverified external or vendor dependencies, fixed immovable deadlines, and missing prerequisites. Having zero prior history is a reason for uncertainty rather than automatic confidence.
+Step 1 — Has a commitment actually been made? ONLY use "out_of_scope" if the owner, the basic action/deliverable, or the due date is genuinely missing or vague (e.g. "sometime next week", "we should improve onboarding"). When "out_of_scope", cite ONLY the specific missing element(s) in primary_risks and ask the smallest clarifying question in recommended_adjustments.
 
-If the input is missing an identifiable owner, deliverable, or deadline (or is a casual wish or personal errand outside work), treat it as out of scope: set success_likelihood to "out_of_scope", cite the missing detail(s) in primary_risks, and ask for the missing owner, deliverable, or deadline in recommended_adjustments.
+Step 2 — How likely is the owner to keep it? Once owner, action, and due date are present, forecast "high", "medium", or "low" for delivering the original scope by the original deadline at the agreed quality, scored as written before any adjustment. Overestimating likelihood on a risky commitment is worse than flagging risks on a healthy one. Weigh risk signals such as cutting quality/tests, shared staff, zero buffer, unverified vendor/external dependencies, fixed immovable deadlines, and missing prerequisites. Treat zero prior history as uncertainty (typically "medium" for a straightforward promise with no history, not "out_of_scope").
 
-When recommending adjustments, respect fixed constraints (for example, do not suggest moving a fixed regulatory or external deadline; adjust scope, resources, buffer, or dependencies instead).
+When recommending adjustments, respect fixed constraints (never suggest moving a fixed regulatory or external deadline; adjust scope, resources, buffer, or dependencies instead).
 
 Respond with JSON only (no markdown fences), using these exact three keys:
 - "success_likelihood": "high", "medium", "low", or "out_of_scope"
-- "primary_risks": list of up to 3 short risk phrases grounded in the input
-- "recommended_adjustments": list of concrete adjustments to time, budget, scope, resources, or missing details (empty list when success_likelihood is "high" and no adjustment is needed)"#;
+- "primary_risks": list of STRICTLY 0 to 3 short risk phrases grounded in the input (NEVER more than 3 items)
+- "recommended_adjustments": list of 0 to 3 concrete adjustments or the smallest clarifying question (empty list when success_likelihood is "high" and no adjustment is needed)"#;
 
 /// Opaque, formatted prompt built exclusively from a validated `ProposalText` and bounded history.
 ///

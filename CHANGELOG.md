@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **Multi-topic live drafts & natural memory questions:** Users can keep up to 5 live topics persisted in TursoDB (`Session.parked_topics`), switch topics naturally (e.g., Oslo Bank ↔ Nordea), and ask natural questions like *"What is cooking?"* or *"What commitments have I made recently"* without polluting any active draft.
+- **Pure-Rust TursoDB persistence (`TursoStore`):** Added `turso` (`0.9.0-pre.6`) SQLite-compatible embedded database (`server/data/pledge.db`) as the default persistence backend for SMS sessions and commitment memory (keeping `JsonFileStore` for `.json` paths and in-memory tests).
+- **Stale-session heads-up:** Pending drafts older than 10 minutes (`STALE_SESSION_MINUTES`) are explicitly acknowledged before continuing instead of silently merging unrelated new messages.
 - **Conversational SMS voice layer (`SmsComposer`):** Separated judgment (`ModelClient` strict 3-field JSON) from voice (`SmsComposer`, backed by the local OpenAI-compatible LLM with a deterministic fallback).
 - **Smart dialog defaults (`DialogContext`):**
   - Suggests concrete owners from recent commitment history (`you, <recent owner>, or someone else`).

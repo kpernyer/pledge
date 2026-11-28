@@ -1,3 +1,5 @@
+pub mod turso_store;
+
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -10,12 +12,16 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use tokio::sync::RwLock;
 
+pub use turso_store::TursoStore;
+
 #[derive(Debug, Error)]
 pub enum StoreError {
     #[error("storage I/O error: {0}")]
     Io(#[from] std::io::Error),
     #[error("storage serialization error: {0}")]
     Serde(#[from] serde_json::Error),
+    #[error("turso database error: {0}")]
+    Database(#[from] turso::Error),
     #[error("commitment {0} not found")]
     NotFound(CommitmentId),
 }

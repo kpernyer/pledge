@@ -1,18 +1,24 @@
-"""Watch the Distil capacity check across CLI errors, failed jobs and restarts."""
+"""Watch one Distil training run across CLI errors, failed jobs and restarts."""
 import fcntl
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import time
 from datetime import datetime, timezone
 from decimal import Decimal
 
-HERE = Path(__file__).resolve().parent
-RUN = HERE.parent
-DATASET = json.loads((RUN / "memory-dataset.json").read_text())["id"]
-FIRST = json.loads((RUN / "memory-slm.json").read_text())["id"]
+RUN = Path(__file__).resolve().parents[1]
+if __name__ == "__main__" and sys.argv[1:] == ["--full"]:
+    HERE, receipt_prefix, config = RUN / "full-server-watch", "train", "train.yaml"
+elif __name__ != "__main__" or not sys.argv[1:]:
+    HERE, receipt_prefix, config = RUN / "server-watch", "memory", "train-memory-check.yaml"
+else:
+    raise SystemExit("Usage: watch.py [--full]")
+DATASET = json.loads((RUN / (receipt_prefix + "-dataset.json")).read_text())["id"]
+FIRST = json.loads((RUN / (receipt_prefix + "-slm.json")).read_text())["id"]
 STATE = HERE / "status.json"
 CLI = str(Path.home() / ".local/bin/distil")
 FAILED = {"JOB_FAILURE", "JOB_FAILED", "JOB_ERROR"}
@@ -59,7 +65,7 @@ def step(state):
         return False
 
     # Reconcile before creating: a prior submit may have succeeded without
-    # delivering its receipt. This dataset is dedicated to the capacity check.
+    # delivering its receipt. Each watched run uses its own dataset.
     jobs = json.loads(call("list", "--output", "json"))
     discovered = sorted((j for j in jobs if j["dataset_id"] == DATASET
                          and j["id"] not in state["attempts"]), key=lambda j: j["created_at"])
@@ -80,7 +86,7 @@ def step(state):
     receipt = HERE / (job + "-failure.json")
     if not receipt.exists():
         save(receipt, json.loads(call("logs", "--output", "json", job)))
-    cmd = ["create-from-dataset", "--config", str(RUN / "train-memory-check.yaml"), DATASET]
+    cmd = ["create-from-dataset", "--config", str(RUN / config), DATASET]
     quote = call(*cmd, "--dry-run")
     if quote_value(quote, "Estimated Cost") > quote_value(quote, "Balance"):
         raise RuntimeError("Retry quote exceeds available Distil credit")

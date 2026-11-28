@@ -17,4 +17,4 @@ pub use primitives::{
     SamplingTemperature, SmsBody,
 };
 pub use prompt::{ModelPrompt, SYSTEM_PROMPT, build_model_input};
-pub use session::{Command, Session, SessionState};
+pub use session::{Command, ParkedTopic, Session, SessionState, TopicLabel};

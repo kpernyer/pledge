@@ -207,6 +207,21 @@ impl DialogContext {
         out.push('\n');
 
         if self.forecast.success_likelihood() == Likelihood::OutOfScope {
+            let risk_lower = self
+                .forecast
+                .primary_risks()
+                .iter()
+                .map(|r| r.as_str().to_ascii_lowercase())
+                .collect::<Vec<_>>()
+                .join(" ");
+            let missing_owner = risk_lower.contains("owner")
+                || risk_lower.contains("who")
+                || risk_lower.contains("on the hook");
+            let missing_date = risk_lower.contains("date")
+                || risk_lower.contains("deadline")
+                || risk_lower.contains("when")
+                || risk_lower.contains("timing");
+
             out.push_str("\nStill needed before we can check this:\n");
             for r in self.forecast.primary_risks() {
                 let _ = writeln!(out, "- {r}");
@@ -217,29 +232,26 @@ impl DialogContext {
                     "Default assumption: done once {party} confirms OK (mention briefly if turn 1)."
                 );
             }
-            if self.recent_owners.is_empty() {
-                out.push_str(
-                    "Owner options to suggest if owner is missing: you, or someone else.\n",
-                );
-            } else {
-                let names: Vec<&str> = self.recent_owners.iter().map(OwnerName::as_str).collect();
-                let _ = writeln!(
-                    out,
-                    "Owner options to suggest if owner is missing: you, {}, or someone else.",
-                    names.join(", ")
-                );
+            if missing_owner {
+                if self.recent_owners.is_empty() {
+                    out.push_str("Owner options: you, or someone else.\n");
+                } else {
+                    let names: Vec<&str> =
+                        self.recent_owners.iter().map(OwnerName::as_str).collect();
+                    let _ = writeln!(
+                        out,
+                        "Owner options: you, {}, or someone else.",
+                        names.join(", ")
+                    );
+                }
             }
-            if !self.suggested_dates.is_empty() {
+            if missing_date && !self.suggested_dates.is_empty() {
                 let dates: Vec<&str> = self
                     .suggested_dates
                     .iter()
                     .map(|d| d.label.as_str())
                     .collect();
-                let _ = writeln!(
-                    out,
-                    "Date options to suggest if due date is missing: {}, or another date.",
-                    dates.join(", ")
-                );
+                let _ = writeln!(out, "Date options: {}, or another date.", dates.join(", "));
             }
             return out;
         }
