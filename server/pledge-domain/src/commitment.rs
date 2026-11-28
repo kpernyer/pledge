@@ -5,7 +5,9 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use uuid::Uuid;
 
-use crate::{Likelihood, OrgId, OutcomeNote, ProposalText};
+use crate::{
+    CounterpartyName, DisplayName, Likelihood, OrgId, OutcomeNote, OwnerName, ProposalText,
+};
 
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum CommitmentError {
@@ -265,13 +267,21 @@ impl OutcomeStatus {
     }
 }
 
-/// A commitment captured in the organizational ledger, preserving the original promise.
+/// A commitment captured in the organizational ledger, preserving the original promise
+/// and structured operational metadata (`responsible`, `counterparty`, `logged_by`)
+/// even when the local prediction model operates on fewer, de-identified features.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CommitmentRecord {
     pub id: CommitmentId,
     #[serde(default)]
     pub org_id: Option<OrgId>,
     pub owner_phone: PhoneNumber,
+    #[serde(default)]
+    pub responsible: Option<OwnerName>,
+    #[serde(default)]
+    pub counterparty: Option<CounterpartyName>,
+    #[serde(default)]
+    pub logged_by: Option<DisplayName>,
     pub proposal: ProposalText,
     pub predicted_likelihood: Likelihood,
     pub created_at: DateTime<Utc>,

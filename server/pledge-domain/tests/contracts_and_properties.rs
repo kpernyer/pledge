@@ -317,6 +317,9 @@ fn dialog_context_suggests_owners_dates_and_counterparty_ok_default() {
         id: CommitmentId::parse("C-0001").unwrap(),
         org_id: None,
         owner_phone: phone,
+        responsible: Some(OwnerName::parse("Hans").unwrap()),
+        counterparty: None,
+        logged_by: None,
         proposal: ProposalText::parse("Hans will send the onboarding pack by Friday.").unwrap(),
         predicted_likelihood: Likelihood::High,
         created_at: Utc::now(),
@@ -326,6 +329,23 @@ fn dialog_context_suggests_owners_dates_and_counterparty_ok_default() {
 
     let owners = DialogContext::extract_recent_owners(&history, 2);
     assert_eq!(owners, vec![OwnerName::parse("Hans").unwrap()]);
+
+    // Structured responsible extraction works for org teammates AND first-person promises
+    let teammates = vec![
+        pledge_domain::DisplayName::parse("Kenneth").unwrap(),
+        pledge_domain::DisplayName::parse("Hans").unwrap(),
+    ];
+    let hans_prop =
+        ProposalText::parse("Send the Oslo Bank contract by Nov 30, Hans takes it").unwrap();
+    assert_eq!(
+        DialogContext::extract_responsible(&hans_prop, &teammates, Some(&teammates[0])),
+        Some(OwnerName::parse("Hans").unwrap())
+    );
+    let self_prop = ProposalText::parse("I will send the demo slides by Friday").unwrap();
+    assert_eq!(
+        DialogContext::extract_responsible(&self_prop, &teammates, Some(&teammates[0])),
+        Some(OwnerName::parse("Kenneth").unwrap())
+    );
 
     let proposal =
         ProposalText::parse("Send a contract for system 47111 to customer Oslo Bank").unwrap();
@@ -414,6 +434,9 @@ fn build_model_input_caps_closed_history_to_limit() {
             id: CommitmentId::parse(&format!("000{i}")).unwrap(),
             org_id: None,
             owner_phone: phone.clone(),
+            responsible: None,
+            counterparty: None,
+            logged_by: None,
             proposal: ProposalText::parse(&format!("Deliverable {i} by Friday")).unwrap(),
             predicted_likelihood: Likelihood::Medium,
             created_at: Utc::now(),

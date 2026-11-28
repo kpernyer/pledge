@@ -4,8 +4,8 @@ use chrono::{DateTime, Datelike, Duration, Utc, Weekday};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    Adjustment, ClarificationRound, CommitmentRecord, Forecast, Likelihood, PrimitiveError,
-    ProposalText, SmsBody,
+    Adjustment, ClarificationRound, CommitmentRecord, DisplayName, Forecast, Likelihood,
+    PrimitiveError, ProposalText, SmsBody,
 };
 
 /// Maximum length of a parsed owner name in characters.
@@ -165,7 +165,11 @@ impl DialogContext {
             if out.len() >= max {
                 break;
             }
-            if let Some(name) = extract_owner_from_text(rec.proposal.as_str())
+            let candidate = rec
+                .responsible
+                .clone()
+                .or_else(|| extract_owner_from_text(rec.proposal.as_str()));
+            if let Some(name) = candidate
                 && !out
                     .iter()
                     .any(|existing| existing.as_str().eq_ignore_ascii_case(name.as_str()))
@@ -174,6 +178,56 @@ impl DialogContext {
             }
         }
         out
+    }
+
+    /// Extracts the responsible person for a commitment from:
+    /// 1) an explicit mention of a known org teammate's `DisplayName`,
+    /// 2) explicit owner phrasing (`"<Name> will ..."`, `"<Name> owns ..."`, `"Owner: <Name>"`), or
+    /// 3) first-person phrasing (`"I will ..."`, `"I'll ..."`) mapped to `sender_name`.
+    #[must_use]
+    pub fn extract_responsible(
+        proposal: &ProposalText,
+        known_members: &[DisplayName],
+        sender_name: Option<&DisplayName>,
+    ) -> Option<OwnerName> {
+        let raw = proposal.as_str();
+        let tokens: Vec<String> = raw
+            .split_whitespace()
+            .map(|w| {
+                w.trim_matches(|c: char| !c.is_alphanumeric() && c != '-')
+                    .to_ascii_lowercase()
+            })
+            .filter(|w| !w.is_empty())
+            .collect();
+
+        for member in known_members {
+            let first_word = member
+                .as_str()
+                .split_whitespace()
+                .next()
+                .unwrap_or("")
+                .to_ascii_lowercase();
+            if !first_word.is_empty()
+                && tokens.iter().any(|t| t == &first_word)
+                && let Ok(owner) = OwnerName::parse(member.as_str())
+            {
+                return Some(owner);
+            }
+        }
+
+        if let Some(owner) = extract_owner_from_text(raw) {
+            return Some(owner);
+        }
+
+        if let Some(sender) = sender_name
+            && tokens
+                .iter()
+                .any(|t| matches!(t.as_str(), "i" | "ill" | "im" | "me" | "myself"))
+        {
+            return OwnerName::parse(sender.as_str()).ok();
+        }
+
+        None
     }
 
     /// Extracts a receiving party (e.g. `"Oslo Bank"` from `"to customer Oslo Bank"`).

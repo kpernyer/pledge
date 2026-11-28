@@ -209,6 +209,7 @@ fn write_commitments_section(out: &mut String, view: &OrgView) {
         for c in &view.open_commitments {
             let badge = likelihood_badge(c.predicted_likelihood);
             let created = c.created_at.with_timezone(&Local).format("%H:%M");
+            let meta = format_commitment_meta(c);
             let _ = writeln!(
                 out,
                 "  \x1b[1m{:<8}\x1b[0m {}  \x1b[2m[{created}]\x1b[0m  {}",
@@ -216,6 +217,9 @@ fn write_commitments_section(out: &mut String, view: &OrgView) {
                 badge,
                 truncate(c.proposal.as_str(), 58)
             );
+            if !meta.is_empty() {
+                let _ = writeln!(out, "           \x1b[2m{meta}\x1b[0m");
+            }
         }
     }
 
@@ -238,6 +242,7 @@ fn write_commitments_section(out: &mut String, view: &OrgView) {
                 OutcomeStatus::Cancelled => "\x1b[2mCANCEL\x1b[0m",
                 OutcomeStatus::Open => "\x1b[2mOPEN  \x1b[0m",
             };
+            let meta = format_commitment_meta(c);
             let _ = writeln!(
                 out,
                 "  \x1b[1m{:<8}\x1b[0m {}  {}",
@@ -245,8 +250,25 @@ fn write_commitments_section(out: &mut String, view: &OrgView) {
                 outcome_badge,
                 truncate(c.proposal.as_str(), 64)
             );
+            if !meta.is_empty() {
+                let _ = writeln!(out, "           \x1b[2m{meta}\x1b[0m");
+            }
         }
     }
+}
+
+fn format_commitment_meta(c: &pledge_domain::CommitmentRecord) -> String {
+    let mut parts = Vec::new();
+    if let Some(owner) = &c.responsible {
+        parts.push(format!("responsible: {owner}"));
+    }
+    if let Some(party) = &c.counterparty {
+        parts.push(format!("for: {party}"));
+    }
+    if let Some(by) = &c.logged_by {
+        parts.push(format!("logged by: {by}"));
+    }
+    parts.join(" · ")
 }
 
 fn likelihood_badge(likelihood: Likelihood) -> &'static str {

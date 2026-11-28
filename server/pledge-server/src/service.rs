@@ -357,11 +357,32 @@ impl AppService {
             SessionState::AwaitingConfirmation { proposal, forecast } => {
                 let id = CommitmentId::generate();
                 let badge = forecast.success_likelihood().sms_badge();
-                let org_id = self.store.get_user_by_phone(from).await?.map(|u| u.org_id);
+                let user = self.store.get_user_by_phone(from).await?;
+                let org_id = user.as_ref().map(|u| u.org_id.clone());
+                let logged_by = user.as_ref().map(|u| u.display_name.clone());
+                let org_member_names: Vec<DisplayName> = if let Some(oid) = &org_id {
+                    self.store
+                        .list_org_users(oid)
+                        .await?
+                        .into_iter()
+                        .map(|u| u.display_name)
+                        .collect()
+                } else {
+                    Vec::new()
+                };
+                let responsible = DialogContext::extract_responsible(
+                    &proposal,
+                    &org_member_names,
+                    logged_by.as_ref(),
+                );
+                let counterparty = DialogContext::extract_counterparty(&proposal);
                 let record = CommitmentRecord {
                     id: id.clone(),
                     org_id,
                     owner_phone: from.clone(),
+                    responsible,
+                    counterparty,
+                    logged_by,
                     proposal,
                     predicted_likelihood: forecast.success_likelihood(),
                     created_at: now,
