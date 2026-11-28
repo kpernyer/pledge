@@ -208,6 +208,9 @@ impl AppService {
                 org_id,
                 display_name,
             } => self.handle_join_org(from, &org_id, display_name).await?,
+            Command::SandboxJoin => SmsBody::parse(
+                "Welcome to Pledge! You're connected.\nTo share memory with your team, reply: JOIN ORG-XXXX YourName (or CREATE YourOrg | YourName) — or just text a promise anytime.",
+            )?,
             Command::RecordDone { id } => {
                 self.record_outcome_reply(from, &id, OutcomeStatus::DeliveredOnTime)
                     .await?

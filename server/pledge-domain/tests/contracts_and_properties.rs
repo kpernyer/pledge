@@ -263,6 +263,13 @@ fn command_parse_supports_propose_and_steer_choices_and_rejects_out_of_range() {
             "expected Status for {q:?}"
         );
     }
+
+    // Vonage Sandbox join phrase must NOT be misparsed as ORG-ROBIN
+    assert_eq!(Command::parse("Join robin clip"), Command::SandboxJoin);
+    assert!(matches!(
+        Command::parse("JOIN ORG-ACME Hans"),
+        Command::JoinOrg { .. }
+    ));
 }
 
 #[test]

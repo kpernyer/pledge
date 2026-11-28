@@ -187,6 +187,8 @@ pub enum Command {
         org_id: OrgId,
         display_name: DisplayName,
     },
+    /// Vonage Messages Sandbox onboarding phrase (e.g. `"Join robin clip"`) forwarded to our webhook.
+    SandboxJoin,
     RecordDone {
         id: CommitmentId,
     },
@@ -248,14 +250,21 @@ impl Command {
         let verb = parts.next().unwrap_or_default().to_ascii_uppercase();
         if verb == "JOIN"
             && let Some(org_tok) = parts.next()
-            && let Ok(org_id) = OrgId::parse(org_tok)
             && let Some(name_rest) = parts.next()
-            && let Ok(display_name) = DisplayName::parse(name_rest)
         {
-            return Self::JoinOrg {
-                org_id,
-                display_name,
-            };
+            if looks_like_org_id(org_tok)
+                && let Ok(org_id) = OrgId::parse(org_tok)
+                && let Ok(display_name) = DisplayName::parse(name_rest)
+            {
+                return Self::JoinOrg {
+                    org_id,
+                    display_name,
+                };
+            }
+            // Vonage Sandbox forwards `"Join <word1> <word2>"` to the webhook right after setup.
+            if !name_rest.contains(char::is_whitespace) {
+                return Self::SandboxJoin;
+            }
         }
 
         if verb == "CREATE"
@@ -290,6 +299,15 @@ impl Command {
             Err(_) => Self::ProposalTooLong,
         }
     }
+}
+
+/// Guards `JOIN` so Vonage Sandbox passphrases like `"Join robin clip"` are not
+/// misparsed as `ORG-ROBIN`.
+fn looks_like_org_id(token: &str) -> bool {
+    let trimmed = token.trim();
+    trimmed.starts_with("ORG-")
+        || trimmed.starts_with("org-")
+        || trimmed.chars().any(|c| c.is_ascii_digit())
 }
 
 /// Guards outcome commands (`DONE`, `LATE`, `MISSED`) so natural phrases like
