@@ -1224,23 +1224,54 @@ impl AppService {
                     ProposalText::parse("I will take this on.")?
                 }
                 _ => {
-                    if let Some(user) = self.store.get_user_by_phone(from).await?
-                        && let Some(member) = self
+                    let trimmed_in = incoming.as_str().trim();
+                    let lower_in = trimmed_in.to_ascii_lowercase();
+                    let already_explicit = [" will ", " agreed", " confirmed", " accepted"]
+                        .iter()
+                        .any(|v| lower_in.contains(v));
+                    if !already_explicit
+                        && let Some(user) = self.store.get_user_by_phone(from).await?
+                        && let Some((member, tail)) = self
                             .store
                             .list_org_users(&user.org_id)
                             .await?
                             .into_iter()
-                            .find(|m| {
-                                m.display_name
-                                    .as_str()
-                                    .eq_ignore_ascii_case(incoming.as_str().trim())
+                            .find_map(|m| {
+                                let name_len = {
+                                    let name = m.display_name.as_str().trim();
+                                    if trimmed_in.eq_ignore_ascii_case(name) {
+                                        return Some((m, ""));
+                                    }
+                                    if trimmed_in.len() > name.len()
+                                        && trimmed_in
+                                            .get(..name.len())
+                                            .is_some_and(|head| head.eq_ignore_ascii_case(name))
+                                        && trimmed_in.get(name.len()..).is_some_and(|rest| {
+                                            rest.starts_with(char::is_whitespace)
+                                        })
+                                    {
+                                        name.len()
+                                    } else {
+                                        return None;
+                                    }
+                                };
+                                Some((m, trimmed_in.get(name_len..).unwrap_or_default().trim()))
                             })
                     {
                         if member.phone == *from {
-                            ProposalText::parse("I will take this on.")?
-                        } else {
+                            if tail.is_empty() {
+                                ProposalText::parse("I will take this on.")?
+                            } else {
+                                ProposalText::parse(&format!("I will take this on {tail}."))?
+                            }
+                        } else if tail.is_empty() {
                             ProposalText::parse(&format!(
                                 "Owner: {}. Owner acceptance unconfirmed.",
+                                member.display_name
+                            ))?
+                        } else {
+                            ProposalText::parse(&format!(
+                                "Owner: {}. Owner acceptance unconfirmed. {tail}",
                                 member.display_name
                             ))?
                         }
@@ -1558,45 +1589,19 @@ impl AppService {
         // strictly as a conditional draft check rather than a lockable commitment forecast.
         let acceptance = AcceptanceEvidence::evaluate(&candidate);
         if let Some(clarify_forecast) = acceptance.to_clarification_forecast() {
-            if let Some(round) = next_round {
-                let offer = self_offer_fits(&candidate).then_some(DraftOffer::SelfOwner);
-                let recency = ThreadRecency::from_previous_turn(previous_turn_at, now, &candidate);
-                let raw_reply = if let Some(suggestion) = &offer {
-                    let ctx = self
-                        .build_dialog_context(
-                            from,
-                            &candidate,
-                            &clarify_forecast,
-                            Some(round),
-                            now,
-                            previous_turn_at,
-                            None,
-                        )
-                        .await?;
-                    suggestion.question(&ctx.recent_owners)?
-                } else {
-                    acceptance
-                        .format_conditional_draft_sms(&forecast)
-                        .unwrap_or_else(|| clarify_forecast.format_clarification_sms(round))
-                };
-                let reply = recency.anchor_reply(raw_reply, &candidate);
-                session.state = SessionState::Clarifying {
-                    draft: candidate,
-                    round,
-                    last_forecast: clarify_forecast,
-                    offer,
-                };
-                session.updated_at = now;
-                self.store.save_session(session).await?;
-                return Ok(reply);
-            }
-
-            session.state = SessionState::Idle;
-            session.updated_at = now;
-            self.store.save_session(session).await?;
-            return Ok(SmsBody::parse(
-                "Still waiting on owner confirmation — text back once the owner explicitly agrees to the deliverable and date.",
-            )?);
+            return self
+                .reply_for_unconfirmed_acceptance(
+                    from,
+                    session,
+                    candidate,
+                    acceptance,
+                    clarify_forecast,
+                    forecast,
+                    next_round,
+                    now,
+                    previous_turn_at,
+                )
+                .await;
         }
 
         let ctx = self
@@ -1630,6 +1635,76 @@ impl AppService {
         session.updated_at = now;
         self.store.save_session(session).await?;
         Ok(sms_reply)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    async fn reply_for_unconfirmed_acceptance(
+        &self,
+        from: &PhoneNumber,
+        mut session: Session,
+        candidate: ProposalText,
+        acceptance: AcceptanceEvidence,
+        clarify_forecast: Forecast,
+        draft_forecast: Forecast,
+        next_round: Option<ClarificationRound>,
+        now: chrono::DateTime<Utc>,
+        previous_turn_at: Option<chrono::DateTime<Utc>>,
+    ) -> Result<SmsBody, ServiceError> {
+        if let Some(round) = next_round {
+            let base = acceptance
+                .format_conditional_draft_sms(&draft_forecast)
+                .unwrap_or_else(|| clarify_forecast.format_clarification_sms(round));
+            let handed_off = self
+                .maybe_handoff_to_teammate(from, &candidate, &draft_forecast, now)
+                .await?;
+            let offer = if handed_off.is_some() {
+                None
+            } else {
+                self_offer_fits(&candidate).then_some(DraftOffer::SelfOwner)
+            };
+            let recency = ThreadRecency::from_previous_turn(previous_turn_at, now, &candidate);
+            let raw_reply = if let Some(teammate_name) = handed_off {
+                let combined: String = format!(
+                    "{base}\n(Sent to {teammate_name} on their phone to review, adjust, or reply YES to accept.)"
+                )
+                .chars()
+                .take(pledge_domain::primitives::MAX_SMS_CHARS)
+                .collect();
+                SmsBody::parse(&combined).unwrap_or(base)
+            } else if let Some(suggestion) = &offer {
+                let ctx = self
+                    .build_dialog_context(
+                        from,
+                        &candidate,
+                        &clarify_forecast,
+                        Some(round),
+                        now,
+                        previous_turn_at,
+                        None,
+                    )
+                    .await?;
+                suggestion.question(&ctx.recent_owners)?
+            } else {
+                base
+            };
+            let reply = recency.anchor_reply(raw_reply, &candidate);
+            session.state = SessionState::Clarifying {
+                draft: candidate,
+                round,
+                last_forecast: clarify_forecast,
+                offer,
+            };
+            session.updated_at = now;
+            self.store.save_session(session).await?;
+            return Ok(reply);
+        }
+
+        session.state = SessionState::Idle;
+        session.updated_at = now;
+        self.store.save_session(session).await?;
+        Ok(SmsBody::parse(
+            "Still waiting on owner confirmation — text back once the owner explicitly agrees to the deliverable and date.",
+        )?)
     }
 
     #[allow(clippy::too_many_arguments)]

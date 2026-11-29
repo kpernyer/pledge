@@ -38,6 +38,7 @@ style: |
   }
   section.cover h1 .accent {
     color: #5EEAD4;
+    white-space: nowrap;
   }
   .cover-sub {
     font-size: 23px;
@@ -248,7 +249,6 @@ Thin, just-in-time SMS dialogs prepared by agents, backed by a single-purpose lo
 
 ### Why Existing Tools Miss the Moment
 - Broken promises rarely start during execution—they start the second someone says *"Sure, Friday works"* on a call or walking out of a meeting.
-- **Dashboards are passive and heavy.** Nobody opens Jira or fills out a ticket form mid-conversation.
 - **General cloud chatbots are the wrong shape.** Eight-second essays, sycophantic encouragement (*"You've got this!"*), and sensitive team delivery history leaving your perimeter.
 
 </div>
@@ -272,7 +272,7 @@ Thin, just-in-time SMS dialogs prepared by agents, backed by a single-purpose lo
 
 # Five Technologies, Five Narrow Roles
 
-Each component handles **one job** inside a strict Rust boundary (`#![forbid(unsafe_code)]`, 75 contract & property tests):
+Each component handles **one job** inside a strict Rust boundary, 75 contract & property tests):
 
 | Layer | Partner / Stack | Single Purpose | Team History Access |
 |---|---|---|---|
@@ -281,10 +281,6 @@ Each component handles **one job** inside a strict Rust boundary (`#![forbid(uns
 | **Outside Facts** | **Tavily** + **Google** `Gemini 4` | Under-320-char grounded web answers mid-thread without touching drafts | <span class="pill-no">None</span> |
 | **Risk Judgment** | **Distil Labs** + Local `Qwen3.5-4B` | Deterministic 3-field feasibility & adjustment forecast (0.0 temp) | <span class="pill-yes">Local server only</span> |
 | **Team Memory** | Pure-Rust `TursoDB` | 9 normalized SQL tables for threads, promises, revisions & check-ins | <span class="pill-yes">Owns local DB</span> |
-
-<div class="callout">
-<strong>Offline guarantee:</strong> Set <code>PLEDGE_OFFLINE=true</code> and the entire commitment loop runs locally on <code>Qwen3.5-4B</code> + <code>TursoDB</code> with zero internet.
-</div>
 
 ---
 
@@ -311,10 +307,10 @@ Each component handles **one job** inside a strict Rust boundary (`#![forbid(uns
 
 ### 2. Specialized 4B Model & `TursoDB` Learning
 - **Single-purpose `Qwen3.5-4B`:** Rust enforces verbal acceptance and fixed cutoffs; the local 4B model scores conditional `high | medium | low` risk + ≤3 adjustments (**81.6%** in-scope on 189-row D5, **0/30** false-optimism errors, **$0** local).
-- **Job 1 — Faster dialogs (`suggestion_feedback`):** Records exact agent offer vs. discrete user choice (`AcceptedAsOffered`, `DateOverridden`, `OwnerDelegated`).
+- **Job 1 — Faster dialogs:** Records exact agent offer vs. discrete user choice).
 - **Job 2 — Censored outcomes (`commitment_revisions`):**
-  - Pre-commit steering (Friday → Monday) marks Friday `SupersededBeforeCommit`.
-  - Post-commit `EXTEND` keeps the original promise immutable (`delivered_as_promised: false`, `delivered_after_renegotiation: true`).
+  - Pre-commit steering (Friday → Monday) marks Friday.
+  - Post-commit `EXTEND` keeps the original promise immutable.
   - Unanswered open items remain strictly `Unanswered`.
 
 </div>

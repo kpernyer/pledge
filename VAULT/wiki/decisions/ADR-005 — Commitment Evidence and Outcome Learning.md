@@ -1,14 +1,14 @@
 ---
 type: decision
 date: 2026-11-28
-status: proposed
+status: superseded
 tags: [decision, forecasting, continuous-learning]
 ai-first: true
 ---
 
 # ADR-005 — Commitment Evidence and Outcome Learning
 
-> **For future agents:** This proposal separates the evidence that a promise was made from the evidence used to estimate delivery risk. It supplies an experiment for deciding whether to adopt that change.
+> **For future agents:** Historical design note superseded and implemented in concrete form by [[ADR-007 — Commitment-Centric v2 Dataset and Feature Reduction]] (`AcceptanceEvidence` server gate) and [[ADR-011 — Sequence-Preserving TursoDB Schema for Two-Job Learning and Proactive Org Briefs]] (censored `commitment_revisions` + `suggestion_feedback`). See [`../../../HISTORY.md`](../../../HISTORY.md) for the full timeline.
 
 ## Why change the system
 

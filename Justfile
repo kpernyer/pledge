@@ -20,7 +20,7 @@ explain:
     \n\
     Common commands:\n\
       just build          Build the Rust workspace\n\
-      just test           Run fmt check, clippy (-D warnings), and all 48 unit/negative/proptest tests\n\
+      just test           Run fmt check, clippy (-D warnings), and all 74 unit/negative/proptest tests\n\
       just security       Run cargo-audit (RustSec CVEs) + cargo-deny (advisories & sources)\n\
       just coverage       Run cargo-llvm-cov line/function coverage summary across the workspace\n\
       just docs           Build rustdoc for all 5 crates with warnings denied\n\
@@ -87,9 +87,14 @@ sim-local from="+46701234567" model="/private/tmp/macathon-model-Qwen3.5-4B" url
 sim-offline from="+46701234567" model="/private/tmp/macathon-model-Qwen3.5-4B" url="http://127.0.0.1:8080/v1":
     PLEDGE_OFFLINE=true cargo run --quiet --bin pledge -- --model-backend openai-compat --model-url {{url}} --model-name {{model}} sim --from {{from}}
 
-# Start the HTTP webhook server (uses Vonage SMS when configured in .env)
-serve:
-    cargo run --bin pledge -- serve
+# Start the HTTP webhook server on port 3001 (matches PLEDGE_SERVER_URL in .env)
+serve bind="0.0.0.0:3001":
+    cargo run --bin pledge -- serve --bind {{bind}}
+
+# Wipe local TursoDB ledger to start a clean rehearsal from 0
+reset-db:
+    rm -f server/data/pledge.db server/data/pledge.db-wal server/data/pledge.db-shm
+    @echo "Cleared server/data/pledge.db — ready to start from 0."
 
 # SMS iteration profile. Uses the original SMS ledger and the Jev key from .env.
 serve-sms-iteration ledger="server/data/ledger.json":
@@ -122,6 +127,18 @@ org-chat phone="+46701234567" server="http://127.0.0.1:3001":
 # Open a live server-wide monitor showing ALL incoming & outgoing messages across all channels
 monitor server="http://127.0.0.1:3001":
     cargo run --quiet --bin pledge -- monitor --server {{server}}
+
+# Trigger proactive Agent Morning Brief across all verified members of an organisation
+org-brief org_id server="http://127.0.0.1:3001":
+    curl -sS -X POST "{{server}}/api/v1/orgs/{{org_id}}/morning-brief" | python3 -m json.tool
+
+# Trigger proactive Agent Due-Soon Check-In reminders for an organisation
+org-remind org_id horizon="7" server="http://127.0.0.1:3001":
+    curl -sS -X POST "{{server}}/api/v1/orgs/{{org_id}}/reminders" -H "Content-Type: application/json" -d '{"horizon_days": {{horizon}}}' | python3 -m json.tool
+
+# Render the 5-page Marp slide deck (DEMO/Presentation.md -> DEMO/Presentation.pdf)
+deck:
+    CHROME_PATH="${CHROME_PATH:-$(ls -d "$HOME"/Library/Caches/ms-playwright/chromium-*/chrome-mac-*/"Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing" 2>/dev/null | head -n 1)}" npx -y @marp-team/marp-cli DEMO/Presentation.md --html --pdf -o DEMO/Presentation.pdf
 
 # Run a class-stratified benchmark (override limit=189 for full frozen D5 set)
 bench limit="16" backends="heuristic,local-base-saved,gemini,jev,eevo-sys1,eevo-cb":

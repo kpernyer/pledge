@@ -1481,3 +1481,94 @@ async fn two_job_sequence_learning_morning_brief_reminders_and_renegotiation_e2e
             .any(|c| c.status == CheckInStatus::Unanswered)
     );
 }
+
+#[tokio::test]
+async fn acme_ab_kenneth_to_hans_handoff_adjust_world_query_and_brief_rehearsal() {
+    let store = Arc::new(pledge_store::TursoStore::in_memory().await.unwrap());
+    let transport = Arc::new(CapturingTransport::default());
+    let svc = AppService::new(Arc::new(HeuristicMockClient), store, transport.clone())
+        .with_world_knowledge(Arc::new(StubWorldKnowledge));
+
+    let kenneth = PhoneNumber::parse("+46706460992").unwrap();
+    let hans = PhoneNumber::parse("+46732346000").unwrap();
+
+    // 1. Create Acme AB + enroll Kenneth & Hans (with 2FA for Hans)
+    let org = svc
+        .create_organisation(pledge_domain::OrgName::parse("Acme AB").unwrap())
+        .await
+        .unwrap();
+    svc.enroll_user(
+        &org.id,
+        kenneth.clone(),
+        pledge_domain::DisplayName::parse("Kenneth").unwrap(),
+        true,
+    )
+    .await
+    .unwrap();
+
+    let _challenge = svc
+        .start_two_factor(
+            &org.id,
+            hans.clone(),
+            pledge_domain::DisplayName::parse("Hans").unwrap(),
+        )
+        .await
+        .unwrap();
+    let otp = {
+        let guard = transport.sent.lock().await;
+        guard[0]
+            .body
+            .as_str()
+            .split_whitespace()
+            .map(|t| t.trim_matches(|c: char| !c.is_ascii_digit()))
+            .find(|t| t.len() == 6)
+            .unwrap()
+            .to_string()
+    };
+    let otp_reply = svc.process_message(&hans, &otp).await.unwrap();
+    assert!(otp_reply.as_str().contains("2FA verified"));
+
+    // 2. Kenneth starts a commitment and assigns Hans by Friday -> Hans is notified & seeded!
+    let k1 = svc
+        .process_message(&kenneth, "Send supplier security contract to customer IKEA")
+        .await
+        .unwrap();
+    assert!(k1.as_str().contains("like Hans"));
+
+    let k2 = svc
+        .process_message(&kenneth, "Hans by Friday")
+        .await
+        .unwrap();
+    assert!(k2.as_str().contains("Sent to Hans"));
+
+    {
+        let guard = transport.sent.lock().await;
+        assert!(
+            guard.iter().any(
+                |m| m.to == hans && m.body.as_str().contains("Heads up from Kenneth (Acme AB)")
+            ),
+            "expected outbound WhatsApp/SMS notification to Hans"
+        );
+    }
+
+    // 3. Hans asks a random curveball question FIRST -> answered without losing the handed-off draft!
+    let hans_q = svc
+        .process_message(&hans, "what is the capital of Botswna")
+        .await
+        .unwrap();
+    assert!(hans_q.as_str().contains("Gaborone"));
+    assert!(hans_q.as_str().contains("draft is still saved"));
+
+    // 4. Hans adjusts ("1") and locks ("YES")
+    let hans_adj = svc.process_message(&hans, "1").await.unwrap();
+    assert!(hans_adj.as_str().contains("YES to track"));
+    let hans_locked = svc.process_message(&hans, "YES").await.unwrap();
+    assert!(hans_locked.as_str().contains("Tracked as C-"));
+
+    // 5. Agent dispatches proactive Morning Brief to both Kenneth and Hans
+    let brief_receipt = svc
+        .dispatch_org_morning_brief(&org.id, chrono::Utc::now())
+        .await
+        .unwrap();
+    assert_eq!(brief_receipt.sent.len(), 2);
+}

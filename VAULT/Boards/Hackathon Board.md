@@ -1,24 +1,26 @@
 ---
 kanban-plugin: board
 type: board
-date: 2026-11-28
+date: 2026-11-29
 tags:
   - kanban
-  - hackathon
+  - project
 ai-first: true
 ---
 
 # Hackathon Board
 
-## 📥 Backlog
-- [ ] 🟡 **Finish Distil 300-row training run** · @{2026-11-29}
-	Run `model/data/train/train-gen-300-glm-flash.yaml` and train Qwen3.5-4B student [[Pledge]]
-- [ ] 🟡 **Connect live Vonage sandbox number** · @{2026-11-29}
-	Expose `pledge serve` over tunnel and configure Vonage inbound/status URLs [[ADR-002 — SMS as the Single Standard via Vonage]]
+## 📥 Backlog (Post-Event Real-World Calibration)
+- [ ] 🟡 **Accumulate organic pre-deadline outcomes in `TursoDB`**
+	Collect sequence-preserving `suggestion_feedback` (Job 1) and `commitment_revisions` (Job 2) from live team usage before running outcome-calibrated post-training [[ADR-011 — Sequence-Preserving TursoDB Schema for Two-Job Learning and Proactive Org Briefs]]
 
 ## 🔨 In Progress
 
 ## ✅ Done
-- [x] ~~**Harden Rust semantic types & property tests**~~ ✅ 2026-11-28
-- [x] ~~**Scaffold Rust 2024 workspace & GitHub CI**~~ ✅ 2026-11-28
-- [x] ~~**Bootstrap Obsidian knowledge base & AGENTS.md**~~ ✅ 2026-11-28
+- [x] ~~**Normalized 9-table `TursoDB` v2 schema, Morning Briefs, reminders & `EXTEND` renegotiation (`74/74` tests)**~~ ✅ 2026-11-29
+- [x] ~~**Vonage 2FA gate, side-effect-free `Tavily` + `Gemini` lookup, offline mode & 10-model `D5` evaluation**~~ ✅ 2026-11-29
+- [x] ~~**Deterministic fixed-deadline guardrail & single-turn `DraftOffer` date override**~~ ✅ 2026-11-29
+- [x] ~~**Repaired `v2` / `v2-label` benchmarks + local MLX & Distil Cloud LoRA evaluation (`61369a9e`, `3eaebeec`)**~~ ✅ 2026-11-29
+- [x] ~~**Live 2-way Vonage multi-device verification with pure-Rust `TursoDB` & shared `Organisation` memory**~~ ✅ 2026-11-28
+- [x] ~~**Harden Rust semantic types, negative contracts & `proptest` suites (`AGENTS.md`)**~~ ✅ 2026-11-28
+- [x] ~~**Scaffold 5-crate Rust 2024 workspace & Obsidian knowledge base**~~ ✅ 2026-11-28

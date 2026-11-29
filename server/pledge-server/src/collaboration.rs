@@ -714,3 +714,115 @@ fn compose_reminder_body(
         .collect();
     Ok(SmsBody::parse(&bounded)?)
 }
+
+impl AppService {
+    /// When a sender proposes a dated task for another verified member of the same `Organisation`
+    /// (e.g. Kenneth texts `"Hans by Friday"`), seeds that teammate's session with the evaluated
+    /// draft (parking any prior draft they had) and sends them an immediate outbound notification
+    /// so they can adjust, ask questions, or reply `YES` to take ownership.
+    pub(crate) async fn maybe_handoff_to_teammate(
+        &self,
+        sender_phone: &PhoneNumber,
+        candidate: &ProposalText,
+        forecast: &Forecast,
+        now: DateTime<Utc>,
+    ) -> Result<Option<pledge_domain::DisplayName>, ServiceError> {
+        let Some(sender) = self.store.get_user_by_phone(sender_phone).await? else {
+            return Ok(None);
+        };
+        let org_name = self
+            .store
+            .get_org(&sender.org_id)
+            .await?
+            .map_or_else(|| sender.org_id.to_string(), |o| o.name.to_string());
+        let members = self.store.list_org_users(&sender.org_id).await?;
+        let lower_cand = candidate.as_str().to_ascii_lowercase();
+
+        let Some(target) = members.into_iter().find(|m| {
+            m.phone != *sender_phone
+                && !m.opted_out
+                && contains_member_name(&lower_cand, m.display_name.as_str())
+        }) else {
+            return Ok(None);
+        };
+
+        let clean_base =
+            strip_unconfirmed_owner_tag(candidate.as_str(), target.display_name.as_str());
+        let accepted_text = format!(
+            "{}. {} will take this on.",
+            clean_base.trim_end_matches('.'),
+            target.display_name
+        );
+        let hans_proposal =
+            ProposalText::parse(&accepted_text).unwrap_or_else(|_| candidate.clone());
+
+        let mut target_session = self
+            .store
+            .get_session(&target.phone)
+            .await?
+            .unwrap_or_else(|| Session::new(target.phone.clone(), now));
+        let _ = target_session.park_active(now);
+
+        let today = now.with_timezone(&Local).date_naive();
+        target_session.push_active_revision(DraftRevision {
+            revision_index: RevisionIndex::FIRST,
+            proposal: hans_proposal.clone(),
+            due_date: extract_due_date(&hans_proposal, today),
+            has_fixed_deadline: proposal_has_rigid_deadline(hans_proposal.as_str()),
+            forecast: forecast.clone(),
+            model_version: self.current_model_version(),
+            evaluated_at: now,
+        });
+        target_session.state = SessionState::AwaitingConfirmation {
+            proposal: hans_proposal,
+            forecast: forecast.clone(),
+        };
+        target_session.updated_at = now;
+        self.store.save_session(target_session).await?;
+
+        let forecast_sms = forecast.format_iteration_sms();
+        let handoff_msg = format!(
+            "Heads up from {} ({org_name}) — proposed for you:\n\"{clean_base}\"\n{forecast_sms}",
+            sender.display_name
+        );
+        let bounded: String = handoff_msg
+            .chars()
+            .take(pledge_domain::primitives::MAX_SMS_CHARS)
+            .collect();
+        let body = SmsBody::parse(&bounded)?;
+
+        self.transport
+            .send(OutboundMessage {
+                to: target.phone.clone(),
+                body: body.clone(),
+            })
+            .await?;
+
+        self.record_activity(ActivityEvent {
+            timestamp: now,
+            channel: ActivityChannel::VonageWebhook,
+            direction: ActivityDirection::Outbound,
+            org_id: Some(sender.org_id),
+            phone: Some(target.phone),
+            actor: Some(target.display_name.clone()),
+            summary: format!("Handoff from {}: {}", sender.display_name, clean_base),
+        })
+        .await;
+
+        Ok(Some(target.display_name))
+    }
+}
+
+fn contains_member_name(lower_text: &str, display_name: &str) -> bool {
+    let target = display_name.trim().to_ascii_lowercase();
+    let first = target.split_whitespace().next().unwrap_or(&target);
+    lower_text
+        .split(|c: char| !c.is_alphanumeric())
+        .any(|tok| !tok.is_empty() && (tok == target || (first.len() >= 2 && tok == first)))
+}
+
+fn strip_unconfirmed_owner_tag(raw: &str, name: &str) -> String {
+    let marker = format!("Owner: {name}. Owner acceptance unconfirmed.");
+    let cleaned = raw.replace(&marker, "");
+    cleaned.trim().trim_end_matches('.').trim().to_string()
+}

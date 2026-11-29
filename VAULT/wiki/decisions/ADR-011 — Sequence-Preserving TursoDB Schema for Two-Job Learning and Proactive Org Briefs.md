@@ -25,7 +25,7 @@ Our synthetic training experiments (`61369a9e` on `D5` and `3eaebeec` on `v2-lab
 
 ## Decision
 
-1. **Normalized 8-Table TursoDB Schema ([turso_store.rs](../../../server/pledge-store/src/turso_store.rs)):**
+1. **Normalized 9-Table TursoDB Schema ([turso_store.rs](../../../server/pledge-store/src/turso_store.rs)):**
    - `organisations` & `users` (`idx_users_org_verified_active` indexing verified, non-opted-out members).
    - `processed_messages` (Vonage `message_uuid` idempotency).
    - `sessions` & `session_threads` (projects active + parked `ThreadId` drafts, stage, and offered `DraftOffer` into SQL columns for morning briefs and thread auditing).

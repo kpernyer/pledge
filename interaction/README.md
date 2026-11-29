@@ -1,42 +1,41 @@
-# Interaction System (`interaction/`)
+# Interaction Subsystem (`interaction/`)
 
-Everything responsible for how humans converse with Pledge.
+Channel-agnostic messaging and phone-verification adapters connecting people to Pledge.
 
-- `pledge-transport/` — Channel-agnostic `Transport` trait, **Vonage Messages API v1 (SMS)** client + inbound/status webhook structs, and `StdoutTransport` for local terminal simulation.
-- Future adapters (Telegram, Signal, WhatsApp) implement `Transport` here without touching `server/` or `model/`.
+## Crate: `pledge-transport`
+
+- **`Transport` trait:** Outbound message delivery (`OutboundMessage { to: PhoneNumber, body: SmsBody } -> Result<MessageReceipt, TransportError>`). Additional channels (Telegram, Signal) implement `Transport` without changing `server/` or `model/`.
+- **`VonageMessagesClient` (`vonage.rs`):**
+  - Sends outbound messages via **Vonage Messages API v1** (`/v1/messages`) across `VonageChannel::Sms` (`https://api.nexmo.com`) and `VonageChannel::Whatsapp` (`https://messages-sandbox.nexmo.com`).
+  - Supports Application **Bearer JWT** and **HTTP Basic** (`VONAGE_API_KEY` + `VONAGE_API_SECRET`) over `rustls` TLS.
+- **`VonageVerifyV2Client` & `TwoFactorVerifier` (`vonage.rs`):**
+  - Triggers and verifies 6-digit phone ownership challenges via **Vonage Verify v2** (`POST /v2/verify` and `POST /v2/verify/{request_id}`), with automatic fallback to cryptographic 6-digit OTP delivery over `VonageMessagesClient` when Verify v2 is disabled or unavailable.
+- **Webhook Authenticity (`verify_vonage_webhook_jwt`):**
+  - Pure-Rust **HS256 JWT** signature check (`Authorization: Bearer <jwt>`) plus **SHA-256 `payload_hash`** verification over the raw webhook request body (`VONAGE_SIGNATURE_SECRET`).
+- **`StdoutTransport`:** Local terminal simulator transport used by `pledge sim` and automated tests.
 
 ---
 
-## Local SMS Shortcuts (No Vonage Account Needed)
+## Local Testing Shortcuts (No Vonage Credentials Required)
 
-### Shortcut 1 — Interactive Terminal SMS (`pledge sim`)
-
-Runs the full forgiving multi-turn SMS session + commitment ledger locally in your terminal:
+### 1. Interactive Terminal Simulator (`just sim` / `just sim-local` / `just sim-offline`)
 
 ```bash
-cargo run --bin pledge -- sim --from +46701234567
+just sim
+# against a running local Qwen3.5-4B server (http://127.0.0.1:8080/v1):
+just sim-local
+# strictly offline (disables Gemini/Tavily/Jev cloud clients):
+just sim-offline
 ```
 
-To point the same terminal SMS simulator at your **local 4B model** instead of the offline mock:
+### 2. Simulated Vonage Inbound Webhook (`pledge serve` + `curl`)
 
 ```bash
-cargo run --bin pledge -- \
-  --model-backend openai-compat \
-  --model-url http://127.0.0.1:8080/v1 \
-  --model-name qwen3.5-4b-commitment \
-  sim --from +46701234567
-```
+# Terminal 1
+cargo run --bin pledge -- serve --bind 127.0.0.1:3001
 
-### Shortcut 2 — Simulated Vonage HTTP Webhook (`pledge serve` + `curl`)
-
-Exercises the exact Axum `/webhooks/vonage/inbound` JSON path locally (with outbound SMS printed to stdout when `VONAGE_FROM_NUMBER` is unset):
-
-```bash
-# Terminal 1: start the webhook server
-cargo run --bin pledge -- serve
-
-# Terminal 2: send a simulated Vonage inbound SMS webhook
-curl -sS -X POST http://127.0.0.1:3000/webhooks/vonage/inbound \
+# Terminal 2
+curl -sS -X POST http://127.0.0.1:3001/webhooks/vonage/inbound \
   -H "Content-Type: application/json" \
   -d '{
     "message_uuid": "local-test-001",
@@ -44,6 +43,6 @@ curl -sS -X POST http://127.0.0.1:3000/webhooks/vonage/inbound \
     "to": "46700000000",
     "channel": "sms",
     "message_type": "text",
-    "text": "Send the Acme quote"
+    "text": "Email the external vendor quote to Acme"
   }' | jq .
 ```
