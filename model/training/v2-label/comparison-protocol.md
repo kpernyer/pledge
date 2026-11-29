@@ -1,0 +1,13 @@
+# Paired v2 label comparison
+
+Recorded on November 29 while the first label-only Qwen baseline was running. The Jev result and earlier three-field Qwen results were already available. These are diagnostic results on a previously inspected synthetic benchmark.
+
+Use the existing 184 v2-label briefs in order, SHA-256 `c3f4fc5f0b1891ae9fc7b16bba60762fbe2b13a0375d71d6ad39c75aa55aed27`. Score one exact label per brief after trimming whitespace. A malformed answer counts as an error. Require all 184 responses before comparing models. Compare frozen and adapted Qwen using the same checkpoint, MLX evaluator, prompt, greedy decoding and 16-token limit. Select any adapter checkpoint using only the 24 validation briefs. Use the same native four-choice question and criteria for Jev and Eevo SystemOne. The Qwen prompt and native API criteria express the same rubric with different wording.
+
+The primary comparison is adapted versus frozen label-only Qwen. Define success before inspecting their scores. Require higher overall exact accuracy, more of the 22 reference-tagged unanchored durations caught, and at least as many correctly banded well-formed briefs (123). If the base already catches all 22, report a ceiling on this criterion and judge any gain elsewhere separately. Track false clarification on the 123 and false optimism (low to high) on the 43 low cases as guardrails. Report cases gained and lost and the descriptive two-sided exact paired sign test. Related synthetic scenarios limit its independence assumption. External models are reference points. Record JSON formatting and explanation quality separately when evaluating the full product.
+
+A claim about actual delivery requires forecasts recorded before commitments come due and observed scope, timing and quality outcomes. A claim about generalization requires a fresh untouched evaluation set.
+
+An exploratory check added after the untrained runs examines the 30 well-formed test briefs containing the literal field `Duration:`. All nine training briefs with that field have the clarification label. All 22 test cases in the bare-duration slice also use that field. Report false clarifications and exact bands on the 30 to detect whether a model treats the field itself as sufficient grounds for clarification.
+
+For the final external comparison, rerun both providers with the four descriptions copied verbatim from Qwen's frozen system prompt into native choice criteria. Preserve the earlier provider-worded results as a prompt sensitivity check. This refinement was made after the first provider runs and before obtaining any adapted Qwen predictions.

@@ -1,0 +1,16 @@
+{
+  "run_fingerprint": "5ea785063c2e8cfcee4f0bfc744ccaeecd45bee6b7932018ebb4c6671f7a1b69",
+  "dataset": "/Users/kpernyer/dev/macathon/model/training/benchmark/v2/test.jsonl",
+  "dataset_sha256": "f5af33e686a2582bdb31d88903bf7b6da785615fe9ac65ee0b65543bd13764d1",
+  "system_prompts_sha256": "7c837e2bb2b0dfd94f868394c6e419cd84ab1202cedfc06e9d416d177cab1fd7",
+  "model": {
+    "model_path": "/private/tmp/macathon-model-Qwen3.5-4B",
+    "model_metadata_sha256": "8e35235e0e665874c9a6a303cd67198f3303d0b2d89b7793a852d871006dcfa0"
+  },
+  "adapter": null,
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 384,
+    "enable_thinking": false
+  }
+}

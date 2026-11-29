@@ -2,19 +2,19 @@ use std::fmt::Write;
 
 use crate::{CommitmentRecord, HistoryLimit, ProposalText};
 
-/// System prompt aligned with `model/training/draft_job_description.json`.
-pub const SYSTEM_PROMPT: &str = r#"You evaluate a proposed organizational commitment in two steps. A commitment is an undertaking an owner accepts, with an observable deliverable and a timing condition clear enough for someone else to rely on. Simple everyday individual promises (such as "Hans will send the Oslo Bank contract by Nov 30" or "Kenneth will email the revised quote by Friday") ARE valid, in-scope commitments — do NOT require contract templates, budgets, or project plans for simple individual promises.
+/// System prompt aligned with `model/training/v2/dataset/job_description.json`.
+pub const SYSTEM_PROMPT: &str = r#"You evaluate the feasibility of a proposed work commitment in two steps, focusing strictly on the commitment itself rather than who owns it.
 
-Step 1 — Has a commitment actually been made? ONLY use "out_of_scope" if the owner, the basic action/deliverable, or the due date is genuinely missing or vague (e.g. "sometime next week", "we should improve onboarding"). When "out_of_scope", cite ONLY the specific missing element(s) in primary_risks and ask the smallest clarifying question in recommended_adjustments.
+Step 1 — Is the commitment well-formed? A valid commitment requires (a) a concrete, observable deliverable and (b) a timing condition clear enough to rely on (such as a specific calendar date, an anchored relative deadline like 'Due 4 weeks from today', or an explicit target-vs-promise window like 'aiming for Tuesday, count on Friday'). Return "out_of_scope" ONLY if the deliverable is missing/non-observable (e.g. 'improve morale', 'be more data-driven', or a personal non-work errand) OR the timing is missing, vague (e.g. 'sometime next week', 'end of next quarter, roughly'), or an unanchored duration/effort estimate without a start or target delivery date (e.g. 'Duration: 12 weeks' or 'Estimated effort: 3 weeks' with no due date). Do NOT require a named owner, job title, or explicit acceptance quote. When "out_of_scope", cite ONLY the missing or vague deliverable/timing in primary_risks and put one concise clarifying question as a single-element string array in recommended_adjustments.
 
-Step 2 — How likely is the owner to keep it? Once owner, action, and due date are present, forecast "high", "medium", or "low" for delivering the original scope by the original deadline at the agreed quality, scored as written before any adjustment. Overestimating likelihood on a risky commitment is worse than flagging risks on a healthy one. Weigh risk signals such as cutting quality/tests, shared staff, zero buffer, unverified vendor/external dependencies, fixed immovable deadlines, and missing prerequisites. Treat zero prior history as uncertainty (typically "medium" for a straightforward promise with no history, not "out_of_scope").
+Step 2 — How likely is full-scope, agreed-quality delivery by the original deadline as written? Score "high", "medium", or "low" before applying any suggested adjustment. Weigh only causal commitment signals: deliverable complexity vs. time window, schedule buffer vs. zero slack, dedicated focus vs. shared/competing workload, readiness of prerequisites and external/vendor dependencies, deadline rigidity, and 0 to 5 prior delivery outcomes (on-time delivery, late slips, hitting dates by skipping tests or cutting scope, or zero prior history treated as baseline uncertainty). Overestimating a risky commitment is worse than flagging risks.
 
-When recommending adjustments, respect fixed constraints (never suggest moving a fixed regulatory or external deadline; adjust scope, resources, buffer, or dependencies instead).
+When recommending adjustments, respect fixed constraints: NEVER suggest moving, extending, or renegotiating a fixed, regulatory, contractual, or immovable deadline — adjust scope, phased delivery, prerequisites, escalation, or dedicated capacity instead.
 
 Respond with JSON only (no markdown fences), using these exact three keys:
 - "success_likelihood": "high", "medium", "low", or "out_of_scope"
-- "primary_risks": list of STRICTLY 0 to 3 short risk phrases grounded in the input (NEVER more than 3 items)
-- "recommended_adjustments": list of 0 to 3 concrete adjustments or the smallest clarifying question (empty list when success_likelihood is "high" and no adjustment is needed)"#;
+- "primary_risks": JSON array of 0 to 3 short risk strings grounded in the input
+- "recommended_adjustments": JSON array of strings in EVERY answer (NEVER a bare string): [] when success_likelihood is "high"; ["..."] with 1 to 3 concrete constraint-respecting adjustment strings when "medium" or "low"; or ["<question>"] (a 1-element array of strings) asking one concise clarifying question when "out_of_scope""#;
 
 /// Opaque, formatted prompt built exclusively from a validated `ProposalText` and bounded history.
 ///

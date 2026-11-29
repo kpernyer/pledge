@@ -1,20 +1,28 @@
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 
-use chrono::Utc;
+use chrono::{Local, Utc};
 use pledge_domain::{
-    ActivityChannel, ActivityDirection, ActivityEvent, Adjustment, AdjustmentChoice,
-    ClarificationRound, Command, CommitmentId, CommitmentRecord, DialogContext, DisplayName,
-    Forecast, HistoryLimit, LearningTrace, Likelihood, MonitorSnapshot, OrgId, OrgName, OrgStats,
-    OrgView, Organisation, OutcomeStatus, OwnerName, PhoneNumber, PrimitiveError, ProposalText,
-    ProviderMessageId, Session, SessionState, SmsBody, TopicLabel, User, UserId, build_model_input,
+    AcceptanceEvidence, ActivityChannel, ActivityDirection, ActivityEvent, Adjustment,
+    AdjustmentChoice, ClarificationRound, Command, CommitmentId, CommitmentRecord, DialogContext,
+    DisplayName, Forecast, HistoryLimit, LearningTrace, Likelihood, MonitorSnapshot, OrgId,
+    OrgName, OrgStats, OrgView, Organisation, OtpAttemptBudget, OtpCode, OutcomeStatus, OwnerName,
+    PendingTwoFactorChallenge, PhoneNumber, PrimitiveError, ProposalText, ProviderMessageId,
+    SearchQuery, Session, SessionState, SmsBody, ThreadRecency, TopicLabel, TwoFactorChallenge,
+    TwoFactorDeliveryMethod, TwoFactorVerifyResult, User, UserId, VerificationWindow,
+    VerifyRequestId, build_model_input,
 };
-use pledge_inference::{FallbackSmsComposer, InferenceError, ModelClient, SmsComposer};
+use pledge_domain::{DraftOffer, RiskDriver, RiskList, WorkSize, self_offer_fits};
+use pledge_inference::jev::{DraftGap, JevReader};
+use pledge_inference::{
+    FallbackSmsComposer, FallbackWorldKnowledgeClient, GeminiDecisionClient, InferenceError,
+    ModelClient, SmsComposer, SmsLiveIntent, WorldKnowledgeClient,
+};
 use pledge_store::{Store, StoreError};
-use pledge_transport::{OutboundMessage, Transport, TransportError};
+use pledge_transport::{OutboundMessage, Transport, TransportError, TwoFactorVerifier};
 use thiserror::Error;
 use tokio::sync::RwLock;
-use tracing::info;
+use tracing::{info, warn};
 
 const MAX_ACTIVITY_EVENTS: usize = 100;
 
@@ -28,17 +36,27 @@ pub enum ServiceError {
     Transport(#[from] TransportError),
     #[error("invalid reply body: {0}")]
     InvalidReply(#[from] PrimitiveError),
+    #[error("organisation {0} not found")]
+    OrgNotFound(OrgId),
+    #[error("2FA verification required for {0} — complete Vonage OTP check first")]
+    TwoFactorRequired(PhoneNumber),
 }
 
 /// Core application service connecting SMS sessions, the commitment ledger,
-/// the local decision model, and the outbound messaging transport.
+/// the local decision model, open-world grounding, and Vonage messaging/2FA.
 #[derive(Clone)]
 pub struct AppService {
-    model: Arc<dyn ModelClient>,
+    pub(crate) model: Arc<dyn ModelClient>,
+    jev: Option<Arc<JevReader>>,
+    gemini_decision: Option<Arc<GeminiDecisionClient>>,
+    world: Arc<dyn WorldKnowledgeClient>,
     composer: Arc<dyn SmsComposer>,
-    store: Arc<dyn Store>,
-    transport: Arc<dyn Transport>,
+    pub(crate) store: Arc<dyn Store>,
+    pub(crate) transport: Arc<dyn Transport>,
+    two_factor_verifier: Option<Arc<dyn TwoFactorVerifier>>,
+    pending_2fa: Arc<RwLock<HashMap<PhoneNumber, PendingTwoFactorChallenge>>>,
     activity: Arc<RwLock<VecDeque<ActivityEvent>>>,
+    dialog_locks: Arc<[tokio::sync::Mutex<()>; 64]>,
 }
 
 impl AppService {
@@ -59,12 +77,45 @@ impl AppService {
         transport: Arc<dyn Transport>,
     ) -> Self {
         Self {
+            jev: None,
+            gemini_decision: None,
+            world: Arc::new(FallbackWorldKnowledgeClient),
+            two_factor_verifier: None,
+            pending_2fa: Arc::new(RwLock::new(HashMap::new())),
+            dialog_locks: Arc::new(std::array::from_fn(|_| tokio::sync::Mutex::new(()))),
             model,
             composer,
             store,
             transport,
             activity: Arc::new(RwLock::new(VecDeque::with_capacity(MAX_ACTIVITY_EVENTS))),
         }
+    }
+
+    #[must_use]
+    pub fn with_sms_reader(mut self, reader: Option<Arc<JevReader>>) -> Self {
+        self.jev = reader;
+        self
+    }
+
+    #[must_use]
+    pub fn with_gemini_decision(mut self, client: Option<Arc<GeminiDecisionClient>>) -> Self {
+        self.gemini_decision = client;
+        self
+    }
+
+    #[must_use]
+    pub fn with_world_knowledge(mut self, world: Arc<dyn WorldKnowledgeClient>) -> Self {
+        self.world = world;
+        self
+    }
+
+    #[must_use]
+    pub fn with_two_factor_verifier(
+        mut self,
+        verifier: Option<Arc<dyn TwoFactorVerifier>>,
+    ) -> Self {
+        self.two_factor_verifier = verifier;
+        self
     }
 
     /// Appends a live activity event to the bounded server monitor ring buffer.
@@ -88,7 +139,23 @@ impl AppService {
 
     #[must_use]
     pub fn model_backend(&self) -> String {
-        self.model.backend_name()
+        let mut extras = Vec::new();
+        if self.jev.is_some() {
+            extras.push("Jev".to_string());
+        }
+        if self.gemini_decision.is_some() {
+            extras.push("Gemini-Decision-1".to_string());
+        }
+        let world_summary = self.world.provider_summary();
+        if world_summary != "offline-fallback" {
+            extras.push(format!("World:{world_summary}"));
+        }
+        let base = self.model.backend_name();
+        if extras.is_empty() {
+            base
+        } else {
+            format!("{base} + {}", extras.join(" + "))
+        }
     }
 
     #[must_use]
@@ -96,8 +163,25 @@ impl AppService {
         self.transport.transport_name()
     }
 
-    /// Direct forecast API (without creating an SMS session).
+    /// Direct commitment forecast API (without creating an SMS session).
+    ///
+    /// Requires evidence of owner acceptance before issuing a commitment forecast;
+    /// unaccepted assignments, unanswered requests, or silent nods return an `OutOfScope`
+    /// clarification prompt. Call `assess_draft_feasibility` for conditional what-if reads.
     pub async fn forecast_direct(
+        &self,
+        phone: Option<&PhoneNumber>,
+        proposal: &ProposalText,
+    ) -> Result<Forecast, ServiceError> {
+        if let Some(clarify) = AcceptanceEvidence::evaluate(proposal).to_clarification_forecast() {
+            return Ok(clarify);
+        }
+        self.assess_draft_feasibility(phone, proposal).await
+    }
+
+    /// Conditional draft feasibility assessment (evaluates the deliverable, deadline, constraints,
+    /// and history as a hypothetical draft without assuming or recording an accepted promise).
+    pub async fn assess_draft_feasibility(
         &self,
         phone: Option<&PhoneNumber>,
         proposal: &ProposalText,
@@ -111,7 +195,11 @@ impl AppService {
             None => Vec::new(),
         };
         let prompt = build_model_input(proposal, &history, HistoryLimit::MAX);
-        let forecast = self.model.forecast(&prompt).await?;
+        let forecast = self
+            .model
+            .forecast(&prompt)
+            .await?
+            .enforce_fixed_deadline_constraints(proposal);
         Ok(forecast)
     }
 
@@ -161,6 +249,234 @@ impl AppService {
         };
         self.store.upsert_user(user.clone()).await?;
         Ok(user)
+    }
+
+    /// Step 1 & 2 of Vonage 2FA (`Trigger` + `Delivery`): registers the user as pending verification
+    /// (`verified_at: None`) and delivers a 2FA code via Vonage Verify v2 or Vonage Messages API v1.
+    pub async fn start_two_factor(
+        &self,
+        org_id: &OrgId,
+        phone: PhoneNumber,
+        display_name: DisplayName,
+    ) -> Result<TwoFactorChallenge, ServiceError> {
+        let Some(org) = self.store.get_org(org_id).await? else {
+            return Err(ServiceError::OrgNotFound(org_id.clone()));
+        };
+        let _unverified = self
+            .enroll_user(&org.id, phone.clone(), display_name.clone(), false)
+            .await?;
+
+        let now = Utc::now();
+        let window = VerificationWindow::five_minutes_from(now);
+
+        let (request_id, delivery, expected_local_otp) =
+            if let Some(verifier) = &self.two_factor_verifier {
+                match verifier.start_verification(&phone).await {
+                    Ok(req_id) => (req_id, TwoFactorDeliveryMethod::VonageVerifyV2, None),
+                    Err(err) => {
+                        warn!(
+                            error = %err,
+                            "Vonage Verify v2 start failed; falling back to Vonage Messages OTP"
+                        );
+                        let code = OtpCode::generate();
+                        self.deliver_messages_otp(&org, &phone, &code).await?;
+                        (
+                            VerifyRequestId::generate(),
+                            TwoFactorDeliveryMethod::VonageMessagesOtp,
+                            Some(code),
+                        )
+                    }
+                }
+            } else {
+                let code = OtpCode::generate();
+                self.deliver_messages_otp(&org, &phone, &code).await?;
+                (
+                    VerifyRequestId::generate(),
+                    TwoFactorDeliveryMethod::VonageMessagesOtp,
+                    Some(code),
+                )
+            };
+
+        let pending = PendingTwoFactorChallenge {
+            request_id: request_id.clone(),
+            org_id: org.id.clone(),
+            phone: phone.clone(),
+            display_name: display_name.clone(),
+            delivery,
+            expected_local_otp,
+            window,
+            attempts: OtpAttemptBudget::INITIAL,
+        };
+        self.pending_2fa
+            .write()
+            .await
+            .insert(phone.clone(), pending);
+
+        self.record_activity(ActivityEvent {
+            timestamp: now,
+            channel: ActivityChannel::AdminApi,
+            direction: ActivityDirection::System,
+            org_id: Some(org.id.clone()),
+            phone: Some(phone.clone()),
+            actor: Some(display_name),
+            summary: format!("2FA challenge triggered ({delivery:?}, req={request_id})"),
+        })
+        .await;
+
+        Ok(TwoFactorChallenge {
+            request_id,
+            org_id: org.id,
+            phone,
+            delivery,
+            expires_at: window.expires_at(),
+        })
+    }
+
+    async fn deliver_messages_otp(
+        &self,
+        org: &Organisation,
+        phone: &PhoneNumber,
+        code: &OtpCode,
+    ) -> Result<(), ServiceError> {
+        let body = SmsBody::parse(&format!(
+            "Pledge 2FA code for {} ({}): {} (expires in 5 min). Enter in CLI or reply VERIFY {}.",
+            org.name, org.id, code, code
+        ))?;
+        self.transport
+            .send(OutboundMessage {
+                to: phone.clone(),
+                body,
+            })
+            .await?;
+        Ok(())
+    }
+
+    /// Step 3 & 4 of Vonage 2FA (`Verification` + `Result`): checks the submitted 6-digit code
+    /// and either grants access (`verified_at = Some(now)`) or denies access.
+    pub async fn verify_two_factor(
+        &self,
+        expected_org: Option<&OrgId>,
+        phone: &PhoneNumber,
+        code: &OtpCode,
+    ) -> Result<TwoFactorVerifyResult, ServiceError> {
+        let now = Utc::now();
+        let mut guard = self.pending_2fa.write().await;
+        let Some(mut challenge) = guard.remove(phone) else {
+            return Ok(TwoFactorVerifyResult {
+                access_granted: false,
+                reason: "no pending 2FA challenge for this phone".to_string(),
+                user: None,
+            });
+        };
+
+        if let Some(org_id) = expected_org
+            && *org_id != challenge.org_id
+        {
+            guard.insert(phone.clone(), challenge);
+            return Ok(TwoFactorVerifyResult {
+                access_granted: false,
+                reason: "2FA challenge belongs to a different organisation".to_string(),
+                user: None,
+            });
+        }
+
+        if !challenge.window.is_active_at(now) {
+            return Ok(TwoFactorVerifyResult {
+                access_granted: false,
+                reason: "2FA verification code has expired — trigger a new challenge".to_string(),
+                user: None,
+            });
+        }
+
+        if !challenge.attempts.consume_one() {
+            return Ok(TwoFactorVerifyResult {
+                access_granted: false,
+                reason: "maximum 2FA verification attempts exceeded".to_string(),
+                user: None,
+            });
+        }
+
+        drop(guard);
+
+        let matched = match challenge.delivery {
+            TwoFactorDeliveryMethod::VonageVerifyV2 => {
+                if let Some(verifier) = &self.two_factor_verifier {
+                    verifier.check_code(&challenge.request_id, code).await?
+                } else {
+                    false
+                }
+            }
+            TwoFactorDeliveryMethod::VonageMessagesOtp => challenge
+                .expected_local_otp
+                .as_ref()
+                .is_some_and(|expected| expected.verify_constant_time(code)),
+        };
+
+        if matched {
+            let user = self
+                .enroll_user(
+                    &challenge.org_id,
+                    challenge.phone.clone(),
+                    challenge.display_name.clone(),
+                    true,
+                )
+                .await?;
+            self.record_activity(ActivityEvent {
+                timestamp: now,
+                channel: ActivityChannel::AdminApi,
+                direction: ActivityDirection::System,
+                org_id: Some(challenge.org_id),
+                phone: Some(challenge.phone),
+                actor: Some(challenge.display_name),
+                summary: "2FA verified — access granted".to_string(),
+            })
+            .await;
+            Ok(TwoFactorVerifyResult {
+                access_granted: true,
+                reason: "2FA verified — access granted".to_string(),
+                user: Some(user),
+            })
+        } else {
+            let remaining = challenge.attempts.remaining();
+            let org_id = challenge.org_id.clone();
+            let actor = challenge.display_name.clone();
+            if !challenge.attempts.is_exhausted() {
+                self.pending_2fa
+                    .write()
+                    .await
+                    .insert(phone.clone(), challenge);
+            }
+            self.record_activity(ActivityEvent {
+                timestamp: now,
+                channel: ActivityChannel::AdminApi,
+                direction: ActivityDirection::System,
+                org_id: Some(org_id),
+                phone: Some(phone.clone()),
+                actor: Some(actor),
+                summary: format!("2FA denied — invalid code ({remaining} attempt(s) left)"),
+            })
+            .await;
+            Ok(TwoFactorVerifyResult {
+                access_granted: false,
+                reason: format!("invalid 2FA code ({remaining} attempt(s) remaining)"),
+                user: None,
+            })
+        }
+    }
+
+    /// Enforces that `phone` has completed 2FA verification in `org_id` before viewing protected org data.
+    pub async fn verify_member_access(
+        &self,
+        org_id: &OrgId,
+        phone: &PhoneNumber,
+    ) -> Result<(), ServiceError> {
+        let Some(user) = self.store.get_user_by_phone(phone).await? else {
+            return Err(ServiceError::TwoFactorRequired(phone.clone()));
+        };
+        if user.org_id != *org_id || user.verified_at.is_none() {
+            return Err(ServiceError::TwoFactorRequired(phone.clone()));
+        }
+        Ok(())
     }
 
     /// Lists all users belonging to an `Organisation`.
@@ -295,6 +611,12 @@ impl AppService {
         raw_body: &str,
     ) -> Result<SmsBody, ServiceError> {
         let pre_user = self.store.get_user_by_phone(from).await?;
+        if let Some(u) = &pre_user
+            && u.verified_at.is_none()
+            && !matches!(Command::parse(raw_body), Command::VerifyOtp { .. })
+        {
+            return Err(ServiceError::TwoFactorRequired(from.clone()));
+        }
         self.record_activity(ActivityEvent {
             timestamp: Utc::now(),
             channel: ActivityChannel::CliChat,
@@ -328,6 +650,11 @@ impl AppService {
         from: &PhoneNumber,
         raw_body: &str,
     ) -> Result<SmsBody, ServiceError> {
+        use std::hash::{DefaultHasher, Hash, Hasher};
+        let mut hasher = DefaultHasher::new();
+        from.hash(&mut hasher);
+        let bucket = usize::try_from(hasher.finish() % 64).unwrap_or_default();
+        let _turn = self.dialog_locks[bucket].lock().await;
         let now = Utc::now();
         let mut session = self
             .store
@@ -357,6 +684,14 @@ impl AppService {
             Command::SandboxJoin => SmsBody::parse(
                 "Welcome to Pledge! You're connected.\nTo share memory with your team, reply: JOIN ORG-XXXX YourName (or CREATE YourOrg | YourName) — or just text a promise anytime.",
             )?,
+            Command::VerifyOtp { code } => self.handle_verify_otp_sms(from, &code).await?,
+            Command::AskWorld(query) => self.handle_world_query(&session, &query).await?,
+            Command::MorningBrief => self.render_morning_brief_sms(from, &session, now).await?,
+            Command::ConfirmOnTrack { id } => self.handle_confirm_on_track(from, &id, now).await?,
+            Command::RequestMoreTime { id, update } => {
+                self.handle_request_more_time(from, &id, &update, now)
+                    .await?
+            }
             Command::RecordDone { id } => {
                 self.record_outcome_reply(from, &id, OutcomeStatus::DeliveredOnTime)
                     .await?
@@ -370,7 +705,7 @@ impl AppService {
                     .await?
             }
             Command::Cancel => {
-                session.state = SessionState::Idle;
+                self.cancel_active_thread(from, &mut session, now).await?;
                 session.updated_at = now;
                 self.store.save_session(session).await?;
                 SmsBody::parse("Cancelled. No commitment was logged.")?
@@ -387,6 +722,50 @@ impl AppService {
         };
 
         Ok(reply)
+    }
+
+    async fn handle_verify_otp_sms(
+        &self,
+        from: &PhoneNumber,
+        code: &OtpCode,
+    ) -> Result<SmsBody, ServiceError> {
+        let outcome = self.verify_two_factor(None, from, code).await?;
+        if let Some(user) = outcome.user {
+            Ok(SmsBody::parse(&format!(
+                "2FA verified! Access granted for {} in {}. Shared commitment memory is now unlocked.",
+                user.display_name, user.org_id
+            ))?)
+        } else {
+            Ok(SmsBody::parse(&format!(
+                "2FA verification denied: {}.",
+                outcome.reason
+            ))?)
+        }
+    }
+
+    async fn handle_world_query(
+        &self,
+        session: &Session,
+        query: &SearchQuery,
+    ) -> Result<SmsBody, ServiceError> {
+        let answer = self.world.answer_sms(query).await;
+        let active_subject = match &session.state {
+            SessionState::Clarifying { draft, .. } => Some(DialogContext::concise_subject(draft)),
+            SessionState::AwaitingConfirmation { proposal, .. } => {
+                Some(DialogContext::concise_subject(proposal))
+            }
+            SessionState::Idle => None,
+        };
+        let Some(subject) = active_subject else {
+            return Ok(answer);
+        };
+        let combined: String = format!(
+            "{answer}\n(In regards to \"{subject}\" — your commitment draft is still saved; reply anytime to continue it.)"
+        )
+        .chars()
+        .take(pledge_domain::primitives::MAX_SMS_CHARS)
+        .collect();
+        Ok(SmsBody::parse(&combined)?)
     }
 
     async fn handle_opt_out(
@@ -443,6 +822,47 @@ impl AppService {
         ))?)
     }
 
+    async fn cancel_active_thread(
+        &self,
+        from: &PhoneNumber,
+        session: &mut Session,
+        now: chrono::DateTime<Utc>,
+    ) -> Result<(), ServiceError> {
+        let feedback_subject = match &session.state {
+            SessionState::Clarifying {
+                offer: Some(offer), ..
+            } => Some(crate::collaboration::draft_offer_subject(offer)),
+            SessionState::AwaitingConfirmation { forecast, .. }
+                if !forecast.recommended_adjustments().is_empty() =>
+            {
+                Some(pledge_domain::SuggestionSubject::RiskAdjustmentMenu {
+                    prior_likelihood: forecast.success_likelihood(),
+                    options: forecast.recommended_adjustments().to_vec(),
+                })
+            }
+            _ => None,
+        };
+        let active_draft = match &session.state {
+            SessionState::Clarifying { draft, .. } => Some(draft.clone()),
+            SessionState::AwaitingConfirmation { proposal, .. } => Some(proposal.clone()),
+            SessionState::Idle => None,
+        };
+        let (tid, orig, revs) = session.take_active_trajectory();
+        if let (Some(subject), Some(orig_msg)) = (feedback_subject, orig.or(active_draft)) {
+            self.record_feedback_event(
+                from,
+                &tid,
+                None,
+                orig_msg,
+                subject,
+                pledge_domain::SuggestionResolution::DismissedOrCancelled,
+                now,
+            )
+            .await?;
+        }
+        self.persist_abandoned_trajectory(from, &tid, revs).await
+    }
+
     async fn handle_confirm(
         &self,
         from: &PhoneNumber,
@@ -451,62 +871,74 @@ impl AppService {
     ) -> Result<SmsBody, ServiceError> {
         match std::mem::replace(&mut session.state, SessionState::Idle) {
             SessionState::AwaitingConfirmation { proposal, forecast } => {
-                let id = CommitmentId::generate();
-                let badge = forecast.success_likelihood().sms_badge();
-                let user = self.store.get_user_by_phone(from).await?;
-                let org_id = user.as_ref().map(|u| u.org_id.clone());
-                let logged_by = user.as_ref().map(|u| u.display_name.clone());
-                let org_member_names: Vec<DisplayName> = if let Some(oid) = &org_id {
-                    self.store
-                        .list_org_users(oid)
-                        .await?
-                        .into_iter()
-                        .map(|u| u.display_name)
-                        .collect()
-                } else {
-                    Vec::new()
-                };
-                let responsible = DialogContext::extract_responsible(
-                    &proposal,
-                    &org_member_names,
-                    logged_by.as_ref(),
-                );
-                let counterparty = DialogContext::extract_counterparty(&proposal);
-                let record = CommitmentRecord {
-                    id: id.clone(),
-                    org_id,
-                    owner_phone: from.clone(),
-                    responsible,
-                    counterparty,
-                    logged_by,
-                    proposal,
-                    predicted_likelihood: forecast.success_likelihood(),
-                    created_at: now,
-                    observed_at: None,
-                    outcome: OutcomeStatus::Open,
-                };
-                self.store.save_commitment(record).await?;
-                let parked_note = format_parked_hint(&session);
-                session.updated_at = now;
-                self.store.save_session(session).await?;
-
-                Ok(SmsBody::parse(&format!(
-                    "Tracked as {id} ({badge}).\nWhen it wraps up, text DONE {id}, LATE {id}, or MISSED {id}.{parked_note}"
-                ))?)
+                self.lock_confirmed_commitment(from, session, proposal, forecast, now)
+                    .await
             }
             SessionState::Clarifying {
                 draft,
                 round,
                 last_forecast,
+                offer,
             } => {
+                if let Some(suggestion) = &offer {
+                    let prev_at = Some(session.updated_at);
+                    if suggestion.is_past(now.with_timezone(&Local).date_naive()) {
+                        return self
+                            .evaluate_candidate(
+                                from,
+                                session,
+                                draft,
+                                Some(ClarificationRound::FIRST),
+                                now,
+                                prev_at,
+                                None,
+                            )
+                            .await;
+                    }
+                    let orig = session
+                        .active_original_draft
+                        .clone()
+                        .unwrap_or_else(|| draft.clone());
+                    self.record_feedback_event(
+                        from,
+                        &session.active_thread_id,
+                        None,
+                        orig,
+                        crate::collaboration::draft_offer_subject(suggestion),
+                        pledge_domain::SuggestionResolution::AcceptedAsOffered,
+                        now,
+                    )
+                    .await?;
+                    let updated = suggestion.apply(&draft)?;
+                    return self
+                        .evaluate_candidate(
+                            from,
+                            session,
+                            updated,
+                            Some(ClarificationRound::FIRST),
+                            now,
+                            prev_at,
+                            None,
+                        )
+                        .await;
+                }
                 let ctx = self
-                    .build_dialog_context(from, &draft, &last_forecast, Some(round), now, None)
+                    .build_dialog_context(
+                        from,
+                        &draft,
+                        &last_forecast,
+                        Some(round),
+                        now,
+                        Some(session.updated_at),
+                        None,
+                    )
                     .await?;
                 let reply = self.composer.compose_reply(&ctx).await;
                 session.state = SessionState::Clarifying {
                     draft,
                     round,
                     last_forecast,
+                    offer,
                 };
                 session.updated_at = now;
                 self.store.save_session(session).await?;
@@ -516,6 +948,112 @@ impl AppService {
                 "No pending commitment yet. Text a promise (who, what, due date) and I'll check it with you.",
             )?),
         }
+    }
+
+    async fn lock_confirmed_commitment(
+        &self,
+        from: &PhoneNumber,
+        mut session: Session,
+        proposal: ProposalText,
+        forecast: Forecast,
+        now: chrono::DateTime<Utc>,
+    ) -> Result<SmsBody, ServiceError> {
+        let id = CommitmentId::generate();
+        let badge = forecast.success_likelihood().sms_badge();
+        let user = self.store.get_user_by_phone(from).await?;
+        let org_id = user.as_ref().map(|u| u.org_id.clone());
+        let logged_by = user.as_ref().map(|u| u.display_name.clone());
+        let org_users = if let Some(oid) = &org_id {
+            self.store.list_org_users(oid).await?
+        } else {
+            Vec::new()
+        };
+        let org_member_names: Vec<DisplayName> =
+            org_users.iter().map(|u| u.display_name.clone()).collect();
+        let responsible =
+            DialogContext::extract_responsible(&proposal, &org_member_names, logged_by.as_ref());
+        let (responsible_user_id, responsible_phone) =
+            crate::collaboration::resolve_responsible_member(
+                responsible.as_ref(),
+                &org_users,
+                user.as_ref(),
+            );
+        let counterparty = DialogContext::extract_counterparty(&proposal);
+        let today = now.with_timezone(&Local).date_naive();
+        let due_date = pledge_domain::extract_due_date(&proposal, today);
+        let window = due_date.and_then(|d| crate::collaboration::window_for_due_date(now, d));
+        let has_fixed_deadline = pledge_domain::proposal_has_rigid_deadline(proposal.as_str());
+
+        let (thread_id, orig_draft, draft_revs) = session.take_active_trajectory();
+        if matches!(
+            forecast.success_likelihood(),
+            Likelihood::Medium | Likelihood::Low
+        ) && !forecast.recommended_adjustments().is_empty()
+            && draft_revs.len() <= 1
+        {
+            self.record_feedback_event(
+                from,
+                &thread_id,
+                Some(id.clone()),
+                orig_draft.unwrap_or_else(|| proposal.clone()),
+                pledge_domain::SuggestionSubject::RiskAdjustmentMenu {
+                    prior_likelihood: forecast.success_likelihood(),
+                    options: forecast.recommended_adjustments().to_vec(),
+                },
+                pledge_domain::SuggestionResolution::KeptAsWrittenDespiteRisk {
+                    likelihood: forecast.success_likelihood(),
+                },
+                now,
+            )
+            .await?;
+        }
+
+        let pre_commit_revisions = self
+            .persist_locked_trajectory(
+                &id,
+                &thread_id,
+                org_id.as_ref(),
+                from,
+                &proposal,
+                &forecast,
+                due_date,
+                window,
+                draft_revs,
+                now,
+            )
+            .await?;
+
+        let record = CommitmentRecord {
+            id: id.clone(),
+            org_id,
+            thread_id: Some(thread_id),
+            owner_phone: from.clone(),
+            responsible_user_id,
+            responsible_phone,
+            responsible,
+            counterparty,
+            logged_by,
+            proposal,
+            initial_due_date: due_date,
+            effective_due_date: due_date,
+            window,
+            has_fixed_deadline,
+            predicted_likelihood: forecast.success_likelihood(),
+            model_version: Some(self.current_model_version()),
+            pre_commit_revisions,
+            renegotiation_count: 0,
+            created_at: now,
+            observed_at: None,
+            outcome: OutcomeStatus::Open,
+        };
+        self.store.save_commitment(record).await?;
+        let parked_note = format_parked_hint(&session);
+        session.updated_at = now;
+        self.store.save_session(session).await?;
+
+        Ok(SmsBody::parse(&format!(
+            "Tracked as {id} ({badge}).\nWhen it wraps up, text DONE {id}, LATE {id}, or MISSED {id}.{parked_note}"
+        ))?)
     }
 
     async fn handle_apply_adjustment(
@@ -537,6 +1075,27 @@ impl AppService {
                     .filter(|_| choice.as_index() < offered_len)
                     .cloned()
                 {
+                    let orig = session
+                        .active_original_draft
+                        .clone()
+                        .unwrap_or_else(|| proposal.clone());
+                    self.record_feedback_event(
+                        from,
+                        &session.active_thread_id,
+                        None,
+                        orig,
+                        pledge_domain::SuggestionSubject::RiskAdjustmentMenu {
+                            prior_likelihood: forecast.success_likelihood(),
+                            options: forecast.recommended_adjustments().to_vec(),
+                        },
+                        pledge_domain::SuggestionResolution::SelectedAdjustmentOption {
+                            choice,
+                            adjustment: adjustment.clone(),
+                        },
+                        now,
+                    )
+                    .await?;
+                    let prev_at = Some(session.updated_at);
                     let updated = proposal.apply_adjustment(&adjustment).unwrap_or(proposal);
                     return self
                         .evaluate_candidate(
@@ -545,6 +1104,7 @@ impl AppService {
                             updated,
                             Some(ClarificationRound::FIRST),
                             now,
+                            prev_at,
                             Some(&adjustment),
                         )
                         .await;
@@ -571,15 +1131,30 @@ impl AppService {
                 draft,
                 round,
                 last_forecast,
+                offer,
             } => {
                 let ctx = self
-                    .build_dialog_context(from, &draft, &last_forecast, Some(round), now, None)
+                    .build_dialog_context(
+                        from,
+                        &draft,
+                        &last_forecast,
+                        Some(round),
+                        now,
+                        Some(session.updated_at),
+                        None,
+                    )
                     .await?;
-                let reply = self.composer.compose_reply(&ctx).await;
+                let reply = if let Some(suggestion) = &offer {
+                    ctx.recency
+                        .anchor_reply(suggestion.question(&ctx.recent_owners)?, &draft)
+                } else {
+                    self.composer.compose_reply(&ctx).await
+                };
                 session.state = SessionState::Clarifying {
                     draft,
                     round,
                     last_forecast,
+                    offer,
                 };
                 session.updated_at = now;
                 self.store.save_session(session).await?;
@@ -591,6 +1166,92 @@ impl AppService {
         }
     }
 
+    async fn resume_topic(
+        &self,
+        from: &PhoneNumber,
+        mut session: Session,
+        label: &str,
+        now: chrono::DateTime<Utc>,
+    ) -> Result<SmsBody, ServiceError> {
+        if let Some(resumed) = session.resume_named(label.trim_end_matches(['.', '!']), now) {
+            let reply = match &session.state {
+                SessionState::Clarifying {
+                    offer: Some(offer),
+                    draft,
+                    last_forecast,
+                    round,
+                } => {
+                    let ctx = self
+                        .build_dialog_context(
+                            from,
+                            draft,
+                            last_forecast,
+                            Some(*round),
+                            now,
+                            None,
+                            None,
+                        )
+                        .await?;
+                    offer.question(&ctx.recent_owners)?
+                }
+                SessionState::Clarifying {
+                    last_forecast,
+                    round,
+                    ..
+                } => last_forecast.format_clarification_sms(*round),
+                SessionState::AwaitingConfirmation { forecast, .. } => forecast.format_sms(),
+                SessionState::Idle => return self.render_status(from, &session).await,
+            };
+            self.store.save_session(session).await?;
+            return Ok(SmsBody::parse(&format!("{resumed}: {reply}"))?);
+        }
+        self.render_status(from, &session).await
+    }
+
+    async fn resolve_owner_reply(
+        &self,
+        from: &PhoneNumber,
+        incoming: ProposalText,
+    ) -> Result<ProposalText, ServiceError> {
+        Ok(
+            match incoming
+                .as_str()
+                .to_lowercase()
+                .trim_end_matches(['.', '!'])
+                .trim()
+            {
+                "me" | "mine" | "i will" | "i'll do it" => {
+                    ProposalText::parse("I will take this on.")?
+                }
+                _ => {
+                    if let Some(user) = self.store.get_user_by_phone(from).await?
+                        && let Some(member) = self
+                            .store
+                            .list_org_users(&user.org_id)
+                            .await?
+                            .into_iter()
+                            .find(|m| {
+                                m.display_name
+                                    .as_str()
+                                    .eq_ignore_ascii_case(incoming.as_str().trim())
+                            })
+                    {
+                        if member.phone == *from {
+                            ProposalText::parse("I will take this on.")?
+                        } else {
+                            ProposalText::parse(&format!(
+                                "Owner: {}. Owner acceptance unconfirmed.",
+                                member.display_name
+                            ))?
+                        }
+                    } else {
+                        incoming
+                    }
+                }
+            },
+        )
+    }
+
     async fn handle_proposal_turn(
         &self,
         from: &PhoneNumber,
@@ -600,53 +1261,97 @@ impl AppService {
     ) -> Result<SmsBody, ServiceError> {
         let mut topic_note: Option<String> = None;
 
-        // 1. If the user mentions a parked topic by name, swap it back in cleanly.
-        if let Some(resumed) = session.resume_matching_parked(&incoming, now) {
+        let raw = incoming.as_str();
+        let lower = raw.to_lowercase();
+
+        // Live `gemini-decision-1` intent router (0 output tokens, ~200-300ms): catches subtle
+        // open-world questions that didn't use an explicit `find information about` / `what is` prefix,
+        // without touching or corrupting active commitment drafts.
+        if let Some(classifier) = &self.gemini_decision
+            && raw.split_whitespace().count() >= 3
+            && ![
+                "will ", "by ", "due ", "deliver", "send ", "ship ", "new:", "back to ", "resume ",
+            ]
+            .iter()
+            .any(|cue| lower.contains(cue))
+            && let Some(SmsLiveIntent::WorldQuestion) = classifier.classify_sms_intent(raw).await
+            && let Ok(query) = SearchQuery::parse(raw)
+        {
+            return self.handle_world_query(&session, &query).await;
+        }
+
+        let explicit_new = [
+            "new:",
+            "new task:",
+            "new topic:",
+            "also:",
+            "separately, ",
+            "another thing: ",
+            "also, i need to ",
+            "also i need to ",
+        ]
+        .iter()
+        .find(|p| lower.starts_with(**p));
+        let resume = ["back to ", "resume "]
+            .iter()
+            .find_map(|p| lower.strip_prefix(p));
+        if let Some(label) = resume {
+            return self.resume_topic(from, session, label, now).await;
+        }
+        let incoming = if let Some(prefix) = explicit_new {
+            let Some(clean) = raw
+                .get(prefix.len()..)
+                .and_then(|s| ProposalText::parse(s).ok())
+            else {
+                return Ok(SmsBody::parse(
+                    "What’s the new task? Send NEW: followed by the task.",
+                )?);
+            };
+            clean
+        } else {
+            incoming
+        };
+        if explicit_new.is_some()
+            || is_distinct_new_topic(&session.state, &incoming) && lower.contains("new commitment")
+        {
+            topic_note = session
+                .park_active(now)
+                .map(|parked| format!("(Parked {parked} for later.)"));
+        } else if let Some(resumed) = session.resume_matching_parked(&incoming, now) {
             topic_note = Some(format!("(Picking back up {resumed}.)"));
         } else if is_distinct_new_topic(&session.state, &incoming) {
-            // 2. If the user introduces a clearly different receiving party, park the current topic
-            //    so both topics stay live in TursoDB instead of colliding.
-            if let Some(parked) = session.park_active(now) {
-                topic_note = Some(format!("(Parked {parked} for later.)"));
-            }
-        } else if session.is_stale_at(now) {
-            // 3. If a pending draft/confirmation is from an earlier session (>10 min idle),
-            //    acknowledge it explicitly instead of silently merging the new message onto it.
-            let reply = match &session.state {
-                SessionState::Clarifying { draft, .. } => {
-                    let preview = short_preview(draft.as_str(), 100);
-                    format!(
-                        "Quick heads-up — we still have an unfinished draft from last session: \"{preview}\".\nReply with the missing detail to continue it, or NO to drop it and start fresh."
-                    )
-                }
-                SessionState::AwaitingConfirmation { proposal, .. } => {
-                    let preview = short_preview(proposal.as_str(), 100);
-                    format!(
-                        "Quick heads-up — we still have a pending promise from last session: \"{preview}\".\nReply YES to track it, text a tweak, or NO to drop it and start fresh."
-                    )
-                }
-                SessionState::Idle => unreachable!(),
-            };
+            topic_note = session
+                .park_active(now)
+                .map(|parked| format!("(Parked {parked} for later.)"));
+        } else if session.is_stale_at(now)
+            && let Some(reply) = stale_session_reply(&session.state)
+        {
             session.updated_at = now;
             self.store.save_session(session).await?;
             return Ok(SmsBody::parse(&reply)?);
         }
 
-        let (candidate, next_round) =
-            match std::mem::replace(&mut session.state, SessionState::Idle) {
-                SessionState::Clarifying { draft, round, .. } => {
-                    let merged = draft.merge_clarification(&incoming).unwrap_or(incoming);
-                    (merged, round.next())
-                }
-                SessionState::AwaitingConfirmation { proposal, .. } => {
-                    let merged = proposal.merge_clarification(&incoming).unwrap_or(incoming);
-                    (merged, Some(ClarificationRound::FIRST))
-                }
-                SessionState::Idle => (incoming, Some(ClarificationRound::FIRST)),
-            };
+        let started_new_or_resumed_topic = topic_note.is_some();
+        let previous_turn_at = (!matches!(session.state, SessionState::Idle)
+            && !started_new_or_resumed_topic)
+            .then_some(session.updated_at);
+        let prev_state = std::mem::replace(&mut session.state, SessionState::Idle);
+        let thread_id = session.active_thread_id.clone();
+        let orig_draft = session.active_original_draft.clone();
+        let (candidate, next_round) = self
+            .advance_session_candidate(from, &thread_id, orig_draft, prev_state, incoming, now)
+            .await?;
 
         let reply = self
-            .evaluate_candidate(from, session, candidate, next_round, now, None)
+            .evaluate_candidate(
+                from,
+                session,
+                candidate,
+                next_round,
+                now,
+                previous_turn_at,
+                None,
+            )
             .await?;
 
         if let Some(note) = topic_note {
@@ -660,15 +1365,107 @@ impl AppService {
         }
     }
 
-    async fn evaluate_candidate(
+    async fn advance_session_candidate(
         &self,
         from: &PhoneNumber,
-        mut session: Session,
-        candidate: ProposalText,
-        next_round: Option<ClarificationRound>,
+        thread_id: &pledge_domain::ThreadId,
+        orig_draft: Option<ProposalText>,
+        prev_state: SessionState,
+        incoming: ProposalText,
         now: chrono::DateTime<Utc>,
-        applied_adjustment: Option<&Adjustment>,
-    ) -> Result<SmsBody, ServiceError> {
+    ) -> Result<(ProposalText, Option<ClarificationRound>), ServiceError> {
+        let today = now.with_timezone(&Local).date_naive();
+        match prev_state {
+            SessionState::Clarifying {
+                draft,
+                round,
+                offer,
+                ..
+            } => {
+                let base_orig = orig_draft.unwrap_or_else(|| draft.clone());
+                let merged = if let Some(suggestion) = &offer
+                    && let Some(overridden) = suggestion.apply_date_override(&draft, &incoming)?
+                {
+                    self.record_feedback_event(
+                        from,
+                        thread_id,
+                        None,
+                        base_orig,
+                        crate::collaboration::draft_offer_subject(suggestion),
+                        pledge_domain::SuggestionResolution::DateOverridden {
+                            phrase: incoming,
+                            resolved_due_date: pledge_domain::extract_due_date(&overridden, today),
+                        },
+                        now,
+                    )
+                    .await?;
+                    overridden
+                } else {
+                    let resolved = self.resolve_owner_reply(from, incoming.clone()).await?;
+                    if let Some(suggestion) = &offer {
+                        let delegated = DialogContext::extract_responsible(&resolved, &[], None);
+                        let resolution =
+                            if delegated.is_some() || resolved.as_str().contains("Owner:") {
+                                pledge_domain::SuggestionResolution::OwnerDelegated {
+                                    delegated_to: delegated,
+                                }
+                            } else {
+                                pledge_domain::SuggestionResolution::FreeformRefinement {
+                                    text: incoming,
+                                }
+                            };
+                        self.record_feedback_event(
+                            from,
+                            thread_id,
+                            None,
+                            base_orig,
+                            crate::collaboration::draft_offer_subject(suggestion),
+                            resolution,
+                            now,
+                        )
+                        .await?;
+                    }
+                    merge_followup(&draft, &resolved)?
+                };
+                Ok((merged, round.next()))
+            }
+            SessionState::AwaitingConfirmation { proposal, forecast } => {
+                let merged = merge_followup(&proposal, &incoming)?;
+                if !forecast.recommended_adjustments().is_empty() {
+                    let new_due = pledge_domain::extract_due_date(&incoming, today);
+                    let resolution = if new_due.is_some() {
+                        pledge_domain::SuggestionResolution::DateOverridden {
+                            phrase: incoming,
+                            resolved_due_date: new_due,
+                        }
+                    } else {
+                        pledge_domain::SuggestionResolution::FreeformRefinement { text: incoming }
+                    };
+                    self.record_feedback_event(
+                        from,
+                        thread_id,
+                        None,
+                        orig_draft.unwrap_or(proposal),
+                        pledge_domain::SuggestionSubject::RiskAdjustmentMenu {
+                            prior_likelihood: forecast.success_likelihood(),
+                            options: forecast.recommended_adjustments().to_vec(),
+                        },
+                        resolution,
+                        now,
+                    )
+                    .await?;
+                }
+                Ok((merged, Some(ClarificationRound::FIRST)))
+            }
+            SessionState::Idle => Ok((incoming, Some(ClarificationRound::FIRST))),
+        }
+    }
+
+    async fn read_sms_draft(
+        &self,
+        from: &PhoneNumber,
+        candidate: &ProposalText,
+    ) -> Result<(Forecast, WorkSize), ServiceError> {
         let user = self.store.get_user_by_phone(from).await?;
         let history = if let Some(u) = &user {
             self.store
@@ -679,19 +1476,115 @@ impl AppService {
                 .list_recent_outcomes(from, HistoryLimit::MAX)
                 .await?
         };
-        let model_input = build_model_input(&candidate, &history, HistoryLimit::MAX);
-        let forecast = self.model.forecast(&model_input).await?;
+        let reading = if let Some(reader) = &self.jev {
+            let reading = reader.read(candidate).await;
+            if reading.is_none() {
+                tracing::warn!("SMS clarity reader unavailable; using local forecast");
+            }
+            reading
+        } else {
+            None
+        };
+        let gap = reading.as_ref().and_then(|r| r.gap).or_else(|| {
+            ((self_offer_fits(candidate) || AcceptanceEvidence::evaluate(candidate).is_confirmed())
+                && !pledge_domain::suggestion::has_timing_cue(candidate))
+            .then_some(DraftGap::Timing)
+        });
+        let size = reading.map_or_else(|| WorkSize::estimate(candidate), |r| r.size);
+        let forecast = if let Some(gap) = gap {
+            let (risk, question) = match gap {
+                DraftGap::Timing => (
+                    "No dependable due date yet",
+                    "What date can others count on?",
+                ),
+                DraftGap::Output | DraftGap::Both => (
+                    "The result is unclear",
+                    "What would you hand over or show when this is done?",
+                ),
+                DraftGap::Other => (
+                    "The workplace outcome is unclear",
+                    "What work result are you promising?",
+                ),
+            };
+            Forecast::new(
+                Likelihood::OutOfScope,
+                RiskList::new(vec![RiskDriver::parse(risk)?]).map_err(InferenceError::from)?,
+                vec![Adjustment::parse(question)?],
+            )
+            .map_err(InferenceError::from)?
+        } else {
+            let model_input = build_model_input(candidate, &history, HistoryLimit::MAX);
+            self.model
+                .forecast(&model_input)
+                .await?
+                .enforce_fixed_deadline_constraints(candidate)
+        };
+        Ok((forecast, size))
+    }
 
+    #[allow(clippy::too_many_arguments)]
+    async fn evaluate_candidate(
+        &self,
+        from: &PhoneNumber,
+        mut session: Session,
+        candidate: ProposalText,
+        next_round: Option<ClarificationRound>,
+        now: chrono::DateTime<Utc>,
+        previous_turn_at: Option<chrono::DateTime<Utc>>,
+        applied_adjustment: Option<&Adjustment>,
+    ) -> Result<SmsBody, ServiceError> {
+        if session.active_original_draft.is_none() {
+            session.active_original_draft = Some(candidate.clone());
+        }
+        let (forecast, size) = self.read_sms_draft(from, &candidate).await?;
         if forecast.success_likelihood() == Likelihood::OutOfScope {
+            return self
+                .reply_for_out_of_scope_draft(
+                    from,
+                    session,
+                    candidate,
+                    forecast,
+                    size,
+                    next_round,
+                    now,
+                    previous_turn_at,
+                )
+                .await;
+        }
+
+        // Gate actual commitment forecasts on evidence of owner acceptance:
+        // when the model scores draft feasibility (High/Medium/Low) on an unconfirmed request,
+        // bare assignment, or silent nod, keep the session in `Clarifying` and present the read
+        // strictly as a conditional draft check rather than a lockable commitment forecast.
+        let acceptance = AcceptanceEvidence::evaluate(&candidate);
+        if let Some(clarify_forecast) = acceptance.to_clarification_forecast() {
             if let Some(round) = next_round {
-                let ctx = self
-                    .build_dialog_context(from, &candidate, &forecast, Some(round), now, None)
-                    .await?;
-                let reply = self.composer.compose_reply(&ctx).await;
+                let offer = self_offer_fits(&candidate).then_some(DraftOffer::SelfOwner);
+                let recency = ThreadRecency::from_previous_turn(previous_turn_at, now, &candidate);
+                let raw_reply = if let Some(suggestion) = &offer {
+                    let ctx = self
+                        .build_dialog_context(
+                            from,
+                            &candidate,
+                            &clarify_forecast,
+                            Some(round),
+                            now,
+                            previous_turn_at,
+                            None,
+                        )
+                        .await?;
+                    suggestion.question(&ctx.recent_owners)?
+                } else {
+                    acceptance
+                        .format_conditional_draft_sms(&forecast)
+                        .unwrap_or_else(|| clarify_forecast.format_clarification_sms(round))
+                };
+                let reply = recency.anchor_reply(raw_reply, &candidate);
                 session.state = SessionState::Clarifying {
                     draft: candidate,
                     round,
-                    last_forecast: forecast,
+                    last_forecast: clarify_forecast,
+                    offer,
                 };
                 session.updated_at = now;
                 self.store.save_session(session).await?;
@@ -702,14 +1595,33 @@ impl AppService {
             session.updated_at = now;
             self.store.save_session(session).await?;
             return Ok(SmsBody::parse(
-                "Let's start fresh — try texting it in one line, like: \"Hans will send the Oslo Bank contract by Nov 30.\"",
+                "Still waiting on owner confirmation — text back once the owner explicitly agrees to the deliverable and date.",
             )?);
         }
 
         let ctx = self
-            .build_dialog_context(from, &candidate, &forecast, None, now, applied_adjustment)
+            .build_dialog_context(
+                from,
+                &candidate,
+                &forecast,
+                None,
+                now,
+                previous_turn_at,
+                applied_adjustment,
+            )
             .await?;
         let sms_reply = self.composer.compose_reply(&ctx).await;
+
+        let today = now.with_timezone(&Local).date_naive();
+        session.push_active_revision(pledge_domain::DraftRevision {
+            revision_index: pledge_domain::RevisionIndex::FIRST,
+            proposal: candidate.clone(),
+            due_date: pledge_domain::extract_due_date(&candidate, today),
+            has_fixed_deadline: pledge_domain::proposal_has_rigid_deadline(candidate.as_str()),
+            forecast: forecast.clone(),
+            model_version: self.current_model_version(),
+            evaluated_at: now,
+        });
 
         session.state = SessionState::AwaitingConfirmation {
             proposal: candidate,
@@ -720,6 +1632,74 @@ impl AppService {
         Ok(sms_reply)
     }
 
+    #[allow(clippy::too_many_arguments)]
+    async fn reply_for_out_of_scope_draft(
+        &self,
+        from: &PhoneNumber,
+        mut session: Session,
+        candidate: ProposalText,
+        forecast: Forecast,
+        size: WorkSize,
+        next_round: Option<ClarificationRound>,
+        now: chrono::DateTime<Utc>,
+        previous_turn_at: Option<chrono::DateTime<Utc>>,
+    ) -> Result<SmsBody, ServiceError> {
+        if let Some(round) = next_round {
+            let ctx = self
+                .build_dialog_context(
+                    from,
+                    &candidate,
+                    &forecast,
+                    Some(round),
+                    now,
+                    previous_turn_at,
+                    None,
+                )
+                .await?;
+            let needs_timing = forecast.primary_risks().iter().any(|risk| {
+                let text = risk.as_str().to_lowercase();
+                ["date", "deadline", "timing", "when", "due"]
+                    .iter()
+                    .any(|w| text.contains(w))
+            });
+            let offer = if needs_timing {
+                size.date_for(&candidate, now.with_timezone(&Local).date_naive())
+                    .map(|date| {
+                        if self_offer_fits(&candidate) {
+                            DraftOffer::SelfAndDate(date)
+                        } else {
+                            DraftOffer::Date(date)
+                        }
+                    })
+            } else {
+                None
+            };
+            let reply = if let Some(suggestion) = &offer {
+                ctx.recency
+                    .anchor_reply(suggestion.question(&ctx.recent_owners)?, &candidate)
+            } else {
+                self.composer.compose_reply(&ctx).await
+            };
+            session.state = SessionState::Clarifying {
+                draft: candidate,
+                round,
+                last_forecast: forecast,
+                offer,
+            };
+            session.updated_at = now;
+            self.store.save_session(session).await?;
+            return Ok(reply);
+        }
+
+        session.state = SessionState::Idle;
+        session.updated_at = now;
+        self.store.save_session(session).await?;
+        Ok(SmsBody::parse(
+            "Let's start fresh — try texting it in one line, like: \"Hans will send the Oslo Bank contract by Nov 30.\"",
+        )?)
+    }
+
+    #[allow(clippy::too_many_arguments)]
     async fn build_dialog_context(
         &self,
         from: &PhoneNumber,
@@ -727,6 +1707,7 @@ impl AppService {
         forecast: &Forecast,
         clarification_round: Option<ClarificationRound>,
         now: chrono::DateTime<Utc>,
+        previous_turn_at: Option<chrono::DateTime<Utc>>,
         applied_adjustment: Option<&Adjustment>,
     ) -> Result<DialogContext, ServiceError> {
         let user = self.store.get_user_by_phone(from).await?;
@@ -780,6 +1761,7 @@ impl AppService {
         let _ = &mut combined_records;
 
         Ok(DialogContext {
+            recency: ThreadRecency::from_previous_turn(previous_turn_at, now, proposal),
             proposal: proposal.clone(),
             forecast: forecast.clone(),
             clarification_round,
@@ -916,16 +1898,45 @@ impl AppService {
         };
 
         match result {
-            Ok(updated) => Ok(SmsBody::parse(&format!(
-                "Recorded {} as: {}. Future forecasts will factor this in.",
-                updated.id,
-                updated.outcome.summary()
-            ))?),
+            Ok(updated) => {
+                let _ = self
+                    .store
+                    .resolve_open_check_ins(
+                        from,
+                        Some(id),
+                        pledge_domain::CheckInStatus::OutcomeRecorded,
+                        Utc::now(),
+                    )
+                    .await?;
+                Ok(SmsBody::parse(&format!(
+                    "Recorded {} as: {}. Future forecasts will factor this in.",
+                    updated.id,
+                    updated.outcome.summary()
+                ))?)
+            }
             Err(StoreError::NotFound(_)) => Ok(SmsBody::parse(&format!(
                 "Could not find commitment {id}. Text STATUS to list open commitments."
             ))?),
             Err(err) => Err(ServiceError::Store(err)),
         }
+    }
+}
+
+fn stale_session_reply(state: &SessionState) -> Option<String> {
+    match state {
+        SessionState::Clarifying { draft, .. } => {
+            let preview = DialogContext::concise_subject(draft);
+            Some(format!(
+                "In regards to \"{preview}\" from last session — reply with the missing detail to continue it, or NO to drop it and start fresh."
+            ))
+        }
+        SessionState::AwaitingConfirmation { proposal, .. } => {
+            let preview = DialogContext::concise_subject(proposal);
+            Some(format!(
+                "In regards to \"{preview}\" from last session — reply YES to track it, text a tweak, or NO to drop it and start fresh."
+            ))
+        }
+        SessionState::Idle => None,
     }
 }
 
@@ -964,6 +1975,23 @@ fn is_distinct_new_topic(state: &SessionState, incoming: &ProposalText) -> bool 
         .eq_ignore_ascii_case(new_party.as_str())
 }
 
+fn merge_followup(
+    draft: &ProposalText,
+    incoming: &ProposalText,
+) -> Result<ProposalText, PrimitiveError> {
+    let known = draft.as_str().trim_end_matches('.');
+    let next = incoming.as_str().trim_end_matches('.');
+    if known.eq_ignore_ascii_case(next)
+        || known
+            .rsplit(". ")
+            .next()
+            .is_some_and(|last| last.eq_ignore_ascii_case(next))
+    {
+        return Ok(draft.clone());
+    }
+    draft.merge_clarification(incoming)
+}
+
 fn format_parked_hint(session: &Session) -> String {
     if session.parked_topics.is_empty() {
         return String::new();
@@ -993,6 +2021,6 @@ const fn help_text() -> &'static str {
     "Pledge — Commitment Reality-Check\n\
      - Text a promise (who, what, due date) — if anything is missing I'll ask\n\
      - Reply 1-3 (or ADJUST) to apply a suggestion, text your own tweak, YES/KEEP to lock in, or NO to drop\n\
-     - STATUS: list open commitments\n\
+     - NEW: <task> starts another thread. STATUS lists threads. BACK TO <topic> resumes one.\n\
      - DONE <ID> / LATE <ID> / MISSED <ID>: log outcome"
 }

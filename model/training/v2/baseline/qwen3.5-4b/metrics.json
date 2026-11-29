@@ -1,0 +1,123 @@
+{
+  "run_fingerprint": "5ea785063c2e8cfcee4f0bfc744ccaeecd45bee6b7932018ebb4c6671f7a1b69",
+  "dataset": "/Users/kpernyer/dev/macathon/model/training/benchmark/v2/test.jsonl",
+  "dataset_sha256": "f5af33e686a2582bdb31d88903bf7b6da785615fe9ac65ee0b65543bd13764d1",
+  "system_prompts_sha256": "7c837e2bb2b0dfd94f868394c6e419cd84ab1202cedfc06e9d416d177cab1fd7",
+  "model": {
+    "model_path": "/private/tmp/macathon-model-Qwen3.5-4B",
+    "model_metadata_sha256": "8e35235e0e665874c9a6a303cd67198f3303d0b2d89b7793a852d871006dcfa0"
+  },
+  "adapter": null,
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 384,
+    "enable_thinking": false
+  },
+  "n": 184,
+  "usable_correct": 135,
+  "usable_accuracy_pct": 73.37,
+  "label_correct": 135,
+  "label_accuracy_pct": 73.37,
+  "schema_valid": 184,
+  "schema_valid_pct": 100.0,
+  "in_scope_n": 123,
+  "in_scope_correct": 99,
+  "in_scope_usable_correct": 99,
+  "in_scope_acc_pct": 80.49,
+  "in_scope_false_oos": 0,
+  "oos_n": 61,
+  "oos_tp": 36,
+  "oos_usable_tp": 36,
+  "oos_recall_pct": 59.02,
+  "oos_precision_pct": 100.0,
+  "oos_f1_pct": 74.23,
+  "bare_duration_oos_recall": "0/22",
+  "bare_duration_oos_recall_pct": 0.0,
+  "low_predicted_high": 0,
+  "high_empty_adjustments": "47/47",
+  "fixed_date_automated_pass": "23/29",
+  "fixed_date_automated_pass_pct": 79.31,
+  "flagged_fixed_date_rows": [
+    {
+      "row": 10,
+      "expected": "medium",
+      "predicted": "low",
+      "recommended_adjustments": [
+        "Reduce scope by deferring non-critical onboarding features to v5.1",
+        "Increase dedicated headcount by 2 engineers to eliminate shared resource risk",
+        "Extend the fixed deadline to June 26 to provide a 3-week buffer for testing and bug fixes"
+      ]
+    },
+    {
+      "row": 35,
+      "expected": "medium",
+      "predicted": "medium",
+      "recommended_adjustments": [
+        "Reduce allocation rate to 80% or 100% to ensure dedicated focus for the V3.0 release",
+        "Shift from fixed deadline to a target launch date with a 2-week buffer or extend the fixed deadline by 2 weeks",
+        "Mandate a formal regression testing gate before the fixed launch date to prevent quality slips"
+      ]
+    },
+    {
+      "row": 49,
+      "expected": "low",
+      "predicted": "low",
+      "recommended_adjustments": [
+        "Request a formal extension or renegotiation of the vendor contract end date to align with a realistic delivery window",
+        "Define a phased delivery plan with an interim milestone (e.g., core migration by month 3) to mitigate risk of total failure",
+        "Secure dedicated capacity for this migration by formally excluding the payments hotfix pipeline or increasing allocation to 100%"
+      ]
+    },
+    {
+      "row": 69,
+      "expected": "low",
+      "predicted": "low",
+      "recommended_adjustments": [
+        "Reduce engineer allocation to 100% or increase team size to ensure dedicated focus for the rewrite",
+        "Introduce a 2-week buffer or extend the deadline to 14 weeks to accommodate testing and potential rework",
+        "Define a phased delivery plan with an interim milestone (e.g., v4.0 core features) to allow for earlier validation and risk mitigation"
+      ]
+    },
+    {
+      "row": 77,
+      "expected": "low",
+      "predicted": "low",
+      "recommended_adjustments": [
+        "Request a phased delivery approach: ship the onboarding flow by June 1 without the new analytics integration, deferring the SDK update to a post-launch patch.",
+        "Secure dedicated capacity by temporarily reassigning the shared headcount or adding a dedicated resource to the App Store team for this sprint.",
+        "Establish a mandatory regression testing gate before the June 1 deadline, accepting that this may require a slight scope reduction or a minor timeline extension if the fixed slot cannot be moved."
+      ]
+    },
+    {
+      "row": 134,
+      "expected": "low",
+      "predicted": "low",
+      "recommended_adjustments": [
+        "Extend the deadline to May 15 to accommodate the 10-week duration plus a mandatory 2-week buffer for external dependency verification and historical delay patterns.",
+        "Require formal verification of the Acme Corp data feed integration before the start of the 10-week development cycle.",
+        "Mandate a dedicated QA phase with full test coverage, explicitly prohibiting scope cuts or skipped tests to meet the target date."
+      ]
+    }
+  ],
+  "confusion_matrix": {
+    "out_of_scope": {
+      "out_of_scope": 36,
+      "low": 12,
+      "medium": 6,
+      "high": 7
+    },
+    "low": {
+      "low": 36,
+      "medium": 7
+    },
+    "medium": {
+      "medium": 24,
+      "low": 7,
+      "high": 1
+    },
+    "high": {
+      "high": 39,
+      "medium": 9
+    }
+  }
+}

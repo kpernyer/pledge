@@ -1,0 +1,17 @@
+{
+  "model": "/private/tmp/macathon-model-Qwen3.5-4B",
+  "fine_tune_type": "lora",
+  "num_layers": 4,
+  "lora_parameters": {
+    "rank": 16,
+    "scale": 4.0,
+    "dropout": 0.0
+  },
+  "seed": 114,
+  "batch_size": 1,
+  "grad_accumulation_steps": 4,
+  "epochs": 3,
+  "optimizer": "adam",
+  "learning_rate": 5e-05,
+  "mask_prompt": true
+}

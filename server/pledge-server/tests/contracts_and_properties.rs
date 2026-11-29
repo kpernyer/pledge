@@ -102,15 +102,9 @@ async fn forgiving_multi_turn_clarification_merges_and_advises() {
         )
         .await
         .unwrap();
-    assert!(t1.as_str().contains("Oslo Bank confirms OK"));
-    assert!(t1.as_str().contains("you or someone else"));
-    assert!(t1.as_str().contains("or another date"));
-    assert!(!t1.as_str().contains("step 1/3"));
-    assert!(!t1.as_str().contains("deliverable"));
-
-    // Replying YES while still clarifying does NOT track an incomplete commitment
-    let premature_yes = svc.process_message(&phone, "YES").await.unwrap();
-    assert!(premature_yes.as_str().contains("you or someone else"));
+    assert!(t1.as_str().contains("put you down"));
+    assert!(t1.as_str().contains("change the date"));
+    assert!(!t1.as_str().contains("Tracked as"));
 
     // Turn 2: supplies owner -> asks ONLY for the due date with concrete suggestions
     let t2 = svc
@@ -120,8 +114,8 @@ async fn forgiving_multi_turn_clarification_merges_and_advises() {
         )
         .await
         .unwrap();
-    assert!(t2.as_str().contains("When should it be done by"));
-    assert!(t2.as_str().contains("or another date"));
+    assert!(t2.as_str().contains("If work starts today"));
+    assert!(t2.as_str().contains("a better date"));
     assert!(!t2.as_str().contains("someone else"));
 
     // Turn 3: "done by November 30" must NOT parse as RecordDone C-BY!
@@ -141,8 +135,8 @@ async fn forgiving_multi_turn_clarification_merges_and_advises() {
         .process_message(&phone, "Send the updated SLA to customer Nordea")
         .await
         .unwrap();
-    assert!(next_t1.as_str().contains("Nordea confirms OK"));
-    assert!(next_t1.as_str().contains("you, Hans, or someone else"));
+    assert!(next_t1.as_str().contains("put you down"));
+    assert!(next_t1.as_str().contains("like Hans"));
 }
 
 #[tokio::test]
@@ -253,16 +247,13 @@ async fn stale_pending_session_is_acknowledged_instead_of_silently_merged() {
         vec![Adjustment::parse("When is it due?").unwrap()],
     )
     .unwrap();
-    let stale_session = Session {
-        phone: phone.clone(),
-        state: SessionState::Clarifying {
-            draft: ProposalText::parse("Send a contract for system 47111 to customer Oslo Bank")
-                .unwrap(),
-            round: ClarificationRound::FIRST,
-            last_forecast: old_forecast,
-        },
-        parked_topics: Vec::new(),
-        updated_at: Utc::now() - Duration::minutes(20),
+    let mut stale_session = Session::new(phone.clone(), Utc::now() - Duration::minutes(20));
+    stale_session.state = SessionState::Clarifying {
+        draft: ProposalText::parse("Send a contract for system 47111 to customer Oslo Bank")
+            .unwrap(),
+        round: ClarificationRound::FIRST,
+        last_forecast: old_forecast,
+        offer: None,
     };
     store.save_session(stale_session).await.unwrap();
 
@@ -300,7 +291,7 @@ async fn multi_topic_persistence_and_natural_status_questions_in_turso() {
         )
         .await
         .unwrap();
-    assert!(t1.as_str().contains("Oslo Bank confirms OK"));
+    assert!(t1.as_str().contains("put you down"));
 
     // 2. Ask natural questions — answered from TursoDB without polluting Oslo Bank!
     let q1 = svc
@@ -322,7 +313,7 @@ async fn multi_topic_persistence_and_natural_status_questions_in_turso() {
         .await
         .unwrap();
     assert!(t2.as_str().contains("Parked Oslo Bank for later"));
-    assert!(t2.as_str().contains("Nordea confirms OK"));
+    assert!(t2.as_str().contains("put you down"));
 
     // 4. STATUS shows both Nordea (active) and Oslo Bank (parked)
     let st = svc.process_message(&phone, "STATUS").await.unwrap();
@@ -381,7 +372,7 @@ async fn org_shared_memory_teammate_suggestions_and_stop_compliance() {
         .process_message(&phone2, "Send the updated SLA to customer Nordea")
         .await
         .unwrap();
-    assert!(t1.as_str().contains("you, Kenneth, or someone else"));
+    assert!(t1.as_str().contains("like Kenneth"));
 
     // Phone 1 locks a commitment -> Phone 2 can see it in org STATUS and close it!
     let _ = svc
@@ -611,6 +602,217 @@ async fn http_negative_contracts_reject_invalid_inputs_and_surface_upstream_erro
     assert_eq!(upstream_err.status(), StatusCode::INTERNAL_SERVER_ERROR);
 }
 
+/// Simulates a commitment-centric v2 model that always scores feasibility as `High`
+/// without inspecting conversational speaker acceptance.
+struct AlwaysHighFeasibilityV2Model;
+
+#[async_trait]
+impl ModelClient for AlwaysHighFeasibilityV2Model {
+    fn backend_name(&self) -> String {
+        "v2-feasibility-mock".to_string()
+    }
+
+    async fn forecast(&self, _prompt: &ModelPrompt) -> Result<Forecast, InferenceError> {
+        Ok(Forecast::new(
+            pledge_domain::Likelihood::High,
+            pledge_domain::RiskList::new(vec![
+                pledge_domain::RiskDriver::parse("Tight review turnaround").unwrap(),
+            ])
+            .unwrap(),
+            Vec::new(),
+        )
+        .unwrap())
+    }
+}
+
+#[tokio::test]
+async fn v2_feasibility_model_gates_ravi_unanswered_request_until_accepted() {
+    use pledge_domain::{Likelihood, ProposalText};
+
+    let svc = AppService::new(
+        Arc::new(AlwaysHighFeasibilityV2Model),
+        Arc::new(JsonFileStore::in_memory()),
+        Arc::new(StdoutTransport),
+    );
+
+    let ravi_raw = "Proposed commitment: Owner: Ravi (sales engineer). Deliverable: Revised pricing quote for the Meridian account, sent as a PDF to the account exec. Deadline: Wednesday, November 5. Context: The account exec messaged Ravi: 'Can you get me the revised quote by Wednesday?' Ravi hasn't replied yet.";
+    let ravi_prop = ProposalText::parse(ravi_raw).unwrap();
+
+    let direct_ravi = svc.forecast_direct(None, &ravi_prop).await.unwrap();
+    assert_eq!(direct_ravi.success_likelihood(), Likelihood::OutOfScope);
+    let draft_ravi = svc
+        .assess_draft_feasibility(None, &ravi_prop)
+        .await
+        .unwrap();
+    assert_eq!(draft_ravi.success_likelihood(), Likelihood::High);
+
+    let ravi_phone = PhoneNumber::parse("+46709990181").unwrap();
+    let ravi_sms1 = svc.process_message(&ravi_phone, ravi_raw).await.unwrap();
+    assert!(
+        ravi_sms1
+            .as_str()
+            .contains("Draft feasibility (if accepted): HIGH")
+    );
+    assert!(ravi_sms1.as_str().contains("not yet a commitment"));
+    assert!(!ravi_sms1.as_str().contains("Reply YES to track"));
+
+    let premature_yes = svc.process_message(&ravi_phone, "YES").await.unwrap();
+    assert!(!premature_yes.as_str().contains("Tracked as C-"));
+
+    let ravi_confirmed = svc
+        .process_message(
+            &ravi_phone,
+            "Ravi confirmed yes — he agreed to send the revised Meridian quote by Wednesday, November 5.",
+        )
+        .await
+        .unwrap();
+    assert!(ravi_confirmed.as_str().contains("Reply YES to track"));
+    let ravi_locked = svc.process_message(&ravi_phone, "YES").await.unwrap();
+    assert!(ravi_locked.as_str().contains("Tracked as C-"));
+}
+
+#[tokio::test]
+async fn v2_feasibility_model_gates_tom_nod_across_sms_and_http() {
+    use pledge_domain::{Likelihood, ProposalText};
+
+    let svc = AppService::new(
+        Arc::new(AlwaysHighFeasibilityV2Model),
+        Arc::new(JsonFileStore::in_memory()),
+        Arc::new(StdoutTransport),
+    );
+
+    let tom_raw = "Proposed commitment: Owner: Tom (IT support lead). Deliverable: Meeting notes from the vendor security review, emailed to all attendees. Deadline: Tuesday, March 3. Context: The meeting organizer asked Tom at the end of the call: 'Tom, can you send out the notes by Tuesday?' Tom nodded and left the call without saying yes or no.";
+    let tom_prop = ProposalText::parse(tom_raw).unwrap();
+    assert_eq!(
+        svc.forecast_direct(None, &tom_prop)
+            .await
+            .unwrap()
+            .success_likelihood(),
+        Likelihood::OutOfScope
+    );
+
+    let tom_phone = PhoneNumber::parse("+46709990183").unwrap();
+    let tom_sms1 = svc.process_message(&tom_phone, tom_raw).await.unwrap();
+    assert!(
+        tom_sms1
+            .as_str()
+            .contains("Draft feasibility (if accepted): HIGH")
+    );
+    assert!(tom_sms1.as_str().contains("nod"));
+    assert!(!tom_sms1.as_str().contains("Reply YES to track"));
+
+    let tom_premature_yes = svc.process_message(&tom_phone, "YES").await.unwrap();
+    assert!(!tom_premature_yes.as_str().contains("Tracked as C-"));
+
+    let tom_confirmed = svc
+        .process_message(
+            &tom_phone,
+            "Tom confirmed he accepts sending the notes by Tuesday.",
+        )
+        .await
+        .unwrap();
+    assert!(tom_confirmed.as_str().contains("Reply YES to track"));
+    let tom_locked = svc.process_message(&tom_phone, "YES").await.unwrap();
+    assert!(tom_locked.as_str().contains("Tracked as C-"));
+
+    let app = http::router(svc);
+    let body_json = serde_json::json!({ "proposal": tom_raw }).to_string();
+
+    let commit_resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/v1/forecast")
+                .header("content-type", "application/json")
+                .body(Body::from(body_json.clone()))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(commit_resp.status(), StatusCode::OK);
+    let commit_bytes = commit_resp.into_body().collect().await.unwrap().to_bytes();
+    let commit_fc =
+        Forecast::parse_and_validate(std::str::from_utf8(&commit_bytes).unwrap()).unwrap();
+    assert_eq!(commit_fc.success_likelihood(), Likelihood::OutOfScope);
+
+    let draft_resp = app
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/v1/draft-feasibility")
+                .header("content-type", "application/json")
+                .body(Body::from(body_json))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(draft_resp.status(), StatusCode::OK);
+    let draft_bytes = draft_resp.into_body().collect().await.unwrap().to_bytes();
+    let draft_fc =
+        Forecast::parse_and_validate(std::str::from_utf8(&draft_bytes).unwrap()).unwrap();
+    assert_eq!(draft_fc.success_likelihood(), Likelihood::High);
+}
+
+#[tokio::test]
+async fn v2_feasibility_model_gates_bare_request_and_negated_acceptance_while_allowing_promise() {
+    use pledge_domain::{Likelihood, ProposalText};
+
+    let svc = AppService::new(
+        Arc::new(AlwaysHighFeasibilityV2Model),
+        Arc::new(JsonFileStore::in_memory()),
+        Arc::new(StdoutTransport),
+    );
+
+    // 1. Ordinary request: "Can you send the quote by Friday?" -> gated!
+    let req_text = "Can you send the quote by Friday?";
+    let req_prop = ProposalText::parse(req_text).unwrap();
+    assert_eq!(
+        svc.forecast_direct(None, &req_prop)
+            .await
+            .unwrap()
+            .success_likelihood(),
+        Likelihood::OutOfScope
+    );
+    let phone_req = PhoneNumber::parse("+46709990201").unwrap();
+    let sms_req = svc.process_message(&phone_req, req_text).await.unwrap();
+    assert!(sms_req.as_str().contains("Draft feasibility (if accepted)"));
+    assert!(!sms_req.as_str().contains("Reply YES to track"));
+    let premature = svc.process_message(&phone_req, "YES").await.unwrap();
+    assert!(!premature.as_str().contains("Tracked as C-"));
+
+    // 2. Negated acceptance: "Owner: Ravi has not accepted the task" -> gated!
+    let neg_text = "Owner: Ravi has not accepted the task to send the quote by Friday.";
+    let neg_prop = ProposalText::parse(neg_text).unwrap();
+    assert_eq!(
+        svc.forecast_direct(None, &neg_prop)
+            .await
+            .unwrap()
+            .success_likelihood(),
+        Likelihood::OutOfScope
+    );
+    let phone_neg = PhoneNumber::parse("+46709990202").unwrap();
+    let sms_neg = svc.process_message(&phone_neg, neg_text).await.unwrap();
+    assert!(sms_neg.as_str().contains("not yet a commitment"));
+    assert!(!sms_neg.as_str().contains("Reply YES to track"));
+
+    // 3. Positive first-person promise: "I’ll send the quote by Friday" -> forecasts & locks!
+    let pos_text = "I’ll send the quote by Friday.";
+    let pos_prop = ProposalText::parse(pos_text).unwrap();
+    assert_eq!(
+        svc.forecast_direct(None, &pos_prop)
+            .await
+            .unwrap()
+            .success_likelihood(),
+        Likelihood::High
+    );
+    let phone_pos = PhoneNumber::parse("+46709990203").unwrap();
+    let sms_pos = svc.process_message(&phone_pos, pos_text).await.unwrap();
+    assert!(sms_pos.as_str().contains("Reply YES to track"));
+    let locked = svc.process_message(&phone_pos, "YES").await.unwrap();
+    assert!(locked.as_str().contains("Tracked as C-"));
+}
+
 proptest! {
     #[test]
     fn sms_session_state_machine_never_panics_on_arbitrary_sequences(
@@ -645,4 +847,637 @@ proptest! {
             Ok(())
         })?;
     }
+}
+
+#[tokio::test]
+async fn date_offers_stay_with_their_thread_and_need_a_separate_lock() {
+    let svc = test_service();
+    let phone = PhoneNumber::parse("+46705550114").unwrap();
+    let first = svc
+        .process_message(&phone, "Email the quote to Acme")
+        .await
+        .unwrap();
+    let second = svc
+        .process_message(&phone, "NEW: Migrate the warehouse to Atlas")
+        .await
+        .unwrap();
+    assert!(second.as_str().contains("Parked Acme"));
+    let resumed = svc.process_message(&phone, "back to Acme").await.unwrap();
+    assert!(resumed.as_str().ends_with(first.as_str()));
+    let forecast = svc.process_message(&phone, "yes").await.unwrap();
+    assert!(!forecast.as_str().contains("Tracked as"));
+    assert!(forecast.as_str().contains("YES"));
+    assert!(
+        svc.process_message(&phone, "YES")
+            .await
+            .unwrap()
+            .as_str()
+            .contains("Tracked as")
+    );
+    assert!(
+        svc.process_message(&phone, "back to Atlas")
+            .await
+            .unwrap()
+            .as_str()
+            .contains("put you down")
+    );
+}
+
+#[test]
+fn acknowledgement_and_tentative_intent_are_unconfirmed() {
+    for text in [
+        "Yes, I received the request.",
+        "I’ll try to send the quote by Friday.",
+        "I will not send the quote by Friday.",
+    ] {
+        let proposal = pledge_domain::ProposalText::parse(text).unwrap();
+        assert!(!pledge_domain::AcceptanceEvidence::evaluate(&proposal).is_confirmed());
+    }
+}
+
+#[tokio::test]
+async fn self_and_date_offer_accepts_bare_date_override_in_one_turn_and_gates_teammates() {
+    let store = Arc::new(pledge_store::TursoStore::in_memory().await.unwrap());
+    let svc = AppService::new(
+        Arc::new(HeuristicMockClient),
+        store,
+        Arc::new(StdoutTransport),
+    );
+    let kenneth = PhoneNumber::parse("+46705550201").unwrap();
+    let sara = PhoneNumber::parse("+46705550202").unwrap();
+
+    let created = svc
+        .process_message(&kenneth, "CREATE Demo Co | Kenneth")
+        .await
+        .unwrap();
+    let org_id = created
+        .as_str()
+        .split_whitespace()
+        .find(|tok| tok.starts_with("ORG-"))
+        .unwrap()
+        .trim_matches(|c: char| !c.is_alphanumeric() && c != '-')
+        .to_string();
+    let _ = svc
+        .process_message(&sara, &format!("JOIN {org_id} Sara"))
+        .await
+        .unwrap();
+
+    // Path A (stage demo): "Email the quote to Acme" -> bare "Thursday" forecasts in 1 turn!
+    let offer_reply = svc
+        .process_message(&kenneth, "Email the quote to Acme")
+        .await
+        .unwrap();
+    assert!(offer_reply.as_str().contains("Can I put you down"));
+    assert!(offer_reply.as_str().contains("like Sara"));
+
+    let thursday_forecast = svc.process_message(&kenneth, "Thursday").await.unwrap();
+    assert!(
+        thursday_forecast.as_str().contains("YES to track it as-is"),
+        "expected immediate forecast confirmation prompt on bare date override, got: {thursday_forecast}"
+    );
+    assert!(
+        !thursday_forecast
+            .as_str()
+            .contains("Are you taking this one on?")
+    );
+
+    let locked = svc.process_message(&kenneth, "YES").await.unwrap();
+    assert!(locked.as_str().contains("Tracked as C-"));
+
+    // Path B (negative / safety check): naming teammate "Sara by Thursday" must NOT assume self-ownership
+    let offer2 = svc
+        .process_message(&kenneth, "Email the revised MSA to Nordea")
+        .await
+        .unwrap();
+    assert!(offer2.as_str().contains("Can I put you down"));
+
+    let sara_reply = svc
+        .process_message(&kenneth, "Sara by Thursday")
+        .await
+        .unwrap();
+    assert!(
+        !sara_reply.as_str().contains("YES to track it as-is"),
+        "naming another person with a date must stay gated until that owner confirms: {sara_reply}"
+    );
+}
+
+#[derive(Default)]
+struct CapturingTransport {
+    sent: tokio::sync::Mutex<Vec<pledge_transport::OutboundMessage>>,
+}
+
+#[async_trait::async_trait]
+impl pledge_transport::Transport for CapturingTransport {
+    fn transport_name(&self) -> &'static str {
+        "capturing-test-transport"
+    }
+
+    async fn send(
+        &self,
+        msg: pledge_transport::OutboundMessage,
+    ) -> Result<pledge_transport::MessageReceipt, pledge_transport::TransportError> {
+        self.sent.lock().await.push(msg);
+        Ok(pledge_transport::MessageReceipt {
+            provider_message_id: pledge_domain::ProviderMessageId::parse("msg-test-2fa").unwrap(),
+        })
+    }
+}
+
+struct StubWorldKnowledge;
+
+#[async_trait::async_trait]
+impl pledge_inference::WorldKnowledgeClient for StubWorldKnowledge {
+    fn provider_summary(&self) -> String {
+        "Tavily+Gemini-4".to_string()
+    }
+
+    async fn answer_sms(&self, query: &pledge_domain::SearchQuery) -> pledge_domain::SmsBody {
+        let q = query.as_str().to_ascii_lowercase();
+        let text = if q.contains("botsw") {
+            "Gaborone is the capital and largest city of Botswana."
+        } else if q.contains("ikea") {
+            "IKEA is a multinational home-furnishings retailer founded in Sweden in 1943."
+        } else {
+            "Grounded lookup complete."
+        };
+        pledge_domain::SmsBody::parse(text).unwrap()
+    }
+}
+
+async fn post_json_status(app: &axum::Router, uri: &str, body: &str) -> StatusCode {
+    app.clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri(uri)
+                .header("content-type", "application/json")
+                .body(Body::from(body.to_string()))
+                .unwrap(),
+        )
+        .await
+        .unwrap()
+        .status()
+}
+
+async fn get_status(app: &axum::Router, uri: &str) -> StatusCode {
+    app.clone()
+        .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
+        .await
+        .unwrap()
+        .status()
+}
+
+#[tokio::test]
+async fn vonage_two_factor_flow_enforces_trigger_delivery_verification_and_access_gate() {
+    let store = Arc::new(pledge_store::TursoStore::in_memory().await.unwrap());
+    let transport = Arc::new(CapturingTransport::default());
+    let svc = AppService::new(Arc::new(HeuristicMockClient), store, transport.clone());
+    let org = svc
+        .create_organisation(pledge_domain::OrgName::parse("Vault Sec").unwrap())
+        .await
+        .unwrap();
+    let app = http::router(svc);
+    let phone = "+46709998877";
+
+    // Negative: unknown org returns 404
+    assert_eq!(
+        post_json_status(
+            &app,
+            "/api/v1/orgs/ORG-NOPE/2fa/start",
+            r#"{"phone":"+46709998877","display_name":"Alice"}"#,
+        )
+        .await,
+        StatusCode::NOT_FOUND
+    );
+
+    // 1. Trigger + 2. Delivery: start 2FA challenge -> 202 Accepted and outbound OTP delivered
+    assert_eq!(
+        post_json_status(
+            &app,
+            &format!("/api/v1/orgs/{}/2fa/start", org.id),
+            r#"{"phone":"+46709998877","display_name":"Alice"}"#,
+        )
+        .await,
+        StatusCode::ACCEPTED
+    );
+
+    let delivered_sms = {
+        let guard = transport.sent.lock().await;
+        assert_eq!(guard.len(), 1);
+        guard[0].body.as_str().to_string()
+    };
+    let otp = delivered_sms
+        .split_whitespace()
+        .map(|tok| tok.trim_matches(|c: char| !c.is_ascii_digit()))
+        .find(|tok| tok.len() == 6)
+        .expect("6-digit OTP present in delivered message")
+        .to_string();
+
+    // Negative: unverified user is blocked from org view (with ?phone=...) and CLI chat (403 Forbidden)
+    let view_uri = format!("/api/v1/orgs/{}/view?phone=46709998877", org.id);
+    let chat_payload = format!(r#"{{"phone":"{phone}","text":"What is cooking?"}}"#);
+    assert_eq!(get_status(&app, &view_uri).await, StatusCode::FORBIDDEN);
+    assert_eq!(
+        post_json_status(&app, "/api/v1/chat", &chat_payload).await,
+        StatusCode::FORBIDDEN
+    );
+
+    // Negative: malformed OTP -> 400 Bad Request; wrong 6-digit OTP -> 401 Unauthorized
+    let verify_uri = format!("/api/v1/orgs/{}/2fa/verify", org.id);
+    assert_eq!(
+        post_json_status(
+            &app,
+            &verify_uri,
+            &format!(r#"{{"phone":"{phone}","code":"12ab"}}"#),
+        )
+        .await,
+        StatusCode::BAD_REQUEST
+    );
+    let wrong_code = if otp == "000000" { "999999" } else { "000000" };
+    assert_eq!(
+        post_json_status(
+            &app,
+            &verify_uri,
+            &format!(r#"{{"phone":"{phone}","code":"{wrong_code}"}}"#),
+        )
+        .await,
+        StatusCode::UNAUTHORIZED
+    );
+
+    // 3. Verification + 4. Result: valid OTP -> 200 OK (Access Granted)
+    assert_eq!(
+        post_json_status(
+            &app,
+            &verify_uri,
+            &format!(r#"{{"phone":"{phone}","code":"{otp}"}}"#),
+        )
+        .await,
+        StatusCode::OK
+    );
+
+    // Protected org view and CLI chat now succeed with 200 OK!
+    assert_eq!(get_status(&app, &view_uri).await, StatusCode::OK);
+    assert_eq!(
+        post_json_status(&app, "/api/v1/chat", &chat_payload).await,
+        StatusCode::OK
+    );
+}
+
+#[tokio::test]
+async fn open_world_sms_queries_answer_via_tavily_and_preserve_active_commitment_draft() {
+    let store = Arc::new(pledge_store::TursoStore::in_memory().await.unwrap());
+    let svc = AppService::new(
+        Arc::new(HeuristicMockClient),
+        store,
+        Arc::new(StdoutTransport),
+    )
+    .with_world_knowledge(Arc::new(StubWorldKnowledge));
+
+    let phone = PhoneNumber::parse("+46708887766").unwrap();
+
+    // 1. Start an incomplete commitment draft
+    let draft_reply = svc
+        .process_message(&phone, "Send supplier agreement to customer IKEA")
+        .await
+        .unwrap();
+    assert!(!draft_reply.as_str().is_empty());
+
+    // 2. Curveball open-world lookups mid-thread must NOT corrupt or overwrite the draft
+    let ikea_info = svc
+        .process_message(&phone, "Find information about IKEA")
+        .await
+        .unwrap();
+    assert!(ikea_info.as_str().contains("founded in Sweden in 1943"));
+    assert!(ikea_info.as_str().contains("draft is still saved"));
+
+    let botswana = svc
+        .process_message(&phone, "what is the capital of Botswna")
+        .await
+        .unwrap();
+    assert!(botswana.as_str().contains("Gaborone"));
+    assert!(botswana.as_str().contains("draft is still saved"));
+
+    // Verify STATUS still lists the untouched IKEA draft
+    let status = svc.process_message(&phone, "STATUS").await.unwrap();
+    assert!(status.as_str().contains("IKEA"));
+
+    // 3. Resume the exact saved draft seamlessly and lock it in
+    let forecast_reply = svc
+        .process_message(
+            &phone,
+            "Kenneth will send the IKEA supplier agreement by Friday",
+        )
+        .await
+        .unwrap();
+    assert!(forecast_reply.as_str().contains("YES to track"));
+
+    let locked = svc.process_message(&phone, "YES").await.unwrap();
+    assert!(locked.as_str().contains("Tracked as C-"));
+}
+
+#[tokio::test]
+async fn returning_after_minutes_or_hours_uses_in_regards_to_instead_of_vague_this() {
+    use chrono::{Duration, Utc};
+    use pledge_domain::{
+        Adjustment, ClarificationRound, DraftOffer, Likelihood, ProposalText, RiskDriver, RiskList,
+        Session, SessionState,
+    };
+    use pledge_store::Store;
+
+    let store = Arc::new(pledge_store::TursoStore::in_memory().await.unwrap());
+    let phone = PhoneNumber::parse("+46707776655").unwrap();
+    let now = Utc::now();
+
+    // Seed an unfinished Clarifying thread updated 4 minutes ago (>= 90s recency threshold)
+    let forecast = Forecast::new(
+        Likelihood::OutOfScope,
+        RiskList::new(vec![RiskDriver::parse("No due date yet").unwrap()]).unwrap(),
+        vec![Adjustment::parse("When is it due?").unwrap()],
+    )
+    .unwrap();
+    let monday = chrono::NaiveDate::from_ymd_opt(2026, 12, 7).unwrap();
+    let mut paused_session = Session::new(phone.clone(), now - Duration::minutes(4));
+    paused_session.state = SessionState::Clarifying {
+        draft: ProposalText::parse("Send the Oslo Bank contract").unwrap(),
+        round: ClarificationRound::FIRST,
+        last_forecast: forecast,
+        offer: Some(DraftOffer::SelfAndDate(monday)),
+    };
+    store.save_session(paused_session).await.unwrap();
+
+    let svc = AppService::new(
+        Arc::new(HeuristicMockClient),
+        store,
+        Arc::new(StdoutTransport),
+    );
+
+    // User replies "1" (invalid adjustment while clarifying) after 4 minutes ->
+    // Pledge re-asks the offer anchored with `In regards to "Send the Oslo Bank contract"` instead of bare `this`!
+    let anchored = svc.process_message(&phone, "1").await.unwrap();
+    assert!(
+        anchored
+            .as_str()
+            .starts_with("In regards to \"Send the Oslo Bank contract\" —"),
+        "expected In regards to anchor after 4-min pause, got: {anchored}"
+    );
+    assert!(!anchored.as_str().contains("do this"));
+
+    // Immediate next reply (<1s later) does NOT repeat `In regards to`
+    let immediate = svc.process_message(&phone, "Thursday").await.unwrap();
+    assert!(
+        !immediate.as_str().starts_with("In regards to"),
+        "immediate turn (<90s) should stay concise without repeating In regards to: {immediate}"
+    );
+}
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)]
+async fn two_job_sequence_learning_morning_brief_reminders_and_renegotiation_e2e() {
+    use pledge_domain::{
+        CheckInStatus, LearningDatasetBundle, MorningBriefBatchReceipt, OutcomeCensoring,
+        ReminderBatchReceipt, RevisionStage, SuggestionResolution,
+    };
+
+    let store = Arc::new(pledge_store::TursoStore::in_memory().await.unwrap());
+    let svc = AppService::new(
+        Arc::new(HeuristicMockClient),
+        store,
+        Arc::new(StdoutTransport),
+    );
+    let kenneth = PhoneNumber::parse("+46708880001").unwrap();
+    let sara = PhoneNumber::parse("+46708880002").unwrap();
+
+    // 1. Multi-user organisation setup
+    let created = svc
+        .process_message(&kenneth, "CREATE Nordic Labs | Kenneth")
+        .await
+        .unwrap();
+    let org_id = created
+        .as_str()
+        .split_whitespace()
+        .find(|tok| tok.starts_with("ORG-"))
+        .unwrap()
+        .trim_matches(|c: char| !c.is_alphanumeric() && c != '-')
+        .to_string();
+    let _ = svc
+        .process_message(&sara, &format!("JOIN {org_id} Sara"))
+        .await
+        .unwrap();
+
+    // 2. Job 1 + Pre-commit steering sequence:
+    //    Kenneth texts "Email the external vendor quote to Acme" -> Monday offered -> replies "tomorrow" (DateOverridden) ->
+    //    steers with adjustment "1" -> locks with YES!
+    let _ = svc
+        .process_message(&kenneth, "Email the external vendor quote to Acme")
+        .await
+        .unwrap();
+    let _ = svc.process_message(&kenneth, "tomorrow").await.unwrap();
+    let _ = svc.process_message(&kenneth, "1").await.unwrap();
+    let locked = svc.process_message(&kenneth, "YES").await.unwrap();
+    let cid = locked
+        .as_str()
+        .split_whitespace()
+        .find(|tok| tok.starts_with("C-"))
+        .unwrap()
+        .to_string();
+
+    // Sara also locks an open commitment due today (remains unanswered at export time)
+    let _ = svc
+        .process_message(&sara, "I will send the security checklist today")
+        .await
+        .unwrap();
+    let sara_locked = svc.process_message(&sara, "YES").await.unwrap();
+    assert!(sara_locked.as_str().contains("Tracked as C-"));
+
+    // 3. Dispatch Morning Brief & Upcoming Reminders via HTTP API (plus negative horizon test)
+    let app = http::router(svc.clone());
+
+    let bad_rem = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri(format!("/api/v1/orgs/{org_id}/reminders"))
+                .header("content-type", "application/json")
+                .body(Body::from(r#"{"horizon_days":0}"#))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(bad_rem.status(), StatusCode::BAD_REQUEST);
+
+    let brief_resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri(format!("/api/v1/orgs/{org_id}/morning-brief"))
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(brief_resp.status(), StatusCode::OK);
+    let brief_bytes = brief_resp.into_body().collect().await.unwrap().to_bytes();
+    let brief_receipt: MorningBriefBatchReceipt = serde_json::from_slice(&brief_bytes).unwrap();
+    assert_eq!(brief_receipt.sent.len(), 2);
+
+    // Duplicate morning brief on the same day is skipped idempotently
+    let brief_dup = svc
+        .dispatch_org_morning_brief(
+            &pledge_domain::OrgId::parse(&org_id).unwrap(),
+            chrono::Utc::now(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(brief_dup.sent.len(), 0);
+    assert_eq!(brief_dup.skipped_already_sent_today, 2);
+
+    let rem_resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri(format!("/api/v1/orgs/{org_id}/reminders"))
+                .header("content-type", "application/json")
+                .body(Body::from(r#"{"horizon_days":7}"#))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(rem_resp.status(), StatusCode::OK);
+    let rem_bytes = rem_resp.into_body().collect().await.unwrap().to_bytes();
+    let rem_receipt: ReminderBatchReceipt = serde_json::from_slice(&rem_bytes).unwrap();
+    assert_eq!(rem_receipt.sent_check_ins.len(), 2);
+
+    // 4. Post-commit renegotiation ("do you need more time?") followed by DONE:
+    //    Original promise stays immutable, renegotiation_count increments, and LearningTrace
+    //    records delivered_after_renegotiation=true & delivered_as_promised=false!
+    let extended = svc
+        .process_message(&kenneth, &format!("EXTEND {cid} in 5 days vendor delayed"))
+        .await
+        .unwrap();
+    assert!(extended.as_str().contains("original promise preserved"));
+
+    let _ = svc
+        .process_message(&kenneth, &format!("DONE {cid}"))
+        .await
+        .unwrap();
+
+    // Negative check on fixed regulatory cutoff: EXTEND past fixed date is refused!
+    let _ = svc
+        .process_message(
+            &kenneth,
+            "I will submit the regulatory audit filing by 2026-12-01 (fixed portal closes).",
+        )
+        .await
+        .unwrap();
+    let fixed_locked = svc.process_message(&kenneth, "YES").await.unwrap();
+    let fixed_id = fixed_locked
+        .as_str()
+        .split_whitespace()
+        .find(|tok| tok.starts_with("C-"))
+        .unwrap()
+        .to_string();
+    let refused = svc
+        .process_message(&kenneth, &format!("EXTEND {fixed_id} 2026-12-20"))
+        .await
+        .unwrap();
+    assert!(refused.as_str().contains("fixed cutoff"));
+
+    // Remind the newly locked fixed commitment (skipping Sara's already-reminded commitment) and confirm ON TRACK
+    let rem_second = svc
+        .dispatch_due_soon_reminders(
+            &pledge_domain::OrgId::parse(&org_id).unwrap(),
+            pledge_domain::LookaheadHorizon::from_days(7).unwrap(),
+            chrono::Utc::now(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(rem_second.sent_check_ins.len(), 1);
+    assert_eq!(rem_second.skipped_already_reminded_today, 1);
+
+    let on_track = svc
+        .process_message(&kenneth, &format!("ON TRACK {fixed_id}"))
+        .await
+        .unwrap();
+    assert!(on_track.as_str().contains("keeping"));
+
+    // 5. Inspect `/api/v1/learning-dataset` for uncorrupted Job 1 + Job 2 data
+    let ds_resp = app
+        .oneshot(
+            Request::builder()
+                .uri("/api/v1/learning-dataset")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(ds_resp.status(), StatusCode::OK);
+    let ds_bytes = ds_resp.into_body().collect().await.unwrap().to_bytes();
+    let bundle: LearningDatasetBundle = serde_json::from_slice(&ds_bytes).unwrap();
+
+    // Only Kenneth's closed commitment appears in commitment_traces; Sara's + fixed open stay unanswered!
+    assert_eq!(bundle.commitment_traces.len(), 1);
+    assert_eq!(bundle.unanswered_open_commitments, 2);
+    let trace = &bundle.commitment_traces[0];
+    assert_eq!(trace.pre_commit_revisions, 1);
+    assert_eq!(trace.renegotiation_count, 1);
+    assert!(!trace.delivered_as_promised);
+    assert!(trace.delivered_after_renegotiation);
+
+    // Revision chain for `cid` preserves DraftEvaluated (SupersededBeforeCommit) ->
+    // AcceptedPromise (SupersededByRenegotiation) -> RenegotiatedAfterCommit (Observable)
+    let cid_parsed = pledge_domain::CommitmentId::parse(&cid).unwrap();
+    let cid_revs: Vec<_> = bundle
+        .revisions
+        .iter()
+        .filter(|r| r.commitment_id.as_ref() == Some(&cid_parsed))
+        .collect();
+    assert_eq!(cid_revs.len(), 3);
+    assert_eq!(cid_revs[0].stage, RevisionStage::DraftEvaluated);
+    assert_eq!(
+        cid_revs[0].censoring,
+        OutcomeCensoring::SupersededBeforeCommit
+    );
+    assert_eq!(cid_revs[1].stage, RevisionStage::AcceptedPromise);
+    assert_eq!(
+        cid_revs[1].censoring,
+        OutcomeCensoring::SupersededByRenegotiation
+    );
+    assert_eq!(cid_revs[2].stage, RevisionStage::RenegotiatedAfterCommit);
+    assert_eq!(cid_revs[2].censoring, OutcomeCensoring::Observable);
+
+    // Job-1 suggestion feedback captured both DateOverridden ("tomorrow") and SelectedAdjustmentOption ("1")
+    assert!(
+        bundle
+            .suggestion_feedback
+            .iter()
+            .any(|f| matches!(f.resolution, SuggestionResolution::DateOverridden { .. }))
+    );
+    assert!(bundle.suggestion_feedback.iter().any(|f| matches!(
+        f.resolution,
+        SuggestionResolution::SelectedAdjustmentOption { .. }
+    )));
+
+    // Check-in statuses: first reminder resolved to RequestedMoreTime, fixed reminder to ConfirmedOnTrack,
+    // and Sara's unanswered reminder remains strictly Unanswered!
+    assert!(
+        bundle
+            .check_ins
+            .iter()
+            .any(|c| c.status == CheckInStatus::RequestedMoreTime)
+    );
+    assert!(
+        bundle
+            .check_ins
+            .iter()
+            .any(|c| c.status == CheckInStatus::ConfirmedOnTrack)
+    );
+    assert!(
+        bundle
+            .check_ins
+            .iter()
+            .any(|c| c.status == CheckInStatus::Unanswered)
+    );
 }

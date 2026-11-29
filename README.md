@@ -24,9 +24,10 @@ Pledge is a self-hosted Rust system that turns any phone into a blunt, private c
    - `recommended_adjustments` (concrete changes that respect fixed constraints like immovable regulatory deadlines)
 3. **Mini-organisation with shared, continuously learning memory:** Multiple teammates (`User`s identified by E.164 phone number) join the same `Organisation` (`CREATE <Org Name> | <Your Name>` / `JOIN ORG-XXXX <Your Name>`). Every teammate shares the organisation's commitment history, gets automatic teammate owner suggestions (*"you, Hans, or someone else"*), and can close commitments (`DONE` / `LATE` / `MISSED`) from any member's phone. Every closed outcome updates shared TursoDB memory for future forecasts *and* exports as an anonymized trace (`GET /api/v1/traces` or `pledge export-traces`) to continuously calibrate and retrain the local 4B model.
 
-### Vonage Authentication & Security Best Practices
+### Vonage Authentication, 2FA & Security Best Practices
 
-Pledge follows **Vonage Messages API v1** security and reliability best practices:
+Pledge follows **Vonage Messages API v1** and **Vonage Verify v2** security best practices:
+- **Two-Factor Authentication (`Lock It Down with 2FA`):** Enrolling via `just org-join-2fa` (`POST /api/v1/orgs/{id}/2fa/start` → `POST /api/v1/orgs/{id}/2fa/verify` or SMS `VERIFY 123456`) triggers a 6-digit OTP via **Vonage Verify v2** (`/v2/verify`) or **Vonage Messages API v1** (`/v1/messages`), enforces a 5-minute `VerificationWindow` and 3-attempt `OtpAttemptBudget` with constant-time verification, and blocks unverified access with `403 Forbidden` until verified.
 - **E.164 phone identity:** Every sender/recipient is parsed and normalized at the system boundary (`PhoneNumber`, pure E.164 digits); inbound webhook receipt proves phone possession when joining an organisation.
 - **Webhook authenticity (`VONAGE_SIGNATURE_SECRET`):** Pure-Rust **HS256 JWT** verification (`Authorization: Bearer <jwt>`) with **SHA-256 `payload_hash`** verification over the raw request body (`verify_vonage_webhook_jwt`).
 - **Outbound auth:** Supports both Vonage Application **Bearer JWT** (production) and **HTTP Basic** (`VONAGE_API_KEY` + `VONAGE_API_SECRET`) over TLS (`rustls`).
@@ -37,7 +38,8 @@ Pledge follows **Vonage Messages API v1** security and reliability best practice
 
 - **Zero friction, universal reach:** SMS is the one standard already on every phone—no app install, no onboarding. Messaging sits behind a Rust `Transport` trait so Telegram or Signal can plug in later without touching core logic.
 - **Server-side intelligence, local privacy:** Running the 4B model on your own server gives every user shared organizational memory with zero cloud data egress and sub-second inference.
-- **Honest science, not hype:** On our frozen **189-row `D5` benchmark** ([`model/eval/EVALUATION.md`](model/eval/EVALUATION.md)), even a frontier cloud LLM (`gemini-3.1-pro-preview`, 8.1s, ~$3.17/1k) scores **56.6%**—slightly below untrained local `Qwen3.5-4B` (**57.7%**, **79.3%** in-scope likelihood, 100% strict 3-field JSON, 0/30 costly mistakes), while specialized cloud decision models (**Jev** 76.2%, **Eevo** 70.4–74.1%) lead on the clarity gate (85–97%) without generating SMS advice. Post-training local `Qwen3.5-4B` on that exact gap—and continuously retraining on real `pledge export-traces` outcomes—gives you task-specific accuracy, full SMS guidance, and zero cloud data egress.
+- **Honest science, not hype:** On our frozen **189-row `D5` benchmark** ([`model/eval/EVALUATION.md`](model/eval/EVALUATION.md)), we evaluated **10 configurations** across local SLMs, frontier cloud LLMs, and zero-output-token decision models: **Distil-tuned `Qwen3.5-4B`** (**59.8%** overall, **81.6%** in-scope likelihood, 0/30 costly mistakes) beats untrained `Qwen3.5-4B` (**57.7%** / **79.3%**) and `gemini-3.1-pro-preview` (**56.6%** at 8.1s), trails **`gemini-4-neon`** (**61.4%** overall / **85.1%** in-scope at 8.9s & `$17.27/1k`) by just 1.6 points at `$0` local cost, and complements zero-output-token decision models (**`gemini-decision-1`** 68.3% / 85.3% clarity recall in 310ms, **Jev** 76.2% / 97.1%, **Eevo** 70.4–74.1% / 85–96%).
+- **Zero-surprise live SMS surface + 100% offline mode:** Open-world SMS questions (*"Find information about IKEA"*, *"What is the capital of Botswana?"*) are routed side-effect-free via **`gemini-decision-1` + Tavily + Gemini 4** (preserving active commitment drafts untouched), while `PLEDGE_OFFLINE=true` (`just sim-offline`) runs **100% locally with no internet** on `Qwen3.5-4B` + pure-Rust `TursoDB`.
 
 - **Local 1-layer LoRA vs. full-depth cloud LoRA:** On Apple Silicon (`model/training/iteration-1/train_local.py`), our fast on-device LoRA adapts only the **final 1 of 32 layers** (`num_layers: 1`, `rank: 16`, 3.7 MB adapter, first 31 layers frozen & cached) for speed and memory safety—acting as a conservative lower bound compared to **full-depth 32-layer LoRA** on Distil cloud GPUs (`model/training/iteration-1/train.yaml`).
 
@@ -58,11 +60,13 @@ flowchart LR
 | [`interaction/`](interaction/README.md) | **Interaction** | Channel-agnostic `Transport` trait, Vonage Messages API v1 (`sms` & `whatsapp` sandbox), stdout sim |
 | [`server/`](server/README.md) | **Server** | Strict semantic domain types (`pledge-domain`), pure-Rust TursoDB memory (`pledge-store`), Axum webhooks, live traces API & CLI (`pledge-server`) |
 | [`model/`](model/README.md) | **Model** | Local inference (`inference/`), Distil training (`training/`), datasets (`data/train/`, `data/test/`), evaluation (`eval/`) |
-| [`docs/PITCH.md`](docs/PITCH.md) | **Storytelling** | 2-minute hackathon pitch & 60-second live demo script |
+| [`DEMO/`](DEMO/README.md) | **Presentation & Challenges** | Demo hub, 2-minute pitch (`DEMO/PITCH.md`), partner challenge statements & low-hanging fruit (`DEMO/CHALLENGES.md`) |
 | [`Justfile`](Justfile) | **Task Runner** | One-word commands (`just explain`, `just build`, `just test`, `just clean`, `just sim`, `just serve`, `just bench`) |
 | [`AGENTS.md`](AGENTS.md) | **Standards** | Idiomatic Rust rules (no stringly-typed APIs, no anonymous intervals, mandatory negative & `proptest` suites) |
 
 ---
+
+The opt-in `just serve-sms-iteration` profile sends the active draft to Jev for clarification and effort sizing. Qwen, the team roster, session threads and ledger history stay local. See the [SMS iteration profile](server/README.md#sms-iteration-profile).
 
 ## Quickstart (`Justfile`)
 
@@ -156,4 +160,4 @@ We built Pledge at BIG BERLIN HACK in Berlin on November 28–29, 2026. Thank yo
 | Technology partners | Aikido, ClickHouse, Gradium, Tavily, Vonage |
 | Track partners | Almedia, Arbio, Cortea, Distil Labs, F13, Qontext, Reonic |
 
-Two partners contributed tools we used directly. Pledge uses **Vonage** for SMS and **Distil Labs** to generate synthetic commitment examples and train our cloud model.
+Four event partners power distinct layers of Pledge: **Vonage** (SMS/WhatsApp Messages API + 2FA OTP verification), **Distil Labs** (synthetic counterfactual generation & student fine-tuning for our offline-capable local 4B forecaster), **Google DeepMind** (live `gemini-decision-1` intent routing + `Gemini 4` conversational synthesis & benchmark baselines), and **Tavily** (real-time web grounding for open-world SMS questions).

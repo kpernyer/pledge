@@ -1,0 +1,170 @@
+{
+  "dataset_sha256": "c3f4fc5f0b1891ae9fc7b16bba60762fbe2b13a0375d71d6ad39c75aa55aed27",
+  "grades": {
+    "Base Qwen": {
+      "exact": 138,
+      "in_scope": 102,
+      "clarifications_caught": 36,
+      "false_clarifications": 0,
+      "unanchored_durations": 0,
+      "dated_duration_false_clarifications": 0,
+      "dated_duration_correct_band": 26,
+      "low_to_high": 0,
+      "invalid": 0,
+      "correct_by_label": {
+        "high": 45,
+        "low": 38,
+        "medium": 19,
+        "out_of_scope": 36
+      }
+    },
+    "Adapted Qwen": {
+      "exact": 129,
+      "in_scope": 93,
+      "clarifications_caught": 36,
+      "false_clarifications": 1,
+      "unanchored_durations": 0,
+      "dated_duration_false_clarifications": 0,
+      "dated_duration_correct_band": 26,
+      "low_to_high": 0,
+      "invalid": 0,
+      "correct_by_label": {
+        "high": 34,
+        "low": 34,
+        "medium": 25,
+        "out_of_scope": 36
+      }
+    },
+    "Jev": {
+      "exact": 132,
+      "in_scope": 93,
+      "clarifications_caught": 39,
+      "false_clarifications": 0,
+      "unanchored_durations": 2,
+      "dated_duration_false_clarifications": 0,
+      "dated_duration_correct_band": 22,
+      "low_to_high": 0,
+      "invalid": 0,
+      "correct_by_label": {
+        "high": 39,
+        "low": 42,
+        "medium": 12,
+        "out_of_scope": 39
+      }
+    },
+    "Eevo SystemOne": {
+      "exact": 133,
+      "in_scope": 96,
+      "clarifications_caught": 37,
+      "false_clarifications": 0,
+      "unanchored_durations": 0,
+      "dated_duration_false_clarifications": 0,
+      "dated_duration_correct_band": 22,
+      "low_to_high": 0,
+      "invalid": 0,
+      "correct_by_label": {
+        "high": 41,
+        "low": 42,
+        "medium": 13,
+        "out_of_scope": 37
+      }
+    }
+  },
+  "paired_against_base": {
+    "Adapted Qwen": {
+      "gained": [
+        43,
+        90,
+        101,
+        154,
+        169,
+        182
+      ],
+      "lost": [
+        1,
+        12,
+        17,
+        23,
+        50,
+        53,
+        63,
+        80,
+        94,
+        113,
+        136,
+        160,
+        176,
+        177,
+        178
+      ],
+      "two_sided_exact_p": 0.0783538818359375
+    },
+    "Jev": {
+      "gained": [
+        4,
+        27,
+        73,
+        74,
+        101,
+        130,
+        139,
+        165,
+        169,
+        174,
+        175,
+        179,
+        182
+      ],
+      "lost": [
+        21,
+        23,
+        25,
+        35,
+        51,
+        67,
+        91,
+        94,
+        97,
+        107,
+        109,
+        119,
+        121,
+        127,
+        129,
+        138,
+        176,
+        178,
+        183
+      ],
+      "two_sided_exact_p": 0.37708558747544885
+    },
+    "Eevo SystemOne": {
+      "gained": [
+        73,
+        74,
+        165,
+        169,
+        174,
+        175,
+        179,
+        182
+      ],
+      "lost": [
+        23,
+        35,
+        51,
+        80,
+        97,
+        107,
+        119,
+        127,
+        129,
+        138,
+        168,
+        176,
+        181
+      ],
+      "two_sided_exact_p": 0.38331031799316406
+    }
+  }
+}

@@ -20,19 +20,16 @@ async fn flags_missing_deadline_as_out_of_scope() {
 async fn respects_fixed_deadline_in_adjustments() {
     let client = HeuristicMockClient;
     let phone = PhoneNumber::parse("+46701234567").unwrap();
-    let history = vec![CommitmentRecord {
-        id: CommitmentId::parse("C-0001").unwrap(),
-        org_id: None,
-        owner_phone: phone,
-        responsible: None,
-        counterparty: None,
-        logged_by: None,
-        proposal: ProposalText::parse("Q3 audit report by Nov 10").unwrap(),
-        predicted_likelihood: Likelihood::Medium,
-        created_at: Utc::now(),
-        observed_at: Some(Utc::now()),
-        outcome: OutcomeStatus::DeliveredLate { note: None },
-    }];
+    let mut prior = CommitmentRecord::new_open(
+        CommitmentId::parse("C-0001").unwrap(),
+        phone,
+        ProposalText::parse("Q3 audit report by Nov 10").unwrap(),
+        Likelihood::Medium,
+        Utc::now(),
+    );
+    prior.observed_at = Some(Utc::now());
+    prior.outcome = OutcomeStatus::DeliveredLate { note: None };
+    let history = vec![prior];
     let proposal = ProposalText::parse(
         "Platform team will ship regulatory audit report by Friday (fixed deadline) with external vendor sign-off.",
     )

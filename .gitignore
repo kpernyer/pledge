@@ -10,3 +10,4 @@ __pycache__/
 **/*.rs.bk
 *.safetensors
 *.gguf
+*.tar

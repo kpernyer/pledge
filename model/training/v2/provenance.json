@@ -1,9 +1,9 @@
 {
-  "schema_version": "v2-commitment-centric",
+  "schema_version": "v2.1-commitment-centric-repaired",
   "test_v2": {
     "path": "model/training/benchmark/v2/test.jsonl",
     "rows": 184,
-    "sha256": "2d5ec004962b8fa7a032df8b8d8473e83fa9bcae075e55538b1614e29beab58c",
+    "sha256": "f5af33e686a2582bdb31d88903bf7b6da785615fe9ac65ee0b65543bd13764d1",
     "distribution": {
       "high": 48,
       "medium": 32,
@@ -24,7 +24,7 @@
   "train_v2": {
     "path": "model/training/v2/dataset/train.jsonl",
     "rows": 226,
-    "sha256": "5a0db453105b260411e87eb5a6fb3a7010459991aa2490561a3fa514f35d112e",
+    "sha256": "a1f3e8717d236a263d5a58cced6a308d1e1ed098c597c72b9891e2c97f4fe67f",
     "distribution": {
       "high": 40,
       "medium": 57,
@@ -36,22 +36,32 @@
   "valid_v2": {
     "path": "model/training/v2/valid.jsonl",
     "rows": 24,
-    "sha256": "4844a71f4f7b62faf87086703e4a6246de7fd88ea9a0ad9753f04773297ca56d",
+    "sha256": "c1d9b35d64976daf3e8881f06a0e102b30f2e72d59cf0ca313bf62b7124ebf61",
     "distribution": {
       "high": 5,
       "medium": 5,
       "low": 6,
       "out_of_scope": 8
     },
-    "unique_teacher_scenarios_used": 16
+    "unique_teacher_scenarios_used": 16,
+    "independent_hand_authored_ambiguities": 8
   },
   "cleaning_repairs": {
-    "repaired_high_non_empty_adjustments": 32,
-    "repaired_immovable_deadline_adjustments": 18,
-    "skipped_duplicate_source": 2
+    "normalized_high_non_empty_adjustments": 32,
+    "repaired_fixed_deadline_adjustments": 33,
+    "skipped_duplicate_source": 2,
+    "matched_duration_vs_due_pairs": 22
+  },
+  "audits": {
+    "dollar_signs_remaining": 0,
+    "in_scope_promise_and_timing_preserved": "100%",
+    "independent_fixed_date_contradictions": 0,
+    "top13_train_oos_trigrams_train_recall": "24/70",
+    "top13_train_oos_trigrams_valid_recall": "0/8",
+    "top13_train_oos_trigrams_test_recall": "5/61"
   },
   "leakage_checks": {
-    "max_5gram_jaccard_train_or_valid_vs_test": 0.0526,
-    "max_5gram_jaccard_train_vs_valid": 0.2727
+    "max_5gram_jaccard_train_or_valid_vs_test": 0.0909,
+    "max_5gram_jaccard_train_vs_valid": 0.1049
   }
 }

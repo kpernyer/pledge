@@ -5,7 +5,8 @@
   ],
   "dataset": "467ded0d-b375-41cc-b443-7efb65f214b3",
   "pid": 68108,
-  "status": "JOB_RUNNING",
-  "checked": "2026-11-28T21:37:27+00:00",
-  "absent_checks": 0
+  "status": "JOB_SUCCESS",
+  "checked": "2026-11-28T22:36:32+00:00",
+  "absent_checks": 0,
+  "finished": "2026-11-28T22:36:32+00:00"
 }

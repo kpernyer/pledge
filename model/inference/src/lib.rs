@@ -1,13 +1,22 @@
+pub mod gemini_decision;
+pub mod jev;
 pub mod mock;
 pub mod openai_compat;
+pub mod world;
 
 use async_trait::async_trait;
 use pledge_domain::{DialogContext, Forecast, ForecastError, HttpStatusCode, ModelPrompt, SmsBody};
 use thiserror::Error;
 
+pub use gemini_decision::{GeminiDecisionClient, SmsLiveIntent};
 pub use mock::HeuristicMockClient;
 pub use openai_compat::{
-    COMPOSER_SYSTEM_PROMPT, OpenAiCompatClient, OpenAiCompatConfig, strip_think_blocks,
+    COMPOSER_SYSTEM_PROMPT, FallbackChainComposer, OpenAiCompatClient, OpenAiCompatConfig,
+    strip_think_blocks,
+};
+pub use world::{
+    FallbackWorldKnowledgeClient, LiveWorldKnowledgeClient, TavilyClient, TavilySearchHit,
+    WorldKnowledgeClient,
 };
 
 #[derive(Debug, Error)]

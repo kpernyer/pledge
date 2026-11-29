@@ -1,0 +1,10 @@
+{
+  "type": "choice",
+  "instructions": "Evaluate strictly on the commitment brief itself (do NOT require a named owner, job title, dollar budget, or verbal acceptance quote). Step 1: Is the commitment brief well-formed? It requires BOTH (a) a concrete, observable deliverable with clear completion criteria (not open-ended wishes like 'improve morale', behavioral aspirations like 'be more disciplined by Sept 30', or personal errands) AND (b) a timing condition clear enough to rely on (a specific date, anchored relative deadline like 'Due 4 weeks from today', or explicit target-vs-promise window like 'aiming for Tuesday, count on Friday'; NOT omitted deadlines, vague timing like 'sometime next week', or unanchored durations like 'Duration: 12 weeks' / 'Estimated effort: 3 weeks' without a start or target delivery date). Step 2: If well-formed, forecast the likelihood of delivering full scope by the stated deadline at agreed quality AS WRITTEN.",
+  "criteria": {
+    "out_of_scope": "Needs clarification: missing or non-observable deliverable, personal errand, omitted deadline, vague timing, or unanchored duration/effort estimate with no start or target delivery date",
+    "high": "Well-formed commitment brief with high likelihood of full-scope, on-time, agreed-quality delivery as written (adequate slack, ready prerequisites, strong/clean history)",
+    "medium": "Well-formed commitment brief with moderate uncertainty or manageable risks as written (tight buffer, minor upstream/review dependencies, partial contention, or zero prior history)",
+    "low": "Well-formed commitment brief with low likelihood of full-scope, on-time, agreed-quality delivery as written (blocking prerequisites past deadline, unconfirmed critical external/vendor dependency, heavy shared load against fixed cutoff, or history of slips/skipped tests)"
+  }
+}

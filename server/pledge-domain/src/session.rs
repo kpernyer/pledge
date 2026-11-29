@@ -4,8 +4,9 @@ use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    AdjustmentChoice, ClarificationRound, CommitmentId, DialogContext, DisplayName, Forecast,
-    OrgId, OrgName, OutcomeNote, PhoneNumber, PrimitiveError, ProposalText,
+    AdjustmentChoice, ClarificationRound, CommitmentId, DialogContext, DisplayName, DraftRevision,
+    Forecast, OrgId, OrgName, OtpCode, OutcomeNote, PhoneNumber, PrimitiveError, ProposalText,
+    RevisionIndex, SearchQuery, ThreadId,
 };
 
 /// Inactivity window after which a pending SMS draft is treated as belonging to a previous session
@@ -70,20 +71,33 @@ impl fmt::Display for TopicLabel {
     }
 }
 
-/// A paused live topic stored alongside the active SMS thread so multiple topics stay alive.
+/// A paused live topic stored alongside the active SMS thread so multiple topics stay alive
+/// with their own `ThreadId`, original message, and pre-commit `DraftRevision` sequence.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ParkedTopic {
+    #[serde(default = "ThreadId::generate")]
+    pub thread_id: ThreadId,
     pub label: TopicLabel,
     pub state: SessionState,
+    #[serde(default)]
+    pub original_draft: Option<ProposalText>,
+    #[serde(default)]
+    pub revisions: Vec<DraftRevision>,
     pub updated_at: DateTime<Utc>,
 }
 
-/// Per-phone-number SMS session state machine supporting multi-topic persistence
-/// and forgiving 2–3 turn clarification.
+/// Per-phone-number SMS session state machine supporting multi-topic persistence,
+/// stable per-topic `ThreadId` identity, and sequence-preserving draft revision capture.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Session {
     pub phone: PhoneNumber,
+    #[serde(default = "ThreadId::generate")]
+    pub active_thread_id: ThreadId,
     pub state: SessionState,
+    #[serde(default)]
+    pub active_original_draft: Option<ProposalText>,
+    #[serde(default)]
+    pub active_revisions: Vec<DraftRevision>,
     #[serde(default)]
     pub parked_topics: Vec<ParkedTopic>,
     pub updated_at: DateTime<Utc>,
@@ -94,10 +108,35 @@ impl Session {
     pub fn new(phone: PhoneNumber, now: DateTime<Utc>) -> Self {
         Self {
             phone,
+            active_thread_id: ThreadId::generate(),
             state: SessionState::Idle,
+            active_original_draft: None,
+            active_revisions: Vec::new(),
             parked_topics: Vec::new(),
             updated_at: now,
         }
+    }
+
+    /// Appends a newly evaluated in-scope candidate draft to the active thread's trajectory.
+    pub fn push_active_revision(&mut self, mut revision: DraftRevision) {
+        let next_idx = u16::try_from(self.active_revisions.len())
+            .ok()
+            .and_then(|n| RevisionIndex::new(n).ok())
+            .unwrap_or(RevisionIndex::FIRST);
+        revision.revision_index = next_idx;
+        self.active_revisions.push(revision);
+    }
+
+    /// Resets the active thread to `Idle` with a fresh `ThreadId`, returning the completed
+    /// `(ThreadId, Option<ProposalText>, Vec<DraftRevision>)` trajectory for persistence.
+    pub fn take_active_trajectory(
+        &mut self,
+    ) -> (ThreadId, Option<ProposalText>, Vec<DraftRevision>) {
+        let tid = std::mem::replace(&mut self.active_thread_id, ThreadId::generate());
+        let orig = self.active_original_draft.take();
+        let revs = std::mem::take(&mut self.active_revisions);
+        self.state = SessionState::Idle;
+        (tid, orig, revs)
     }
 
     /// Returns `true` when the active topic has a pending draft/confirmation older than `STALE_SESSION_MINUTES`.
@@ -108,7 +147,8 @@ impl Session {
                 >= Duration::minutes(STALE_SESSION_MINUTES)
     }
 
-    /// Parks the currently active non-idle state into `parked_topics` and resets `self.state` to `Idle`.
+    /// Parks the currently active non-idle state into `parked_topics` and resets `self.state` to `Idle`
+    /// with a fresh `ThreadId`.
     pub fn park_active(&mut self, now: DateTime<Utc>) -> Option<TopicLabel> {
         let active = std::mem::replace(&mut self.state, SessionState::Idle);
         let proposal = match &active {
@@ -116,19 +156,62 @@ impl Session {
             SessionState::AwaitingConfirmation { proposal, .. } => proposal,
             SessionState::Idle => return None,
         };
-        let label = TopicLabel::from_proposal(proposal);
-        self.parked_topics
-            .retain(|t| !t.label.as_str().eq_ignore_ascii_case(label.as_str()));
+        let thread_id = std::mem::replace(&mut self.active_thread_id, ThreadId::generate());
+        let original_draft = self.active_original_draft.take();
+        let revisions = std::mem::take(&mut self.active_revisions);
+
+        let base = TopicLabel::from_proposal(proposal);
+        let mut label = base.clone();
+        let mut suffix = 2;
+        while self
+            .parked_topics
+            .iter()
+            .any(|t| t.label.as_str().eq_ignore_ascii_case(label.as_str()))
+        {
+            let stem: String = base
+                .as_str()
+                .chars()
+                .take(MAX_TOPIC_LABEL_CHARS - 4)
+                .collect();
+            label = TopicLabel(format!("{stem} #{suffix}"));
+            suffix += 1;
+        }
         self.parked_topics.insert(
             0,
             ParkedTopic {
+                thread_id,
                 label: label.clone(),
                 state: active,
+                original_draft,
+                revisions,
                 updated_at: now,
             },
         );
         self.parked_topics.truncate(MAX_PARKED_TOPICS);
         Some(label)
+    }
+
+    /// Switch by an exact label or a unique set of label words, without changing the draft text.
+    pub fn resume_named(&mut self, name: &str, now: DateTime<Utc>) -> Option<TopicLabel> {
+        let needle = name.trim().to_lowercase();
+        if needle.is_empty() {
+            return None;
+        }
+        let exact = self
+            .parked_topics
+            .iter()
+            .position(|t| t.label.as_str().eq_ignore_ascii_case(&needle));
+        let idx = exact.or_else(|| {
+            let mut matches = self.parked_topics.iter().enumerate().filter(|(_, t)| {
+                let label = t.label.as_str().to_lowercase();
+                needle
+                    .split_whitespace()
+                    .all(|word| label.split_whitespace().any(|part| word == part))
+            });
+            let (idx, _) = matches.next()?;
+            matches.next().is_none().then_some(idx)
+        })?;
+        Some(self.resume_index(idx, now))
     }
 
     /// If `incoming` explicitly references a parked topic label, swaps it into `self.state`
@@ -139,15 +222,41 @@ impl Session {
         now: DateTime<Utc>,
     ) -> Option<TopicLabel> {
         let lower = incoming.as_str().to_ascii_lowercase();
-        let idx = self.parked_topics.iter().position(|t| {
-            let lbl = t.label.as_str().to_ascii_lowercase();
-            lbl.len() >= 3 && lower.contains(&lbl)
-        })?;
+        let active = match &self.state {
+            SessionState::Clarifying { draft, .. } => Some(draft),
+            SessionState::AwaitingConfirmation { proposal, .. } => Some(proposal),
+            SessionState::Idle => None,
+        };
+        if active.is_some_and(|draft| {
+            lower.contains(&TopicLabel::from_proposal(draft).as_str().to_lowercase())
+        }) {
+            return None;
+        }
+        let mut hits = self.parked_topics.iter().enumerate().filter(|(_, t)| {
+            let label = t.label.as_str().to_lowercase();
+            label.len() >= 3
+                && lower
+                    .split(|c: char| !c.is_alphanumeric())
+                    .collect::<Vec<_>>()
+                    .windows(label.split_whitespace().count())
+                    .any(|words| words.join(" ") == label)
+        });
+        let (idx, _) = hits.next()?;
+        if hits.next().is_some() {
+            return None;
+        }
+        Some(self.resume_index(idx, now))
+    }
+
+    fn resume_index(&mut self, idx: usize, now: DateTime<Utc>) -> TopicLabel {
         let resumed = self.parked_topics.remove(idx);
         let _ = self.park_active(now);
+        self.active_thread_id = resumed.thread_id;
         self.state = resumed.state;
+        self.active_original_draft = resumed.original_draft;
+        self.active_revisions = resumed.revisions;
         self.updated_at = now;
-        Some(resumed.label)
+        resumed.label
     }
 }
 
@@ -161,6 +270,8 @@ pub enum SessionState {
         draft: ProposalText,
         round: ClarificationRound,
         last_forecast: Forecast,
+        #[serde(default)]
+        offer: Option<crate::DraftOffer>,
     },
     AwaitingConfirmation {
         proposal: ProposalText,
@@ -189,6 +300,23 @@ pub enum Command {
     },
     /// Vonage Messages Sandbox onboarding phrase (e.g. `"Join robin clip"`) forwarded to our webhook.
     SandboxJoin,
+    /// Two-factor authentication OTP submission (e.g. `"VERIFY 123456"`, `"OTP 123456"`, or `"123456"`).
+    VerifyOtp {
+        code: OtpCode,
+    },
+    /// Side-effect-free open-world information query (e.g. `"Find information about IKEA"`, `"What is the capital of Botswana?"`).
+    AskWorld(SearchQuery),
+    /// On-demand personal + organisational morning brief (`"BRIEF"`, `"MORNING BRIEF"`).
+    MorningBrief,
+    /// Confirms an open commitment is still on track (`"ON TRACK C-A1B2"`).
+    ConfirmOnTrack {
+        id: CommitmentId,
+    },
+    /// Proactively requests more time or adjusts an open commitment (`"EXTEND C-A1B2 Monday vendor delayed"`).
+    RequestMoreTime {
+        id: CommitmentId,
+        update: ProposalText,
+    },
     RecordDone {
         id: CommitmentId,
     },
@@ -218,6 +346,9 @@ impl Command {
             "YES" | "Y" | "COMMIT" | "LOCK" | "CONFIRM" | "KEEP" => return Self::Confirm,
             "NO" | "N" | "CANCEL" | "DROP" | "ABORT" => return Self::Cancel,
             "STATUS" | "LIST" | "OPEN" | "TOPICS" | "DRAFTS" => return Self::Status,
+            "BRIEF" | "MORNING BRIEF" | "DAILY BRIEF" | "TODAYS BRIEF" | "TODAY'S BRIEF" => {
+                return Self::MorningBrief;
+            }
             "HELP" | "?" => return Self::Help,
             "STOP" | "UNSUBSCRIBE" => return Self::OptOut,
             "START" | "RESUME" => return Self::OptIn,
@@ -225,8 +356,20 @@ impl Command {
             _ => {}
         }
 
+        if let Some(check_in_cmd) = parse_checkin_or_renegotiate_command(trimmed) {
+            return check_in_cmd;
+        }
+
         if looks_like_status_question(trimmed) {
             return Self::Status;
+        }
+
+        if let Some(code) = parse_otp_command(trimmed) {
+            return Self::VerifyOtp { code };
+        }
+
+        if let Some(query) = parse_world_query(trimmed) {
+            return Self::AskWorld(query);
         }
 
         if let Ok(num) = upper.parse::<u8>()
@@ -375,4 +518,165 @@ fn looks_like_status_question(raw: &str) -> bool {
         || lower.contains("cooking");
 
     starts_like_question && mentions_ledger
+}
+
+/// Parses a 2FA OTP submission (`"VERIFY 123456"`, `"OTP 123456"`, `"CODE 123456"`, or bare `"123456"`).
+fn parse_otp_command(raw: &str) -> Option<OtpCode> {
+    let trimmed = raw.trim();
+    if let Ok(code) = OtpCode::parse(trimmed) {
+        return Some(code);
+    }
+    let mut parts = trimmed.split_whitespace();
+    let verb = parts.next()?.to_ascii_uppercase();
+    let code_tok = parts.next()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    match verb.as_str() {
+        "VERIFY" | "OTP" | "CODE" | "2FA" => OtpCode::parse(code_tok).ok(),
+        _ => None,
+    }
+}
+
+/// Parses check-in responses (`"ON TRACK C-A1B2"`) and post-commit renegotiation commands
+/// (`"EXTEND C-A1B2 Monday vendor slipped"`, `"RESCHEDULE C-A1B2 Dec 5"`, `"MORE TIME C-A1B2 Friday"`).
+fn parse_checkin_or_renegotiate_command(raw: &str) -> Option<Command> {
+    let trimmed = raw.trim();
+    let lower = trimmed.to_ascii_lowercase();
+
+    for on_track_prefix in ["on track ", "ontrack ", "still on track ", "still on "] {
+        if let Some(rest) = lower.strip_prefix(on_track_prefix) {
+            let tok = rest.trim();
+            if !tok.contains(char::is_whitespace)
+                && looks_like_sms_commitment_id(tok)
+                && let Ok(id) = CommitmentId::parse(tok)
+            {
+                return Some(Command::ConfirmOnTrack { id });
+            }
+        }
+    }
+
+    for multi_prefix in ["need more time ", "more time "] {
+        if let Some(_rest) = lower.strip_prefix(multi_prefix) {
+            let orig_rest = trimmed.get(multi_prefix.len()..)?.trim();
+            let mut parts = orig_rest.splitn(2, char::is_whitespace);
+            let id_tok = parts.next()?;
+            let update_raw = parts.next()?.trim();
+            if looks_like_sms_commitment_id(id_tok)
+                && let Ok(id) = CommitmentId::parse(id_tok)
+                && let Ok(update) = ProposalText::parse(update_raw)
+            {
+                return Some(Command::RequestMoreTime { id, update });
+            }
+        }
+    }
+
+    let mut parts = trimmed.splitn(3, char::is_whitespace);
+    let verb = parts.next()?.to_ascii_uppercase();
+    let id_tok = parts.next()?;
+    let update_raw = parts.next()?.trim();
+    if matches!(verb.as_str(), "EXTEND" | "RESCHEDULE" | "POSTPONE")
+        && looks_like_sms_commitment_id(id_tok)
+        && let Ok(id) = CommitmentId::parse(id_tok)
+        && let Ok(update) = ProposalText::parse(update_raw)
+    {
+        return Some(Command::RequestMoreTime { id, update });
+    }
+    None
+}
+
+/// Recognizes open-world lookup commands and factual questions so the SMS flow can answer
+/// via Tavily / Gemini / local Qwen without mutating or corrupting active commitment drafts.
+fn parse_world_query(raw: &str) -> Option<SearchQuery> {
+    let trimmed = raw.trim();
+    let lower = trimmed.to_ascii_lowercase();
+
+    let explicit_prefixes = [
+        "find information about ",
+        "find information on ",
+        "find info about ",
+        "find info on ",
+        "find out about ",
+        "search for ",
+        "search ",
+        "look up ",
+        "lookup ",
+        "tell me about ",
+        "ask: ",
+        "web: ",
+        "info: ",
+    ];
+    if let Some(prefix) = explicit_prefixes.iter().find(|p| lower.starts_with(**p)) {
+        let rest = trimmed.get(prefix.len()..)?.trim();
+        if !rest.is_empty() {
+            return SearchQuery::parse(trimmed).ok();
+        }
+    }
+
+    let clean = lower.trim_end_matches(['?', '!', '.']).trim();
+    if clean.split_whitespace().count() > 24 {
+        return None;
+    }
+
+    let commitment_cues = [
+        "deliver",
+        "send ",
+        "ship ",
+        "submit ",
+        "finish ",
+        "complete ",
+        "quote",
+        "contract",
+        "proposal",
+        "deadline",
+        "due ",
+        "by monday",
+        "by tuesday",
+        "by wednesday",
+        "by thursday",
+        "by friday",
+        "responsible",
+        "taking this",
+        "promise",
+        "commit",
+        "audit",
+        "c-",
+        "org-",
+    ];
+    if commitment_cues.iter().any(|cue| clean.contains(cue)) {
+        return None;
+    }
+
+    let factual_starts = [
+        "what is ",
+        "what's ",
+        "whats ",
+        "what are ",
+        "what was ",
+        "who is ",
+        "who's ",
+        "who are ",
+        "who was ",
+        "where is ",
+        "where's ",
+        "where are ",
+        "when is ",
+        "when was ",
+        "how many ",
+        "how much is ",
+        "how far ",
+        "how old ",
+        "how tall ",
+        "why is ",
+        "why do ",
+        "capital of ",
+        "population of ",
+        "currency of ",
+        "weather in ",
+    ];
+    if factual_starts.iter().any(|p| clean.starts_with(p)) {
+        return SearchQuery::parse(trimmed).ok();
+    }
+
+    None
 }

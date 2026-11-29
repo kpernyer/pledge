@@ -4,8 +4,8 @@ use std::io::{self, Write as _};
 use chrono::{DateTime, Local, Utc};
 use pledge_domain::{
     ActivityChannel, ActivityDirection, ActivityEvent, DisplayName, EndpointUrl, Likelihood,
-    MonitorSnapshot, OrgId, OrgName, OrgView, Organisation, OutcomeStatus, PhoneNumber,
-    PollInterval, RequestTimeout, User,
+    MonitorSnapshot, OrgId, OrgName, OrgView, Organisation, OtpCode, OutcomeStatus, PhoneNumber,
+    PollInterval, RequestTimeout, TwoFactorChallenge, TwoFactorVerifyResult, User,
 };
 use serde::Deserialize;
 
@@ -61,6 +61,59 @@ pub async fn join_org_remote(
         return Err(format!("server returned {status}: {body}").into());
     }
     Ok(resp.json::<User>().await?)
+}
+
+/// Triggers a Vonage 2FA OTP challenge (`POST /api/v1/orgs/{org_id}/2fa/start`) and verifies
+/// the 6-digit code entered by the user (`POST /api/v1/orgs/{org_id}/2fa/verify`).
+pub async fn join_org_with_2fa_remote(
+    server_url: &EndpointUrl,
+    org_id: &OrgId,
+    phone: &PhoneNumber,
+    display_name: &DisplayName,
+    preset_code: Option<&OtpCode>,
+) -> Result<TwoFactorVerifyResult, Box<dyn std::error::Error>> {
+    let client = build_http_client()?;
+    let start_url = format!("{}/api/v1/orgs/{}/2fa/start", server_url.as_str(), org_id);
+    let resp = client
+        .post(&start_url)
+        .json(&serde_json::json!({
+            "phone": phone.as_str(),
+            "display_name": display_name.as_str(),
+        }))
+        .send()
+        .await?;
+    if !resp.status().is_success() {
+        let status = resp.status();
+        let body = resp.text().await.unwrap_or_default();
+        return Err(format!("2FA trigger failed ({status}): {body}").into());
+    }
+    let challenge = resp.json::<TwoFactorChallenge>().await?;
+    println!(
+        "Sent Vonage 2FA challenge ({:?}, req={}) to +{}.",
+        challenge.delivery, challenge.request_id, challenge.phone
+    );
+
+    let code = if let Some(c) = preset_code {
+        c.clone()
+    } else {
+        print!("Enter 6-digit Vonage 2FA code: ");
+        io::stdout().flush()?;
+        let mut raw = String::new();
+        io::stdin().read_line(&mut raw)?;
+        OtpCode::parse(&raw)?
+    };
+
+    let verify_url = format!("{}/api/v1/orgs/{}/2fa/verify", server_url.as_str(), org_id);
+    let check_resp = client
+        .post(&verify_url)
+        .json(&serde_json::json!({
+            "phone": phone.as_str(),
+            "code": code.as_str(),
+        }))
+        .send()
+        .await?;
+    let outcome = check_resp.json::<TwoFactorVerifyResult>().await?;
+    Ok(outcome)
 }
 
 /// Interactive CLI session connected live to a running `pledge serve` (`POST /api/v1/chat`),

@@ -5,7 +5,9 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::{CommitmentRecord, PhoneNumber, PrimitiveError};
+use crate::{
+    CommitmentRecord, OtpAttemptBudget, OtpCode, PhoneNumber, PrimitiveError, VerifyRequestId,
+};
 
 /// Maximum length of an organisation display name in characters.
 pub const MAX_ORG_NAME_CHARS: usize = 80;
@@ -327,4 +329,95 @@ pub struct OrgView {
     pub stats: OrgStats,
     #[serde(default)]
     pub recent_activity: Vec<ActivityEvent>,
+}
+
+/// Named, validated time interval during which a 2FA OTP challenge remains valid (`expires_at > issued_at`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VerificationWindow {
+    issued_at: DateTime<Utc>,
+    expires_at: DateTime<Utc>,
+}
+
+impl VerificationWindow {
+    pub const DEFAULT_TTL_SECS: i64 = 300;
+
+    pub fn new(
+        issued_at: DateTime<Utc>,
+        expires_at: DateTime<Utc>,
+    ) -> Result<Self, PrimitiveError> {
+        if expires_at <= issued_at {
+            return Err(PrimitiveError::InvalidVerificationWindow {
+                issued_at: issued_at.to_rfc3339(),
+                expires_at: expires_at.to_rfc3339(),
+            });
+        }
+        Ok(Self {
+            issued_at,
+            expires_at,
+        })
+    }
+
+    #[must_use]
+    pub fn five_minutes_from(issued_at: DateTime<Utc>) -> Self {
+        Self {
+            issued_at,
+            expires_at: issued_at + chrono::Duration::seconds(Self::DEFAULT_TTL_SECS),
+        }
+    }
+
+    #[must_use]
+    pub const fn issued_at(&self) -> DateTime<Utc> {
+        self.issued_at
+    }
+
+    #[must_use]
+    pub const fn expires_at(&self) -> DateTime<Utc> {
+        self.expires_at
+    }
+
+    #[must_use]
+    pub fn is_active_at(&self, now: DateTime<Utc>) -> bool {
+        now >= self.issued_at && now <= self.expires_at
+    }
+}
+
+/// Vonage API used to deliver the 2FA verification code.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TwoFactorDeliveryMethod {
+    /// Delivered via Vonage Verify v2 API (`POST /v2/verify`).
+    VonageVerifyV2,
+    /// Delivered via Vonage Messages API v1 (`POST /v1/messages`) / configured `Transport`.
+    VonageMessagesOtp,
+}
+
+/// Server-side state for an active 2FA enrollment/login challenge.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PendingTwoFactorChallenge {
+    pub request_id: VerifyRequestId,
+    pub org_id: OrgId,
+    pub phone: PhoneNumber,
+    pub display_name: DisplayName,
+    pub delivery: TwoFactorDeliveryMethod,
+    pub expected_local_otp: Option<OtpCode>,
+    pub window: VerificationWindow,
+    pub attempts: OtpAttemptBudget,
+}
+
+/// Public receipt returned when a 2FA challenge is triggered (`Trigger` + `Delivery`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TwoFactorChallenge {
+    pub request_id: VerifyRequestId,
+    pub org_id: OrgId,
+    pub phone: PhoneNumber,
+    pub delivery: TwoFactorDeliveryMethod,
+    pub expires_at: DateTime<Utc>,
+}
+
+/// Public outcome returned when a 2FA code is checked (`Verification` + `Result`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TwoFactorVerifyResult {
+    pub access_granted: bool,
+    pub reason: String,
+    pub user: Option<User>,
 }

@@ -3,9 +3,16 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
+use uuid::Uuid;
 
 /// Maximum length of a commitment proposal text in characters.
 pub const MAX_PROPOSAL_CHARS: usize = 2_000;
+/// Maximum length of an open-world search query in characters (matches Tavily `<400` char limit).
+pub const MAX_SEARCH_QUERY_CHARS: usize = 400;
+/// Exact number of ASCII digits in a 2FA OTP verification code.
+pub const OTP_CODE_DIGITS: usize = 6;
+/// Maximum allowed verification attempts for a single 2FA OTP challenge.
+pub const MAX_OTP_ATTEMPTS: u8 = 3;
 /// Maximum length of an outcome note in characters.
 pub const MAX_NOTE_CHARS: usize = 500;
 /// Maximum length of an outbound SMS body in characters (multi-segment safe cap).
@@ -55,6 +62,17 @@ pub enum PrimitiveError {
     InvalidUserId(String),
     #[error("poll interval {0}s out of range (expected 1..=60s)")]
     InvalidPollInterval(u64),
+    #[error("invalid 2FA OTP code (expected exactly {OTP_CODE_DIGITS} ASCII digits): {0}")]
+    InvalidOtpCode(String),
+    #[error("OTP attempt budget {0} out of range (expected 1..={MAX_OTP_ATTEMPTS})")]
+    InvalidOtpAttemptBudget(u8),
+    #[error(
+        "invalid verification window: expires_at ({expires_at}) must be strictly after issued_at ({issued_at})"
+    )]
+    InvalidVerificationWindow {
+        issued_at: String,
+        expires_at: String,
+    },
 }
 
 fn parse_bounded_text(
@@ -507,5 +525,176 @@ impl HttpStatusCode {
 impl fmt::Display for HttpStatusCode {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}", self.0)
+    }
+}
+
+/// Validated open-world search query (`1..=400` characters, aligned with Tavily Search API).
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub struct SearchQuery(String);
+
+impl SearchQuery {
+    pub fn parse(raw: &str) -> Result<Self, PrimitiveError> {
+        parse_bounded_text(raw, "search_query", MAX_SEARCH_QUERY_CHARS).map(Self)
+    }
+
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl TryFrom<String> for SearchQuery {
+    type Error = PrimitiveError;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        Self::parse(&value)
+    }
+}
+
+impl From<SearchQuery> for String {
+    fn from(value: SearchQuery) -> Self {
+        value.0
+    }
+}
+
+impl fmt::Display for SearchQuery {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+/// Validated 6-digit 2FA OTP verification code (`000000..=999999`).
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub struct OtpCode(String);
+
+impl OtpCode {
+    /// Generates a fresh 6-digit OTP code from CSPRNG-backed `UUIDv4` entropy.
+    #[must_use]
+    pub fn generate() -> Self {
+        let code = u32::try_from(Uuid::new_v4().as_u128() % 1_000_000).unwrap_or_default();
+        Self(format!("{code:06}"))
+    }
+
+    pub fn parse(raw: &str) -> Result<Self, PrimitiveError> {
+        let trimmed = raw.trim();
+        if trimmed.len() != OTP_CODE_DIGITS || !trimmed.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(PrimitiveError::InvalidOtpCode(raw.to_string()));
+        }
+        Ok(Self(trimmed.to_string()))
+    }
+
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Constant-time 6-byte equality check to avoid timing side-channels.
+    #[must_use]
+    pub fn verify_constant_time(&self, candidate: &Self) -> bool {
+        let mut diff = 0_u8;
+        for (a, b) in self.0.bytes().zip(candidate.0.bytes()) {
+            diff |= a ^ b;
+        }
+        diff == 0
+    }
+}
+
+impl TryFrom<String> for OtpCode {
+    type Error = PrimitiveError;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        Self::parse(&value)
+    }
+}
+
+impl From<OtpCode> for String {
+    fn from(value: OtpCode) -> Self {
+        value.0
+    }
+}
+
+impl fmt::Display for OtpCode {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+/// Validated 2FA verification request identifier returned by Vonage Verify v2 or local OTP sessions.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub struct VerifyRequestId(String);
+
+impl VerifyRequestId {
+    #[must_use]
+    pub fn generate() -> Self {
+        let raw = Uuid::new_v4().simple().to_string();
+        Self(format!("vrf-{}", &raw[..12]))
+    }
+
+    pub fn parse(raw: &str) -> Result<Self, PrimitiveError> {
+        parse_bounded_text(raw, "verify_request_id", 128).map(Self)
+    }
+
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl TryFrom<String> for VerifyRequestId {
+    type Error = PrimitiveError;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        Self::parse(&value)
+    }
+}
+
+impl From<VerifyRequestId> for String {
+    fn from(value: VerifyRequestId) -> Self {
+        value.0
+    }
+}
+
+impl fmt::Display for VerifyRequestId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+/// Bounded remaining verification attempt budget (`0..=3`) for a 2FA challenge.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct OtpAttemptBudget(u8);
+
+impl OtpAttemptBudget {
+    pub const INITIAL: Self = Self(MAX_OTP_ATTEMPTS);
+
+    pub fn new(remaining: u8) -> Result<Self, PrimitiveError> {
+        if (1..=MAX_OTP_ATTEMPTS).contains(&remaining) {
+            Ok(Self(remaining))
+        } else {
+            Err(PrimitiveError::InvalidOtpAttemptBudget(remaining))
+        }
+    }
+
+    #[must_use]
+    pub const fn remaining(self) -> u8 {
+        self.0
+    }
+
+    #[must_use]
+    pub const fn is_exhausted(self) -> bool {
+        self.0 == 0
+    }
+
+    /// Consumes one verification attempt, returning `true` if an attempt was available.
+    pub fn consume_one(&mut self) -> bool {
+        if self.0 == 0 {
+            false
+        } else {
+            self.0 -= 1;
+            true
+        }
     }
 }

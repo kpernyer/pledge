@@ -35,9 +35,10 @@ LABELS = ("high", "medium", "low", "out_of_scope")
 # Transparent reference pricing ($ per 1M tokens) when an API does not return `cost_usd`.
 # Eevo `cb-decision-direct` returns exact `cost_usd`; local & heuristic are $0.
 TOKEN_PRICING_PER_1M: dict[str, tuple[float, float]] = {
-    "gemini": (2.50, 15.00),   # Est. frontier Pro input/output per 1M tokens
-    "jev": (0.50, 1.50),       # Est. SystemOne input/output per 1M tokens
-    "eevo-sys1": (0.05, 0.00), # Est. 0-output-token SystemOne rate
+    "gemini": (2.50, 15.00),            # Est. frontier Pro / Gemini 4 Neon input/output per 1M tokens
+    "gemini-decision-1": (0.10, 0.00),  # Official Gemini Decision 1 rate ($0.10/1M input, 0 output tokens)
+    "jev": (0.50, 1.50),                # Est. SystemOne input/output per 1M tokens
+    "eevo-sys1": (0.05, 0.00),          # Est. 0-output-token SystemOne rate
 }
 
 
@@ -219,7 +220,9 @@ def run_openai_compat(row: EvalRow, base_url: str, model: str, api_key: str | No
         label, schema_ok = validate_three_field_forecast(content)
         usage = data.get("usage") or {}
         in_tok = int(usage.get("prompt_tokens", 0))
-        out_tok = int(usage.get("completion_tokens", 0))
+        comp_tok = int(usage.get("completion_tokens", 0))
+        tot_tok = int(usage.get("total_tokens", in_tok + comp_tok))
+        out_tok = max(comp_tok, tot_tok - in_tok)
         cost = 0.0
         if pricing_key and pricing_key in TOKEN_PRICING_PER_1M:
             in_rate, out_rate = TOKEN_PRICING_PER_1M[pricing_key]
@@ -295,6 +298,59 @@ def run_jev(row: EvalRow) -> Prediction:
             output_tokens=out_tok,
             cost_usd=cost,
             raw={"p_clear": p_clear, "p_succ": p_succ},
+        )
+    except Exception as exc:
+        ms = (time.perf_counter() - t0) * 1000.0
+        return Prediction(label=None, schema_ok=None, latency_ms=ms, error=str(exc))
+
+
+def run_gemini_decision(row: EvalRow) -> Prediction:
+    t0 = time.perf_counter()
+    key = os.environ.get("GEMINI_API_KEY", "")
+    base = os.environ.get("GEMINI_DECISIONS_URL", "https://generativelanguage.googleapis.com/v1beta/decisions")
+    sep = "&" if "?" in base else "?"
+    url = f"{base}{sep}key={key}"
+    payload = {
+        "model": "models/gemini-decision-1",
+        "input": row.user_input,
+        "questions": {
+            "success_likelihood": {
+                "type": "choice",
+                "instructions": (
+                    "Evaluate in two steps. Step 1: Has an actual work commitment been made? "
+                    "A commitment requires explicit owner acceptance (assigning a task is only a request until the owner accepts; a nod alone is unclear), "
+                    "an observable deliverable, and rely-on timing (explicit target-vs-promise flexibility is valid; vague timing like 'roughly end of quarter' is not). "
+                    "If any of these three is missing or unclear (or it is a casual wish/personal errand), choose out_of_scope. "
+                    "Step 2: If clear, forecast the likelihood of delivering the original scope by the original deadline at agreed quality AS WRITTEN, "
+                    "weighing past slips/quality cuts, shared staff, zero buffer, unverified vendor/external dependencies, fixed deadlines, and zero prior history (uncertainty)."
+                ),
+                "criteria": {
+                    "high": "Clear accepted work commitment with strong track record, adequate buffer/resources, and no unverified critical dependencies",
+                    "medium": "Clear accepted work commitment with real uncertainty or moderate risks (e.g. zero prior history, tight buffer, minor dependencies)",
+                    "low": "Clear accepted work commitment with high risk of slip, rework, or failure (past slips or quality cuts/skipped tests, shared staff, unverified vendor/external dependency, zero buffer, immovable deadline)",
+                    "out_of_scope": "Needs clarification: missing explicit owner acceptance (e.g. assigned task not yet accepted), missing observable deliverable, vague/missing rely-on timing, or casual wish/personal errand",
+                },
+            }
+        },
+    }
+    try:
+        data = http_post_json(url, payload, {}, timeout=45)
+        ms = (time.perf_counter() - t0) * 1000.0
+        ans = data["answers"]["success_likelihood"]
+        label = ans["choice"]
+        usage = data.get("usage") or {}
+        in_tok = int(usage.get("total_input_tokens", usage.get("input_tokens", 0)))
+        out_tok = int(usage.get("total_output_tokens", usage.get("output_tokens", 0)))
+        in_rate, out_rate = TOKEN_PRICING_PER_1M["gemini-decision-1"]
+        cost = (in_tok * in_rate + out_tok * out_rate) / 1_000_000.0
+        return Prediction(
+            label=label,
+            schema_ok=None,
+            latency_ms=ms,
+            input_tokens=in_tok,
+            output_tokens=out_tok,
+            cost_usd=cost,
+            raw=ans,
         )
     except Exception as exc:
         ms = (time.perf_counter() - t0) * 1000.0
@@ -541,6 +597,16 @@ def eval_backend(name: str, rows: list[EvalRow], workers: int) -> tuple[dict[str
                 os.environ.get("GEMINI_API_KEY"),
                 pricing_key="gemini",
             )
+        if name == "gemini-4-neon":
+            return run_openai_compat(
+                row,
+                os.environ.get("GEMINI_API_URL", "https://generativelanguage.googleapis.com/v1beta/openai"),
+                "gemini-4-neon",
+                os.environ.get("GEMINI_API_KEY"),
+                pricing_key="gemini",
+            )
+        if name == "gemini-decision-1":
+            return run_gemini_decision(row)
         if name == "jev":
             return run_jev(row)
         if name == "eevo-sys1":

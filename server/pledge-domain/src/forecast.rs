@@ -251,16 +251,46 @@ impl Forecast {
         Ok(forecast)
     }
 
+    /// Enforces immovable-deadline discipline on `Medium` and `Low` forecasts: when `proposal`
+    /// carries a rigid cutoff cue (e.g. `fixed`, `immovable`, `regulatory`, `portal closes`),
+    /// strips any adjustment that recommends moving, extending, or renegotiating the deadline,
+    /// substituting a scope/capacity fallback if no other adjustment remains.
+    #[must_use]
+    pub fn enforce_fixed_deadline_constraints(mut self, proposal: &crate::ProposalText) -> Self {
+        if !matches!(
+            self.success_likelihood,
+            Likelihood::Medium | Likelihood::Low
+        ) || !proposal_has_rigid_deadline(proposal.as_str())
+        {
+            return self;
+        }
+
+        let had_adjustments = !self.recommended_adjustments.is_empty();
+        self.recommended_adjustments
+            .retain(|adj| !adjustment_moves_fixed_deadline(adj.as_str()));
+
+        if had_adjustments
+            && self.recommended_adjustments.is_empty()
+            && let Ok(fallback) = Adjustment::parse(
+                "Keep the fixed deadline and trim non-essential scope or dedicate focused capacity",
+            )
+        {
+            self.recommended_adjustments.push(fallback);
+        }
+        self
+    }
+
     /// Formats a natural, single-question clarification reply with zero internal jargon.
     #[must_use]
     pub fn format_clarification_sms(&self, round: crate::ClarificationRound) -> SmsBody {
-        let question = self.recommended_adjustments.first().map_or(
+        let raw_question = self.recommended_adjustments.first().map_or(
             "Who's taking this on, what's the result, and when is it due?",
             Adjustment::as_str,
         );
+        let question = crate::dialog::humanize_clarification_text(raw_question, None);
 
         let text = if round.get() == 1 {
-            question.to_string()
+            question
         } else {
             format!("{question} (Or reply NO to start over.)")
         };
@@ -273,6 +303,32 @@ impl Forecast {
             SmsBody::parse("Who's taking this on, what's the result, and when is it due?")
                 .unwrap_or_else(|_| unreachable!())
         })
+    }
+
+    /// Short SMS rendering using only the risks and selectable options actually stored.
+    #[must_use]
+    pub fn format_iteration_sms(&self) -> SmsBody {
+        let outlook = match self.success_likelihood {
+            Likelihood::High => "Looks good",
+            Likelihood::Medium => "Looks doable, with some risk",
+            Likelihood::Low => "This looks hard to deliver as promised",
+            Likelihood::OutOfScope => return self.format_sms(),
+        };
+        let mut lines = vec![
+            self.primary_risks()
+                .first()
+                .map_or_else(|| format!("{outlook}."), |r| format!("{outlook}. {r}")),
+        ];
+        for (i, adj) in self.recommended_adjustments().iter().take(3).enumerate() {
+            lines.push(format!("{}) {adj}", i + 1));
+        }
+        let action = if self.recommended_adjustments().is_empty() {
+            "YES to track, or text a change."
+        } else {
+            "Choose a number, text a change, or YES to track as written."
+        };
+        lines.push(action.to_owned());
+        SmsBody::parse(&lines.join("\n")).unwrap_or_else(|_| self.format_sms())
     }
 
     /// Formats the forecast as a concise, natural, propose-and-steer SMS reply.
@@ -384,4 +440,84 @@ fn strip_code_fences(raw: &str) -> &str {
         .strip_suffix("```")
         .unwrap_or(without_open)
         .trim()
+}
+
+const RIGID_DEADLINE_CUES: &[&str] = &[
+    "immovable",
+    "cannot move",
+    "can't move",
+    "fixed",
+    "hard launch",
+    "hard cutoff",
+    "no extensions",
+    "closes",
+    "cutoff",
+    "regulator",
+    "regulatory",
+    "statutory",
+    "insurer",
+    "state portal",
+    "city portal",
+    "esubmitter",
+    "sponsor portal",
+    "app store feature slot",
+    "already booked",
+    "investor day",
+    "black friday",
+    "lease on the old floor ends",
+];
+
+const DEADLINE_MOVE_STEMS: &[&str] = &[
+    "extend",
+    "extension",
+    "renegotiat",
+    "reschedul",
+    "postpon",
+    "delay the",
+    "delay filing",
+    "delay submission",
+    "push back",
+    "later date",
+    "revised date",
+    "revised filing",
+    "revised deadline",
+    "new deadline",
+    "new submission",
+    "move the ",
+    "reset the ",
+    "grace period",
+    "late-filing grace",
+    "late-filing accommodation",
+    "decouple the launch",
+    "on or after",
+];
+
+const DEADLINE_NOUNS: &[&str] = &[
+    "date",
+    "deadline",
+    "window",
+    "cutoff",
+    "filing",
+    "submission",
+    "release",
+    "launch",
+    "lock",
+    "committee",
+    "grace",
+    "extension",
+    "extensions",
+    "timeline",
+];
+
+/// Returns `true` when `proposal` states a fixed, regulatory, statutory, or immovable cutoff.
+#[must_use]
+pub fn proposal_has_rigid_deadline(proposal: &str) -> bool {
+    let lower = proposal.replace('\u{2019}', "'").to_ascii_lowercase();
+    RIGID_DEADLINE_CUES.iter().any(|cue| lower.contains(cue))
+}
+
+fn adjustment_moves_fixed_deadline(adj: &str) -> bool {
+    let lower = adj.replace('\u{2019}', "'").to_ascii_lowercase();
+    DEADLINE_MOVE_STEMS.iter().any(|stem| lower.contains(stem))
+        && DEADLINE_NOUNS.iter().any(|noun| lower.contains(noun))
 }

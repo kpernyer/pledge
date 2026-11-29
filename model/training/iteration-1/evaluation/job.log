@@ -1,0 +1,1074 @@
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 1, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 2, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 3, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 4, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 5, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 6, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 7, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 8, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 9, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 10, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 11, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 12, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 13, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 14, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 15, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 16, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+ERROR:nebius.aio.token.renewable:Failed refresh token, attempt: 17, error: 
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 185, in exchange
+    response = await service.exchange(
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1738, in __await__
+    res = yield from self._await_result().__await__()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/request.py", line 1717, in _await_result
+    completed, _ = await wait((waiter,), timeout=max(0.0, deadline - monotonic()))
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 384, in wait
+    return await _wait(fs, timeout, return_when, loop)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 491, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 456, in wait_for
+    return fut.result()
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 514, in _run
+    tok = await self._fetch_once()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/renewable.py", line 493, in _fetch_once
+    tok = token_task.result()
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/token.py", line 262, in fetch
+    tok = await self._fetch(timeout=timeout, options=options)
+  File "/usr/local/lib/python3.10/site-packages/nebius/aio/token/exchangeable.py", line 199, in _fetch
+    ret, now = await wait_for(exchange(), timeout)
+  File "/usr/local/lib/python3.10/asyncio/tasks.py", line 458, in wait_for
+    raise exceptions.TimeoutError() from exc
+asyncio.exceptions.TimeoutError
+sky.exceptions.ClientError: Failed to stream logs: Request '6e788e07-a1ba-4c9c-beae-d0b3a9a61b2d' not found
+[33mLaunching managed job 'finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6'...[0m
+[2m├── [0m[2mWaiting for task resources on 1 node.[0m
+[2m└── [0mJob started. Streaming logs... [2m(Ctrl-C to exit log streaming; job will not be killed)[0m
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:35:59Z WARNING  Tokenizing training/evaluation dataset
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Saving the dataset (0/1 shards):   0%|          | 0/300 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 300/300 [00:00<00:00, 52816.12 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 300/300 [00:00<00:00, 51033.87 examples/s]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Saving the dataset (0/1 shards):   0%|          | 0/189 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 189/189 [00:00<00:00, 44875.37 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 189/189 [00:00<00:00, 43157.85 examples/s]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:36:04Z WARNING  Starting 1 training process(es): /opt/venv/bin/python -m torch.distributed.run --standalone --nproc-per-node=1 -m distillib.training.launch --job-dir /tmp/tmpvr6s0xnk/output/tuning/job --output-dir /tmp/tmpvr6s0xnk/output
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:36:29Z WARNING  Rank 0 of 1 trains Qwen3.5-4B on 300 rows
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m [36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s][36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Fetching 2 files:  50%|█████     | 1/2 [04:36<04:36, 276.10s/it]Fetching 2 files: 100%|██████████| 2/2 [05:41<00:00, 151.89s/it]Fetching 2 files: 100%|██████████| 2/2 [05:41<00:00, 170.52s/it]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:42:15Z WARNING  You are using version 1 of 'kernels-community/flash-attn3', but version 2 is available.
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m [36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s][36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Fetching 7 files:  29%|██▊       | 2/7 [00:00<00:00, 13.67it/s][36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Fetching 7 files:  86%|████████▌ | 6/7 [00:14<00:00, 13.67it/s]Fetching 7 files: 100%|██████████| 7/7 [00:29<00:00,  4.53s/it]Fetching 7 files: 100%|██████████| 7/7 [00:29<00:00,  4.15s/it]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m [36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights: 100%|██████████| 723/723 [00:00<00:00, 9350.10it/s]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:42:45Z WARNING  ### --- Loaded Qwen/Qwen3.5-4B on devices: {'cpu'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:42:47Z WARNING  Finetuning textgen model with SFT
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m [36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Building labels for train dataset:   0%|          | 0/300 [00:00<?, ? examples/s]Building labels for train dataset: 100%|██████████| 300/300 [00:00<00:00, 3437.79 examples/s]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m /opt/venv/lib/python3.13/site-packages/distillib/training/trl/sft_trainer.py:184: FutureWarning: `use_liger_kernel=True` is deprecated and will be removed in v2.0.0. Use the Hub kernels instead, with `model_init_kwargs={"use_kernels": True}`.
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m   trainer = SFTTrainer(
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:43:44  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:129): TileLang begins to compile kernel `kernel` with `out_idx=None`
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:43:55  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:137): TileLang completes to compile kernel `kernel`
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:16Z WARNING  {'loss': 1.598658561706543, 'grad_norm': 4.588415145874023, 'learning_rate': 8.333333333333334e-06, 'entropy': 1.030383308728536, 'mean_token_accuracy': 0.6338740189870199, 'num_tokens': 4664.0, 'epoch': 0.02}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '1.599', 'grad_norm': '4.588', 'learning_rate': '8.333e-06', 'entropy': '1.03', 'mean_token_accuracy': '0.6339', 'num_tokens': '4664', 'epoch': '0.02'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:18Z WARNING  {'loss': 1.3197057247161865, 'grad_norm': 6.3931450843811035, 'learning_rate': 1.8333333333333333e-05, 'entropy': 1.0399067600568135, 'mean_token_accuracy': 0.6747241020202637, 'num_tokens': 9419.0, 'epoch': 0.04}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '1.32', 'grad_norm': '6.393', 'learning_rate': '1.833e-05', 'entropy': '1.04', 'mean_token_accuracy': '0.6747', 'num_tokens': '9419', 'epoch': '0.04'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:19Z WARNING  {'loss': 0.8687015374501547, 'grad_norm': 4.134627819061279, 'learning_rate': 2.8333333333333335e-05, 'entropy': 1.014364371697108, 'mean_token_accuracy': 0.7616415917873383, 'num_tokens': 14011.0, 'epoch': 0.06}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.8687', 'grad_norm': '4.135', 'learning_rate': '2.833e-05', 'entropy': '1.014', 'mean_token_accuracy': '0.7616', 'num_tokens': '1.401e+04', 'epoch': '0.06'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:20Z WARNING  {'loss': 0.5808013280232748, 'grad_norm': 3.6854989528656006, 'learning_rate': 3.8333333333333334e-05, 'entropy': 0.7721129904190699, 'mean_token_accuracy': 0.8521693746248881, 'num_tokens': 18688.0, 'epoch': 0.08}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5808', 'grad_norm': '3.685', 'learning_rate': '3.833e-05', 'entropy': '0.7721', 'mean_token_accuracy': '0.8522', 'num_tokens': '1.869e+04', 'epoch': '0.08'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:21Z WARNING  {'loss': 0.6717603206634521, 'grad_norm': 6.9981160163879395, 'learning_rate': 4.8333333333333334e-05, 'entropy': 0.6258032768964767, 'mean_token_accuracy': 0.8084428012371063, 'num_tokens': 23194.0, 'epoch': 0.1}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6718', 'grad_norm': '6.998', 'learning_rate': '4.833e-05', 'entropy': '0.6258', 'mean_token_accuracy': '0.8084', 'num_tokens': '2.319e+04', 'epoch': '0.1'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:23Z WARNING  {'loss': 0.6803639729817709, 'grad_norm': 6.950141906738281, 'learning_rate': 4.956140350877193e-05, 'entropy': 0.5524162463843822, 'mean_token_accuracy': 0.8242502609888712, 'num_tokens': 27804.0, 'epoch': 0.12}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6804', 'grad_norm': '6.95', 'learning_rate': '4.956e-05', 'entropy': '0.5524', 'mean_token_accuracy': '0.8243', 'num_tokens': '2.78e+04', 'epoch': '0.12'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:24Z WARNING  {'loss': 0.9949094454447428, 'grad_norm': 3.7956418991088867, 'learning_rate': 4.903508771929825e-05, 'entropy': 0.8748564521471659, 'mean_token_accuracy': 0.7481327752272288, 'num_tokens': 32619.0, 'epoch': 0.14}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.9949', 'grad_norm': '3.796', 'learning_rate': '4.904e-05', 'entropy': '0.8749', 'mean_token_accuracy': '0.7481', 'num_tokens': '3.262e+04', 'epoch': '0.14'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:26Z WARNING  {'loss': 0.7571563720703125, 'grad_norm': 6.828634262084961, 'learning_rate': 4.850877192982456e-05, 'entropy': 0.6868706544240316, 'mean_token_accuracy': 0.8089596529801687, 'num_tokens': 37287.0, 'epoch': 0.16}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.7572', 'grad_norm': '6.829', 'learning_rate': '4.851e-05', 'entropy': '0.6869', 'mean_token_accuracy': '0.809', 'num_tokens': '3.729e+04', 'epoch': '0.16'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:27Z WARNING  {'loss': 0.7170570691426595, 'grad_norm': 3.8492746353149414, 'learning_rate': 4.7982456140350876e-05, 'entropy': 0.7288539409637451, 'mean_token_accuracy': 0.7933766146500906, 'num_tokens': 42040.0, 'epoch': 0.18}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.7171', 'grad_norm': '3.849', 'learning_rate': '4.798e-05', 'entropy': '0.7289', 'mean_token_accuracy': '0.7934', 'num_tokens': '4.204e+04', 'epoch': '0.18'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:28Z WARNING  {'loss': 0.9829657872517904, 'grad_norm': 2.3187739849090576, 'learning_rate': 4.7456140350877195e-05, 'entropy': 0.9458858023087183, 'mean_token_accuracy': 0.7397094567616781, 'num_tokens': 46555.0, 'epoch': 0.2}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.983', 'grad_norm': '2.319', 'learning_rate': '4.746e-05', 'entropy': '0.9459', 'mean_token_accuracy': '0.7397', 'num_tokens': '4.656e+04', 'epoch': '0.2'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:29Z WARNING  {'loss': 0.6706975301106771, 'grad_norm': 4.519305229187012, 'learning_rate': 4.6929824561403515e-05, 'entropy': 0.554286478087306, 'mean_token_accuracy': 0.8349834183851877, 'num_tokens': 51030.0, 'epoch': 0.22}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6707', 'grad_norm': '4.519', 'learning_rate': '4.693e-05', 'entropy': '0.5543', 'mean_token_accuracy': '0.835', 'num_tokens': '5.103e+04', 'epoch': '0.22'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:31Z WARNING  {'loss': 0.5637944142023722, 'grad_norm': 2.4713587760925293, 'learning_rate': 4.640350877192983e-05, 'entropy': 0.5557433366775513, 'mean_token_accuracy': 0.8456319669882456, 'num_tokens': 55711.0, 'epoch': 0.24}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5638', 'grad_norm': '2.471', 'learning_rate': '4.64e-05', 'entropy': '0.5557', 'mean_token_accuracy': '0.8456', 'num_tokens': '5.571e+04', 'epoch': '0.24'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:32Z WARNING  {'loss': 0.5871169567108154, 'grad_norm': 5.604043006896973, 'learning_rate': 4.587719298245614e-05, 'entropy': 0.5336375832557678, 'mean_token_accuracy': 0.8384292721748352, 'num_tokens': 60275.0, 'epoch': 0.26}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5871', 'grad_norm': '5.604', 'learning_rate': '4.588e-05', 'entropy': '0.5336', 'mean_token_accuracy': '0.8384', 'num_tokens': '6.028e+04', 'epoch': '0.26'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:33Z WARNING  {'loss': 0.2572459777196248, 'grad_norm': 2.367281675338745, 'learning_rate': 4.535087719298246e-05, 'entropy': 0.2724533788859844, 'mean_token_accuracy': 0.9044993817806244, 'num_tokens': 64757.0, 'epoch': 0.28}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2572', 'grad_norm': '2.367', 'learning_rate': '4.535e-05', 'entropy': '0.2725', 'mean_token_accuracy': '0.9045', 'num_tokens': '6.476e+04', 'epoch': '0.28'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:35Z WARNING  {'loss': 0.3089648087819417, 'grad_norm': 2.580721378326416, 'learning_rate': 4.4824561403508774e-05, 'entropy': 0.35000461029509705, 'mean_token_accuracy': 0.9167057275772095, 'num_tokens': 69304.0, 'epoch': 0.3}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.309', 'grad_norm': '2.581', 'learning_rate': '4.482e-05', 'entropy': '0.35', 'mean_token_accuracy': '0.9167', 'num_tokens': '6.93e+04', 'epoch': '0.3'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:36Z WARNING  {'loss': 0.4960085948308309, 'grad_norm': 2.060452938079834, 'learning_rate': 4.429824561403509e-05, 'entropy': 0.517964631319046, 'mean_token_accuracy': 0.850128710269928, 'num_tokens': 74052.0, 'epoch': 0.32}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.496', 'grad_norm': '2.06', 'learning_rate': '4.43e-05', 'entropy': '0.518', 'mean_token_accuracy': '0.8501', 'num_tokens': '7.405e+04', 'epoch': '0.32'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:37Z WARNING  {'loss': 0.7679127057393392, 'grad_norm': 3.322803497314453, 'learning_rate': 4.37719298245614e-05, 'entropy': 0.7198626771569252, 'mean_token_accuracy': 0.8054147263367971, 'num_tokens': 78758.0, 'epoch': 0.34}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.7679', 'grad_norm': '3.323', 'learning_rate': '4.377e-05', 'entropy': '0.7199', 'mean_token_accuracy': '0.8054', 'num_tokens': '7.876e+04', 'epoch': '0.34'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:38Z WARNING  {'loss': 0.6568731069564819, 'grad_norm': 1.6088182926177979, 'learning_rate': 4.324561403508772e-05, 'entropy': 0.5769653618335724, 'mean_token_accuracy': 0.8123118380705515, 'num_tokens': 83334.0, 'epoch': 0.36}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6569', 'grad_norm': '1.609', 'learning_rate': '4.325e-05', 'entropy': '0.577', 'mean_token_accuracy': '0.8123', 'num_tokens': '8.333e+04', 'epoch': '0.36'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:40Z WARNING  {'loss': 0.5506892999013265, 'grad_norm': 0.629069447517395, 'learning_rate': 4.271929824561404e-05, 'entropy': 0.5336791680504879, 'mean_token_accuracy': 0.839804083108902, 'num_tokens': 87963.0, 'epoch': 0.38}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5507', 'grad_norm': '0.6291', 'learning_rate': '4.272e-05', 'entropy': '0.5337', 'mean_token_accuracy': '0.8398', 'num_tokens': '8.796e+04', 'epoch': '0.38'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:41Z WARNING  {'loss': 0.6109025875727335, 'grad_norm': 3.682938575744629, 'learning_rate': 4.219298245614035e-05, 'entropy': 0.6296494553486506, 'mean_token_accuracy': 0.8072393834590912, 'num_tokens': 92663.0, 'epoch': 0.4}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6109', 'grad_norm': '3.683', 'learning_rate': '4.219e-05', 'entropy': '0.6296', 'mean_token_accuracy': '0.8072', 'num_tokens': '9.266e+04', 'epoch': '0.4'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:42Z WARNING  {'loss': 0.4311927954355876, 'grad_norm': 1.7633066177368164, 'learning_rate': 4.166666666666667e-05, 'entropy': 0.46906641125679016, 'mean_token_accuracy': 0.8508973817030588, 'num_tokens': 97173.0, 'epoch': 0.42}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4312', 'grad_norm': '1.763', 'learning_rate': '4.167e-05', 'entropy': '0.4691', 'mean_token_accuracy': '0.8509', 'num_tokens': '9.717e+04', 'epoch': '0.42'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:44Z WARNING  {'loss': 0.5308115482330322, 'grad_norm': 1.632285237312317, 'learning_rate': 4.1140350877192985e-05, 'entropy': 0.5002890775601069, 'mean_token_accuracy': 0.8444136281808218, 'num_tokens': 101814.0, 'epoch': 0.44}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5308', 'grad_norm': '1.632', 'learning_rate': '4.114e-05', 'entropy': '0.5003', 'mean_token_accuracy': '0.8444', 'num_tokens': '1.018e+05', 'epoch': '0.44'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:45Z WARNING  {'loss': 0.919780969619751, 'grad_norm': 1.9922083616256714, 'learning_rate': 4.06140350877193e-05, 'entropy': 0.9330120434363683, 'mean_token_accuracy': 0.7567492028077444, 'num_tokens': 106400.0, 'epoch': 0.46}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.9198', 'grad_norm': '1.992', 'learning_rate': '4.061e-05', 'entropy': '0.933', 'mean_token_accuracy': '0.7567', 'num_tokens': '1.064e+05', 'epoch': '0.46'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:46Z WARNING  {'loss': 0.8190244833628336, 'grad_norm': 5.998322486877441, 'learning_rate': 4.008771929824562e-05, 'entropy': 0.745635117093722, 'mean_token_accuracy': 0.7915264864762624, 'num_tokens': 111121.0, 'epoch': 0.48}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.819', 'grad_norm': '5.998', 'learning_rate': '4.009e-05', 'entropy': '0.7456', 'mean_token_accuracy': '0.7915', 'num_tokens': '1.111e+05', 'epoch': '0.48'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:47Z WARNING  {'loss': 0.8295863469441732, 'grad_norm': 2.2610678672790527, 'learning_rate': 3.956140350877193e-05, 'entropy': 0.932192325592041, 'mean_token_accuracy': 0.756788303454717, 'num_tokens': 115895.0, 'epoch': 0.5}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.8296', 'grad_norm': '2.261', 'learning_rate': '3.956e-05', 'entropy': '0.9322', 'mean_token_accuracy': '0.7568', 'num_tokens': '1.159e+05', 'epoch': '0.5'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:50Z WARNING  {'loss': 0.47108133633931476, 'grad_norm': 1.9379892349243164, 'learning_rate': 3.9035087719298244e-05, 'entropy': 0.4727278600136439, 'mean_token_accuracy': 0.8632289866606394, 'num_tokens': 120471.0, 'epoch': 0.52}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4711', 'grad_norm': '1.938', 'learning_rate': '3.904e-05', 'entropy': '0.4727', 'mean_token_accuracy': '0.8632', 'num_tokens': '1.205e+05', 'epoch': '0.52'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:51Z WARNING  {'loss': 0.6779250303904215, 'grad_norm': 1.551409125328064, 'learning_rate': 3.8508771929824563e-05, 'entropy': 0.581648069123427, 'mean_token_accuracy': 0.8039385179678599, 'num_tokens': 125107.0, 'epoch': 0.54}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6779', 'grad_norm': '1.551', 'learning_rate': '3.851e-05', 'entropy': '0.5816', 'mean_token_accuracy': '0.8039', 'num_tokens': '1.251e+05', 'epoch': '0.54'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:53Z WARNING  {'loss': 0.8870425224304199, 'grad_norm': 3.498323917388916, 'learning_rate': 3.798245614035088e-05, 'entropy': 0.8480687644332647, 'mean_token_accuracy': 0.7589873969554901, 'num_tokens': 129796.0, 'epoch': 0.56}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.887', 'grad_norm': '3.498', 'learning_rate': '3.798e-05', 'entropy': '0.8481', 'mean_token_accuracy': '0.759', 'num_tokens': '1.298e+05', 'epoch': '0.56'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:54Z WARNING  {'loss': 0.575594981511434, 'grad_norm': 2.305598497390747, 'learning_rate': 3.7456140350877196e-05, 'entropy': 0.5581303710738817, 'mean_token_accuracy': 0.8210091888904572, 'num_tokens': 134542.0, 'epoch': 0.58}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5756', 'grad_norm': '2.306', 'learning_rate': '3.746e-05', 'entropy': '0.5581', 'mean_token_accuracy': '0.821', 'num_tokens': '1.345e+05', 'epoch': '0.58'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:55Z WARNING  {'loss': 0.4252943992614746, 'grad_norm': 2.423556089401245, 'learning_rate': 3.692982456140351e-05, 'entropy': 0.390264814098676, 'mean_token_accuracy': 0.8628764649232229, 'num_tokens': 139227.0, 'epoch': 0.6}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4253', 'grad_norm': '2.424', 'learning_rate': '3.693e-05', 'entropy': '0.3903', 'mean_token_accuracy': '0.8629', 'num_tokens': '1.392e+05', 'epoch': '0.6'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:56Z WARNING  {'loss': 0.757077693939209, 'grad_norm': 3.948903799057007, 'learning_rate': 3.640350877192983e-05, 'entropy': 0.7577158038814863, 'mean_token_accuracy': 0.7838539481163025, 'num_tokens': 143915.0, 'epoch': 0.62}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.7571', 'grad_norm': '3.949', 'learning_rate': '3.64e-05', 'entropy': '0.7577', 'mean_token_accuracy': '0.7839', 'num_tokens': '1.439e+05', 'epoch': '0.62'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:58Z WARNING  {'loss': 0.6428182125091553, 'grad_norm': 1.865481972694397, 'learning_rate': 3.587719298245614e-05, 'entropy': 0.6990038231015205, 'mean_token_accuracy': 0.8144908448060354, 'num_tokens': 148606.0, 'epoch': 0.64}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6428', 'grad_norm': '1.865', 'learning_rate': '3.588e-05', 'entropy': '0.699', 'mean_token_accuracy': '0.8145', 'num_tokens': '1.486e+05', 'epoch': '0.64'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:59Z WARNING  {'loss': 1.0430934429168701, 'grad_norm': 2.3200762271881104, 'learning_rate': 3.5350877192982455e-05, 'entropy': 0.9632010658582052, 'mean_token_accuracy': 0.7126163045565287, 'num_tokens': 153449.0, 'epoch': 0.66}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '1.043', 'grad_norm': '2.32', 'learning_rate': '3.535e-05', 'entropy': '0.9632', 'mean_token_accuracy': '0.7126', 'num_tokens': '1.534e+05', 'epoch': '0.66'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:00Z WARNING  {'loss': 0.42956840991973877, 'grad_norm': 1.06165611743927, 'learning_rate': 3.482456140350877e-05, 'entropy': 0.492773878077666, 'mean_token_accuracy': 0.8818455338478088, 'num_tokens': 158111.0, 'epoch': 0.68}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4296', 'grad_norm': '1.062', 'learning_rate': '3.482e-05', 'entropy': '0.4928', 'mean_token_accuracy': '0.8818', 'num_tokens': '1.581e+05', 'epoch': '0.68'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:02Z WARNING  {'loss': 0.7031792799631754, 'grad_norm': 5.036179065704346, 'learning_rate': 3.429824561403509e-05, 'entropy': 0.6842242176644504, 'mean_token_accuracy': 0.8040417432785034, 'num_tokens': 162547.0, 'epoch': 0.7}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.7032', 'grad_norm': '5.036', 'learning_rate': '3.43e-05', 'entropy': '0.6842', 'mean_token_accuracy': '0.804', 'num_tokens': '1.625e+05', 'epoch': '0.7'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:03Z WARNING  {'loss': 0.366153081258138, 'grad_norm': 1.8677372932434082, 'learning_rate': 3.377192982456141e-05, 'entropy': 0.32740091408292454, 'mean_token_accuracy': 0.8925911088784536, 'num_tokens': 167148.0, 'epoch': 0.72}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3662', 'grad_norm': '1.868', 'learning_rate': '3.377e-05', 'entropy': '0.3274', 'mean_token_accuracy': '0.8926', 'num_tokens': '1.671e+05', 'epoch': '0.72'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:04Z WARNING  {'loss': 0.7753840287526449, 'grad_norm': 1.270084023475647, 'learning_rate': 3.324561403508772e-05, 'entropy': 0.6827735180656115, 'mean_token_accuracy': 0.7883896927038828, 'num_tokens': 171783.0, 'epoch': 0.74}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.7754', 'grad_norm': '1.27', 'learning_rate': '3.325e-05', 'entropy': '0.6828', 'mean_token_accuracy': '0.7884', 'num_tokens': '1.718e+05', 'epoch': '0.74'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:05Z WARNING  {'loss': 0.40635653336842853, 'grad_norm': 1.3777203559875488, 'learning_rate': 3.271929824561404e-05, 'entropy': 0.3766184076666832, 'mean_token_accuracy': 0.8813311457633972, 'num_tokens': 176341.0, 'epoch': 0.76}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4064', 'grad_norm': '1.378', 'learning_rate': '3.272e-05', 'entropy': '0.3766', 'mean_token_accuracy': '0.8813', 'num_tokens': '1.763e+05', 'epoch': '0.76'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:07Z WARNING  {'loss': 0.6733481884002686, 'grad_norm': 2.7081077098846436, 'learning_rate': 3.219298245614035e-05, 'entropy': 0.6418202494581541, 'mean_token_accuracy': 0.8033652007579803, 'num_tokens': 181054.0, 'epoch': 0.78}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6733', 'grad_norm': '2.708', 'learning_rate': '3.219e-05', 'entropy': '0.6418', 'mean_token_accuracy': '0.8034', 'num_tokens': '1.811e+05', 'epoch': '0.78'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:08Z WARNING  {'loss': 0.38781555493672687, 'grad_norm': 1.3334462642669678, 'learning_rate': 3.1666666666666666e-05, 'entropy': 0.39405269424120587, 'mean_token_accuracy': 0.8850391705830892, 'num_tokens': 185709.0, 'epoch': 0.8}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3878', 'grad_norm': '1.333', 'learning_rate': '3.167e-05', 'entropy': '0.3941', 'mean_token_accuracy': '0.885', 'num_tokens': '1.857e+05', 'epoch': '0.8'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:09Z WARNING  {'loss': 0.6385637124379476, 'grad_norm': 1.7671849727630615, 'learning_rate': 3.1140350877192986e-05, 'entropy': 0.5557217573126157, 'mean_token_accuracy': 0.8157609601815542, 'num_tokens': 190244.0, 'epoch': 0.82}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6386', 'grad_norm': '1.767', 'learning_rate': '3.114e-05', 'entropy': '0.5557', 'mean_token_accuracy': '0.8158', 'num_tokens': '1.902e+05', 'epoch': '0.82'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:10Z WARNING  {'loss': 0.7283467451731364, 'grad_norm': 1.807313323020935, 'learning_rate': 3.06140350877193e-05, 'entropy': 0.6300220315655073, 'mean_token_accuracy': 0.7965622842311859, 'num_tokens': 194965.0, 'epoch': 0.84}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.7283', 'grad_norm': '1.807', 'learning_rate': '3.061e-05', 'entropy': '0.63', 'mean_token_accuracy': '0.7966', 'num_tokens': '1.95e+05', 'epoch': '0.84'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:12Z WARNING  {'loss': 0.4992031256357829, 'grad_norm': 1.6630663871765137, 'learning_rate': 3.0087719298245615e-05, 'entropy': 0.4424783671274781, 'mean_token_accuracy': 0.8644617795944214, 'num_tokens': 199671.0, 'epoch': 0.86}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4992', 'grad_norm': '1.663', 'learning_rate': '3.009e-05', 'entropy': '0.4425', 'mean_token_accuracy': '0.8645', 'num_tokens': '1.997e+05', 'epoch': '0.86'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:13Z WARNING  {'loss': 0.6113780736923218, 'grad_norm': 2.9135377407073975, 'learning_rate': 2.9561403508771928e-05, 'entropy': 0.5901230648159981, 'mean_token_accuracy': 0.8263307809829712, 'num_tokens': 204318.0, 'epoch': 0.88}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6114', 'grad_norm': '2.914', 'learning_rate': '2.956e-05', 'entropy': '0.5901', 'mean_token_accuracy': '0.8263', 'num_tokens': '2.043e+05', 'epoch': '0.88'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:14Z WARNING  {'loss': 0.6558699607849121, 'grad_norm': 1.1681889295578003, 'learning_rate': 2.9035087719298248e-05, 'entropy': 0.6494888265927633, 'mean_token_accuracy': 0.8109690944353739, 'num_tokens': 208962.0, 'epoch': 0.9}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6559', 'grad_norm': '1.168', 'learning_rate': '2.904e-05', 'entropy': '0.6495', 'mean_token_accuracy': '0.811', 'num_tokens': '2.09e+05', 'epoch': '0.9'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:16Z WARNING  {'loss': 0.8685551484425863, 'grad_norm': 1.4140764474868774, 'learning_rate': 2.850877192982456e-05, 'entropy': 0.7899557476242384, 'mean_token_accuracy': 0.7659567892551422, 'num_tokens': 213683.0, 'epoch': 0.92}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.8686', 'grad_norm': '1.414', 'learning_rate': '2.851e-05', 'entropy': '0.79', 'mean_token_accuracy': '0.766', 'num_tokens': '2.137e+05', 'epoch': '0.92'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:17Z WARNING  {'loss': 0.6251386006673177, 'grad_norm': 3.094109058380127, 'learning_rate': 2.7982456140350877e-05, 'entropy': 0.6651065995295843, 'mean_token_accuracy': 0.8294148445129395, 'num_tokens': 218257.0, 'epoch': 0.94}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6251', 'grad_norm': '3.094', 'learning_rate': '2.798e-05', 'entropy': '0.6651', 'mean_token_accuracy': '0.8294', 'num_tokens': '2.183e+05', 'epoch': '0.94'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:18Z WARNING  {'loss': 0.5219244559605917, 'grad_norm': 4.284918785095215, 'learning_rate': 2.7456140350877197e-05, 'entropy': 0.4685253808274865, 'mean_token_accuracy': 0.8406401177247366, 'num_tokens': 222781.0, 'epoch': 0.96}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5219', 'grad_norm': '4.285', 'learning_rate': '2.746e-05', 'entropy': '0.4685', 'mean_token_accuracy': '0.8406', 'num_tokens': '2.228e+05', 'epoch': '0.96'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:19Z WARNING  {'loss': 0.4835055669148763, 'grad_norm': 2.6844851970672607, 'learning_rate': 2.692982456140351e-05, 'entropy': 0.5174853454033533, 'mean_token_accuracy': 0.8594077030817667, 'num_tokens': 227434.0, 'epoch': 0.98}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4835', 'grad_norm': '2.684', 'learning_rate': '2.693e-05', 'entropy': '0.5175', 'mean_token_accuracy': '0.8594', 'num_tokens': '2.274e+05', 'epoch': '0.98'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:20Z WARNING  {'loss': 0.6640175978342692, 'grad_norm': 1.5866392850875854, 'learning_rate': 2.6403508771929823e-05, 'entropy': 0.6957784742116928, 'mean_token_accuracy': 0.8103567957878113, 'num_tokens': 232177.0, 'epoch': 1.0}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.664', 'grad_norm': '1.587', 'learning_rate': '2.64e-05', 'entropy': '0.6958', 'mean_token_accuracy': '0.8104', 'num_tokens': '2.322e+05', 'epoch': '1'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:23Z WARNING  {'loss': 0.4444357554117839, 'grad_norm': 2.2731094360351562, 'learning_rate': 2.5877192982456143e-05, 'entropy': 0.7082119658589363, 'mean_token_accuracy': 0.8766921659310659, 'num_tokens': 236783.0, 'epoch': 1.02}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4444', 'grad_norm': '2.273', 'learning_rate': '2.588e-05', 'entropy': '0.7082', 'mean_token_accuracy': '0.8767', 'num_tokens': '2.368e+05', 'epoch': '1.02'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:25Z WARNING  {'loss': 0.370038906733195, 'grad_norm': 1.149322509765625, 'learning_rate': 2.535087719298246e-05, 'entropy': 0.5704756925503413, 'mean_token_accuracy': 0.8867159883181254, 'num_tokens': 241393.0, 'epoch': 1.04}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.37', 'grad_norm': '1.149', 'learning_rate': '2.535e-05', 'entropy': '0.5705', 'mean_token_accuracy': '0.8867', 'num_tokens': '2.414e+05', 'epoch': '1.04'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:26Z WARNING  {'loss': 0.23777870337168375, 'grad_norm': 1.1396827697753906, 'learning_rate': 2.4824561403508772e-05, 'entropy': 0.3265706530461709, 'mean_token_accuracy': 0.9236193497975668, 'num_tokens': 246041.0, 'epoch': 1.06}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2378', 'grad_norm': '1.14', 'learning_rate': '2.482e-05', 'entropy': '0.3266', 'mean_token_accuracy': '0.9236', 'num_tokens': '2.46e+05', 'epoch': '1.06'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:27Z WARNING  {'loss': 0.41097458203633624, 'grad_norm': 0.9042260646820068, 'learning_rate': 2.429824561403509e-05, 'entropy': 0.5187341918547949, 'mean_token_accuracy': 0.8791742126146952, 'num_tokens': 250728.0, 'epoch': 1.08}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.411', 'grad_norm': '0.9042', 'learning_rate': '2.43e-05', 'entropy': '0.5187', 'mean_token_accuracy': '0.8792', 'num_tokens': '2.507e+05', 'epoch': '1.08'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:28Z WARNING  {'loss': 0.2749940554300944, 'grad_norm': 1.1660065650939941, 'learning_rate': 2.3771929824561405e-05, 'entropy': 0.2971414315203826, 'mean_token_accuracy': 0.9169095357259115, 'num_tokens': 255285.0, 'epoch': 1.1}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.275', 'grad_norm': '1.166', 'learning_rate': '2.377e-05', 'entropy': '0.2971', 'mean_token_accuracy': '0.9169', 'num_tokens': '2.553e+05', 'epoch': '1.1'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:30Z WARNING  {'loss': 0.42479101816813153, 'grad_norm': 2.8366920948028564, 'learning_rate': 2.324561403508772e-05, 'entropy': 0.467881719271342, 'mean_token_accuracy': 0.8727125823497772, 'num_tokens': 260012.0, 'epoch': 1.12}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4248', 'grad_norm': '2.837', 'learning_rate': '2.325e-05', 'entropy': '0.4679', 'mean_token_accuracy': '0.8727', 'num_tokens': '2.6e+05', 'epoch': '1.12'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:31Z WARNING  {'loss': 0.5648401975631714, 'grad_norm': 2.2120728492736816, 'learning_rate': 2.2719298245614038e-05, 'entropy': 0.5783397306998571, 'mean_token_accuracy': 0.8439151545365652, 'num_tokens': 264755.0, 'epoch': 1.1400000000000001}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5648', 'grad_norm': '2.212', 'learning_rate': '2.272e-05', 'entropy': '0.5783', 'mean_token_accuracy': '0.8439', 'num_tokens': '2.648e+05', 'epoch': '1.14'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:32Z WARNING  {'loss': 0.34594754378000897, 'grad_norm': 3.187692165374756, 'learning_rate': 2.219298245614035e-05, 'entropy': 0.32311319683988887, 'mean_token_accuracy': 0.8924848934014639, 'num_tokens': 269304.0, 'epoch': 1.16}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3459', 'grad_norm': '3.188', 'learning_rate': '2.219e-05', 'entropy': '0.3231', 'mean_token_accuracy': '0.8925', 'num_tokens': '2.693e+05', 'epoch': '1.16'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:33Z WARNING  {'loss': 0.36678795019785565, 'grad_norm': 3.6587882041931152, 'learning_rate': 2.1666666666666667e-05, 'entropy': 0.4181719124317169, 'mean_token_accuracy': 0.8792901635169983, 'num_tokens': 273821.0, 'epoch': 1.18}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3668', 'grad_norm': '3.659', 'learning_rate': '2.167e-05', 'entropy': '0.4182', 'mean_token_accuracy': '0.8793', 'num_tokens': '2.738e+05', 'epoch': '1.18'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:35Z WARNING  {'loss': 0.17956238985061646, 'grad_norm': 0.9815812110900879, 'learning_rate': 2.1140350877192983e-05, 'entropy': 0.20796795468777418, 'mean_token_accuracy': 0.9318768680095673, 'num_tokens': 278412.0, 'epoch': 1.2}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.1796', 'grad_norm': '0.9816', 'learning_rate': '2.114e-05', 'entropy': '0.208', 'mean_token_accuracy': '0.9319', 'num_tokens': '2.784e+05', 'epoch': '1.2'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:36Z WARNING  {'loss': 0.25015681982040405, 'grad_norm': 3.83353328704834, 'learning_rate': 2.06140350877193e-05, 'entropy': 0.3394002777834733, 'mean_token_accuracy': 0.9158800542354584, 'num_tokens': 283000.0, 'epoch': 1.22}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2502', 'grad_norm': '3.834', 'learning_rate': '2.061e-05', 'entropy': '0.3394', 'mean_token_accuracy': '0.9159', 'num_tokens': '2.83e+05', 'epoch': '1.22'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:37Z WARNING  {'loss': 0.34699225425720215, 'grad_norm': 1.5897213220596313, 'learning_rate': 2.0087719298245616e-05, 'entropy': 0.33692303765565157, 'mean_token_accuracy': 0.8885926703612009, 'num_tokens': 287659.0, 'epoch': 1.24}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.347', 'grad_norm': '1.59', 'learning_rate': '2.009e-05', 'entropy': '0.3369', 'mean_token_accuracy': '0.8886', 'num_tokens': '2.877e+05', 'epoch': '1.24'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:39Z WARNING  {'loss': 0.25252437591552734, 'grad_norm': 1.5773921012878418, 'learning_rate': 1.956140350877193e-05, 'entropy': 0.2828129480282466, 'mean_token_accuracy': 0.9121698041756948, 'num_tokens': 292231.0, 'epoch': 1.26}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2525', 'grad_norm': '1.577', 'learning_rate': '1.956e-05', 'entropy': '0.2828', 'mean_token_accuracy': '0.9122', 'num_tokens': '2.922e+05', 'epoch': '1.26'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:40Z WARNING  {'loss': 0.28769876559575397, 'grad_norm': 0.7058432102203369, 'learning_rate': 1.903508771929825e-05, 'entropy': 0.3056627884507179, 'mean_token_accuracy': 0.9188671410083771, 'num_tokens': 296881.0, 'epoch': 1.28}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2877', 'grad_norm': '0.7058', 'learning_rate': '1.904e-05', 'entropy': '0.3057', 'mean_token_accuracy': '0.9189', 'num_tokens': '2.969e+05', 'epoch': '1.28'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:41Z WARNING  {'loss': 0.3304675221443176, 'grad_norm': 2.3030807971954346, 'learning_rate': 1.8508771929824562e-05, 'entropy': 0.3849625860651334, 'mean_token_accuracy': 0.8872368435064951, 'num_tokens': 301423.0, 'epoch': 1.3}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3305', 'grad_norm': '2.303', 'learning_rate': '1.851e-05', 'entropy': '0.385', 'mean_token_accuracy': '0.8872', 'num_tokens': '3.014e+05', 'epoch': '1.3'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:42Z WARNING  {'loss': 0.20167644818623862, 'grad_norm': 3.102773666381836, 'learning_rate': 1.7982456140350878e-05, 'entropy': 0.2115525665382544, 'mean_token_accuracy': 0.9328976074854533, 'num_tokens': 306071.0, 'epoch': 1.32}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2017', 'grad_norm': '3.103', 'learning_rate': '1.798e-05', 'entropy': '0.2116', 'mean_token_accuracy': '0.9329', 'num_tokens': '3.061e+05', 'epoch': '1.32'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:44Z WARNING  {'loss': 0.31725915273030597, 'grad_norm': 2.3999788761138916, 'learning_rate': 1.745614035087719e-05, 'entropy': 0.29161010736910004, 'mean_token_accuracy': 0.902063806851705, 'num_tokens': 310706.0, 'epoch': 1.34}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3173', 'grad_norm': '2.4', 'learning_rate': '1.746e-05', 'entropy': '0.2916', 'mean_token_accuracy': '0.9021', 'num_tokens': '3.107e+05', 'epoch': '1.34'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:45Z WARNING  {'loss': 0.34760765234629315, 'grad_norm': 1.7325276136398315, 'learning_rate': 1.692982456140351e-05, 'entropy': 0.3244550181552768, 'mean_token_accuracy': 0.9057857592900594, 'num_tokens': 315445.0, 'epoch': 1.3599999999999999}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3476', 'grad_norm': '1.733', 'learning_rate': '1.693e-05', 'entropy': '0.3245', 'mean_token_accuracy': '0.9058', 'num_tokens': '3.154e+05', 'epoch': '1.36'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:46Z WARNING  {'loss': 0.3940748373667399, 'grad_norm': 2.9371817111968994, 'learning_rate': 1.6403508771929827e-05, 'entropy': 0.39645516127347946, 'mean_token_accuracy': 0.8737965226173401, 'num_tokens': 320074.0, 'epoch': 1.38}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3941', 'grad_norm': '2.937', 'learning_rate': '1.64e-05', 'entropy': '0.3965', 'mean_token_accuracy': '0.8738', 'num_tokens': '3.201e+05', 'epoch': '1.38'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:47Z WARNING  {'loss': 0.2969864010810852, 'grad_norm': 2.4565515518188477, 'learning_rate': 1.587719298245614e-05, 'entropy': 0.21715426072478294, 'mean_token_accuracy': 0.8935299515724182, 'num_tokens': 324697.0, 'epoch': 1.4}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.297', 'grad_norm': '2.457', 'learning_rate': '1.588e-05', 'entropy': '0.2172', 'mean_token_accuracy': '0.8935', 'num_tokens': '3.247e+05', 'epoch': '1.4'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:49Z WARNING  {'loss': 0.45172826449076336, 'grad_norm': 3.3751912117004395, 'learning_rate': 1.5350877192982457e-05, 'entropy': 0.43337273597717285, 'mean_token_accuracy': 0.8575969735781351, 'num_tokens': 329331.0, 'epoch': 1.42}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4517', 'grad_norm': '3.375', 'learning_rate': '1.535e-05', 'entropy': '0.4334', 'mean_token_accuracy': '0.8576', 'num_tokens': '3.293e+05', 'epoch': '1.42'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:50Z WARNING  {'loss': 0.3820488452911377, 'grad_norm': 1.7560250759124756, 'learning_rate': 1.4824561403508771e-05, 'entropy': 0.3776109516620636, 'mean_token_accuracy': 0.8769181966781616, 'num_tokens': 333935.0, 'epoch': 1.44}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.382', 'grad_norm': '1.756', 'learning_rate': '1.482e-05', 'entropy': '0.3776', 'mean_token_accuracy': '0.8769', 'num_tokens': '3.339e+05', 'epoch': '1.44'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:51Z WARNING  {'loss': 0.5548830032348633, 'grad_norm': 1.9638193845748901, 'learning_rate': 1.4298245614035088e-05, 'entropy': 0.5263255859414736, 'mean_token_accuracy': 0.842658152182897, 'num_tokens': 338837.0, 'epoch': 1.46}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5549', 'grad_norm': '1.964', 'learning_rate': '1.43e-05', 'entropy': '0.5263', 'mean_token_accuracy': '0.8427', 'num_tokens': '3.388e+05', 'epoch': '1.46'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:52Z WARNING  {'loss': 0.3248583873112996, 'grad_norm': 3.120471477508545, 'learning_rate': 1.3771929824561406e-05, 'entropy': 0.39199279993772507, 'mean_token_accuracy': 0.8939243157704672, 'num_tokens': 343536.0, 'epoch': 1.48}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3249', 'grad_norm': '3.12', 'learning_rate': '1.377e-05', 'entropy': '0.392', 'mean_token_accuracy': '0.8939', 'num_tokens': '3.435e+05', 'epoch': '1.48'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:54Z WARNING  {'loss': 0.5055684645970663, 'grad_norm': 4.812086582183838, 'learning_rate': 1.3245614035087719e-05, 'entropy': 0.5345046545068423, 'mean_token_accuracy': 0.8284193972746531, 'num_tokens': 348366.0, 'epoch': 1.5}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5056', 'grad_norm': '4.812', 'learning_rate': '1.325e-05', 'entropy': '0.5345', 'mean_token_accuracy': '0.8284', 'num_tokens': '3.484e+05', 'epoch': '1.5'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:56Z WARNING  {'loss': 0.17024155457814535, 'grad_norm': 2.203652858734131, 'learning_rate': 1.2719298245614037e-05, 'entropy': 0.2365256540942937, 'mean_token_accuracy': 0.946648120880127, 'num_tokens': 352880.0, 'epoch': 1.52}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.1702', 'grad_norm': '2.204', 'learning_rate': '1.272e-05', 'entropy': '0.2365', 'mean_token_accuracy': '0.9466', 'num_tokens': '3.529e+05', 'epoch': '1.52'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:58Z WARNING  {'loss': 0.17700928449630737, 'grad_norm': 2.164079189300537, 'learning_rate': 1.2192982456140352e-05, 'entropy': 0.2554723185797532, 'mean_token_accuracy': 0.9474904040495554, 'num_tokens': 357575.0, 'epoch': 1.54}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.177', 'grad_norm': '2.164', 'learning_rate': '1.219e-05', 'entropy': '0.2555', 'mean_token_accuracy': '0.9475', 'num_tokens': '3.576e+05', 'epoch': '1.54'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:59Z WARNING  {'loss': 0.312722106774648, 'grad_norm': 3.3678407669067383, 'learning_rate': 1.1666666666666668e-05, 'entropy': 0.33370231091976166, 'mean_token_accuracy': 0.8940570851167043, 'num_tokens': 362089.0, 'epoch': 1.56}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3127', 'grad_norm': '3.368', 'learning_rate': '1.167e-05', 'entropy': '0.3337', 'mean_token_accuracy': '0.8941', 'num_tokens': '3.621e+05', 'epoch': '1.56'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:00Z WARNING  {'loss': 0.2224034865697225, 'grad_norm': 1.8980145454406738, 'learning_rate': 1.1140350877192983e-05, 'entropy': 0.21577750394741693, 'mean_token_accuracy': 0.9224365651607513, 'num_tokens': 366686.0, 'epoch': 1.58}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2224', 'grad_norm': '1.898', 'learning_rate': '1.114e-05', 'entropy': '0.2158', 'mean_token_accuracy': '0.9224', 'num_tokens': '3.667e+05', 'epoch': '1.58'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:01Z WARNING  {'loss': 0.3768323262532552, 'grad_norm': 6.332663059234619, 'learning_rate': 1.0614035087719299e-05, 'entropy': 0.3104230935374896, 'mean_token_accuracy': 0.8752187093098959, 'num_tokens': 371250.0, 'epoch': 1.6}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3768', 'grad_norm': '6.333', 'learning_rate': '1.061e-05', 'entropy': '0.3104', 'mean_token_accuracy': '0.8752', 'num_tokens': '3.712e+05', 'epoch': '1.6'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:03Z WARNING  {'loss': 0.2873481512069702, 'grad_norm': 2.648033380508423, 'learning_rate': 1.0087719298245614e-05, 'entropy': 0.30060648545622826, 'mean_token_accuracy': 0.8992492655913035, 'num_tokens': 375780.0, 'epoch': 1.62}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2873', 'grad_norm': '2.648', 'learning_rate': '1.009e-05', 'entropy': '0.3006', 'mean_token_accuracy': '0.8992', 'num_tokens': '3.758e+05', 'epoch': '1.62'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:04Z WARNING  {'loss': 0.3102550109227498, 'grad_norm': 3.595188856124878, 'learning_rate': 9.561403508771932e-06, 'entropy': 0.35549092416961986, 'mean_token_accuracy': 0.8832726577917734, 'num_tokens': 380421.0, 'epoch': 1.6400000000000001}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3103', 'grad_norm': '3.595', 'learning_rate': '9.561e-06', 'entropy': '0.3555', 'mean_token_accuracy': '0.8833', 'num_tokens': '3.804e+05', 'epoch': '1.64'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:05Z WARNING  {'loss': 0.37960199515024823, 'grad_norm': 2.752622604370117, 'learning_rate': 9.035087719298246e-06, 'entropy': 0.4342971034348011, 'mean_token_accuracy': 0.8836688995361328, 'num_tokens': 385174.0, 'epoch': 1.6600000000000001}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3796', 'grad_norm': '2.753', 'learning_rate': '9.035e-06', 'entropy': '0.4343', 'mean_token_accuracy': '0.8837', 'num_tokens': '3.852e+05', 'epoch': '1.66'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:07Z WARNING  {'loss': 0.3795160452524821, 'grad_norm': 5.259960174560547, 'learning_rate': 8.508771929824563e-06, 'entropy': 0.4009575104961793, 'mean_token_accuracy': 0.900942881902059, 'num_tokens': 389779.0, 'epoch': 1.6800000000000002}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3795', 'grad_norm': '5.26', 'learning_rate': '8.509e-06', 'entropy': '0.401', 'mean_token_accuracy': '0.9009', 'num_tokens': '3.898e+05', 'epoch': '1.68'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:08Z WARNING  {'loss': 0.20625567436218262, 'grad_norm': 1.1942963600158691, 'learning_rate': 7.982456140350877e-06, 'entropy': 0.2041122429072857, 'mean_token_accuracy': 0.9371492067972819, 'num_tokens': 394414.0, 'epoch': 1.7}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2063', 'grad_norm': '1.194', 'learning_rate': '7.982e-06', 'entropy': '0.2041', 'mean_token_accuracy': '0.9371', 'num_tokens': '3.944e+05', 'epoch': '1.7'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:09Z WARNING  {'loss': 0.4311108986536662, 'grad_norm': 2.8991189002990723, 'learning_rate': 7.456140350877193e-06, 'entropy': 0.4128175651033719, 'mean_token_accuracy': 0.8732714851697286, 'num_tokens': 399299.0, 'epoch': 1.72}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4311', 'grad_norm': '2.899', 'learning_rate': '7.456e-06', 'entropy': '0.4128', 'mean_token_accuracy': '0.8733', 'num_tokens': '3.993e+05', 'epoch': '1.72'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:10Z WARNING  {'loss': 0.2938201228777568, 'grad_norm': 2.3266735076904297, 'learning_rate': 6.9298245614035085e-06, 'entropy': 0.32863159105181694, 'mean_token_accuracy': 0.9037782847881317, 'num_tokens': 403956.0, 'epoch': 1.74}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2938', 'grad_norm': '2.327', 'learning_rate': '6.93e-06', 'entropy': '0.3286', 'mean_token_accuracy': '0.9038', 'num_tokens': '4.04e+05', 'epoch': '1.74'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:12Z WARNING  {'loss': 0.35791011651357013, 'grad_norm': 3.805656671524048, 'learning_rate': 6.403508771929826e-06, 'entropy': 0.4294780232012272, 'mean_token_accuracy': 0.8993768592675527, 'num_tokens': 408454.0, 'epoch': 1.76}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3579', 'grad_norm': '3.806', 'learning_rate': '6.404e-06', 'entropy': '0.4295', 'mean_token_accuracy': '0.8994', 'num_tokens': '4.085e+05', 'epoch': '1.76'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:13Z WARNING  {'loss': 0.3985760609308879, 'grad_norm': 2.164463520050049, 'learning_rate': 5.877192982456141e-06, 'entropy': 0.5191770320137342, 'mean_token_accuracy': 0.8881760736306509, 'num_tokens': 413246.0, 'epoch': 1.78}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3986', 'grad_norm': '2.164', 'learning_rate': '5.877e-06', 'entropy': '0.5192', 'mean_token_accuracy': '0.8882', 'num_tokens': '4.132e+05', 'epoch': '1.78'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:14Z WARNING  {'loss': 0.33133548498153687, 'grad_norm': 0.6944994330406189, 'learning_rate': 5.350877192982457e-06, 'entropy': 0.3782055911918481, 'mean_token_accuracy': 0.901797334353129, 'num_tokens': 417847.0, 'epoch': 1.8}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3313', 'grad_norm': '0.6945', 'learning_rate': '5.351e-06', 'entropy': '0.3782', 'mean_token_accuracy': '0.9018', 'num_tokens': '4.178e+05', 'epoch': '1.8'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:15Z WARNING  {'loss': 0.2848065694173177, 'grad_norm': 2.83949875831604, 'learning_rate': 4.824561403508772e-06, 'entropy': 0.2886360225578149, 'mean_token_accuracy': 0.910942147175471, 'num_tokens': 422519.0, 'epoch': 1.8199999999999998}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2848', 'grad_norm': '2.839', 'learning_rate': '4.825e-06', 'entropy': '0.2886', 'mean_token_accuracy': '0.9109', 'num_tokens': '4.225e+05', 'epoch': '1.82'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:16Z WARNING  {'loss': 0.6025668382644653, 'grad_norm': 2.9236373901367188, 'learning_rate': 4.298245614035088e-06, 'entropy': 0.6070503393809, 'mean_token_accuracy': 0.8207533458868662, 'num_tokens': 427316.0, 'epoch': 1.8399999999999999}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6026', 'grad_norm': '2.924', 'learning_rate': '4.298e-06', 'entropy': '0.6071', 'mean_token_accuracy': '0.8208', 'num_tokens': '4.273e+05', 'epoch': '1.84'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:18Z WARNING  {'loss': 0.3150205612182617, 'grad_norm': 1.335931658744812, 'learning_rate': 3.7719298245614037e-06, 'entropy': 0.32444781934221584, 'mean_token_accuracy': 0.9013780951499939, 'num_tokens': 431968.0, 'epoch': 1.8599999999999999}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.315', 'grad_norm': '1.336', 'learning_rate': '3.772e-06', 'entropy': '0.3244', 'mean_token_accuracy': '0.9014', 'num_tokens': '4.32e+05', 'epoch': '1.86'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:19Z WARNING  {'loss': 0.3090495864550273, 'grad_norm': 1.4770481586456299, 'learning_rate': 3.2456140350877192e-06, 'entropy': 0.3114958706622322, 'mean_token_accuracy': 0.9044509828090668, 'num_tokens': 436527.0, 'epoch': 1.88}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.309', 'grad_norm': '1.477', 'learning_rate': '3.246e-06', 'entropy': '0.3115', 'mean_token_accuracy': '0.9045', 'num_tokens': '4.365e+05', 'epoch': '1.88'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:20Z WARNING  {'loss': 0.2538117567698161, 'grad_norm': 4.526764869689941, 'learning_rate': 2.719298245614035e-06, 'entropy': 0.27812620205804706, 'mean_token_accuracy': 0.9030655324459076, 'num_tokens': 441001.0, 'epoch': 1.9}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2538', 'grad_norm': '4.527', 'learning_rate': '2.719e-06', 'entropy': '0.2781', 'mean_token_accuracy': '0.9031', 'num_tokens': '4.41e+05', 'epoch': '1.9'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:21Z WARNING  {'loss': 0.31899460156758624, 'grad_norm': 1.9262332916259766, 'learning_rate': 2.1929824561403507e-06, 'entropy': 0.3467603089908759, 'mean_token_accuracy': 0.9001307487487793, 'num_tokens': 445755.0, 'epoch': 1.92}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.319', 'grad_norm': '1.926', 'learning_rate': '2.193e-06', 'entropy': '0.3468', 'mean_token_accuracy': '0.9001', 'num_tokens': '4.458e+05', 'epoch': '1.92'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:23Z WARNING  {'loss': 0.251023530960083, 'grad_norm': 2.2976367473602295, 'learning_rate': 1.6666666666666667e-06, 'entropy': 0.2331954501569271, 'mean_token_accuracy': 0.912283718585968, 'num_tokens': 450354.0, 'epoch': 1.94}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.251', 'grad_norm': '2.298', 'learning_rate': '1.667e-06', 'entropy': '0.2332', 'mean_token_accuracy': '0.9123', 'num_tokens': '4.504e+05', 'epoch': '1.94'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:24Z WARNING  {'loss': 0.2538025776545207, 'grad_norm': 1.8754196166992188, 'learning_rate': 1.1403508771929826e-06, 'entropy': 0.23434090117613474, 'mean_token_accuracy': 0.914422849814097, 'num_tokens': 455058.0, 'epoch': 1.96}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2538', 'grad_norm': '1.875', 'learning_rate': '1.14e-06', 'entropy': '0.2343', 'mean_token_accuracy': '0.9144', 'num_tokens': '4.551e+05', 'epoch': '1.96'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:25Z WARNING  {'loss': 0.28040607770284015, 'grad_norm': 2.7192742824554443, 'learning_rate': 6.140350877192982e-07, 'entropy': 0.32179515063762665, 'mean_token_accuracy': 0.9092495838801066, 'num_tokens': 459811.0, 'epoch': 1.98}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2804', 'grad_norm': '2.719', 'learning_rate': '6.14e-07', 'entropy': '0.3218', 'mean_token_accuracy': '0.9092', 'num_tokens': '4.598e+05', 'epoch': '1.98'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:27Z WARNING  {'loss': 0.20019684235254923, 'grad_norm': 1.0226185321807861, 'learning_rate': 8.771929824561404e-08, 'entropy': 0.17322577039400736, 'mean_token_accuracy': 0.935410221417745, 'num_tokens': 464354.0, 'epoch': 2.0}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2002', 'grad_norm': '1.023', 'learning_rate': '8.772e-08', 'entropy': '0.1732', 'mean_token_accuracy': '0.9354', 'num_tokens': '4.644e+05', 'epoch': '2'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:28Z WARNING  {'train_runtime': 216.2981, 'train_samples_per_second': 2.774, 'train_steps_per_second': 2.774, 'total_flos': 1.110588503621632e+16, 'train_loss': 0.5026021748781204, 'epoch': 2.0}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'train_runtime': '216.3', 'train_samples_per_second': '2.774', 'train_steps_per_second': '2.774', 'train_loss': '0.5026', 'epoch': '2'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:34Z WARNING  Training complete.
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:34Z WARNING  Evaluating base student model: Qwen3.5-4B
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:34Z WARNING  Evaluating Qwen/Qwen3.5-4B with the vLLM backend.
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:35Z WARNING  Starting vllm serve Qwen/Qwen3.5-4B --host 127.0.0.1 --port 51777 --tensor-parallel-size 1 --seed 123 --served-model-name model --dtype bfloat16 --trust-remote-code --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3; server log in /tmp/tmpvr6s0xnk/output/eval/base-model/vllm-server.log
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m [36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Generating Model Results: 0it [00:00, ?it/s]Generating Model Results: 189it [00:09, 20.02it/s]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:50:17Z WARNING  Evaluated the base student; results={'rouge': 0.36818772080946455, 'binary': 0.0, 'llm-as-a-judge': 0.4656084656084656, 'llm-as-a-judge-reference-free': 0.798941798941799}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:50:17Z WARNING  Evaluating tuned student model: Qwen3.5-4B
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:50:17Z WARNING  Evaluating /tmp/tmpvr6s0xnk/output/model-adapter with the vLLM backend.
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:50:18Z WARNING  Starting vllm serve Qwen/Qwen3.5-4B --host 127.0.0.1 --port 43267 --tensor-parallel-size 1 --seed 123 --served-model-name base --enable-lora --lora-modules model=/tmp/tmpvr6s0xnk/output/model-adapter --max-lora-rank 64 --dtype bfloat16 --trust-remote-code --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3; server log in /tmp/tmpvr6s0xnk/output/eval/tuned-model/vllm-server.log
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m [36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Generating Model Results: 0it [00:00, ?it/s]Generating Model Results: 186it [00:10, 18.19it/s]Generating Model Results: 189it [00:10, 18.48it/s]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:54:09Z WARNING  Evaluated the tuned student; results={'rouge': 0.3656947481554546, 'binary': 0.05291005291005291, 'llm-as-a-judge': 0.4973544973544973, 'llm-as-a-judge-reference-free': 0.798941798941799}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:54:09Z WARNING  Generating deployment artifacts
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:54:09Z WARNING  Generating deployment licences
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:54:09Z WARNING  Finetuning complete.
+[0m[32m✓ Job finished (status: SUCCEEDED).[0m[0m
+[0m[32m✓ Managed job finished: 1200 (status: SUCCEEDED).[0m[0m
+
+[33mLaunching managed job 'finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6'...[0m
+[2m├── [0m[2mWaiting for task resources on 1 node.[0m
+[2m└── [0mJob started. Streaming logs... [2m(Ctrl-C to exit log streaming; job will not be killed)[0m
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:35:59Z WARNING  Tokenizing training/evaluation dataset
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Saving the dataset (0/1 shards):   0%|          | 0/300 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 300/300 [00:00<00:00, 52816.12 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 300/300 [00:00<00:00, 51033.87 examples/s]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Saving the dataset (0/1 shards):   0%|          | 0/189 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 189/189 [00:00<00:00, 44875.37 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 189/189 [00:00<00:00, 43157.85 examples/s]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:36:04Z WARNING  Starting 1 training process(es): /opt/venv/bin/python -m torch.distributed.run --standalone --nproc-per-node=1 -m distillib.training.launch --job-dir /tmp/tmpvr6s0xnk/output/tuning/job --output-dir /tmp/tmpvr6s0xnk/output
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:36:29Z WARNING  Rank 0 of 1 trains Qwen3.5-4B on 300 rows
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m [36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s][36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Fetching 2 files:  50%|█████     | 1/2 [04:36<04:36, 276.10s/it]Fetching 2 files: 100%|██████████| 2/2 [05:41<00:00, 151.89s/it]Fetching 2 files: 100%|██████████| 2/2 [05:41<00:00, 170.52s/it]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:42:15Z WARNING  You are using version 1 of 'kernels-community/flash-attn3', but version 2 is available.
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m [36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s][36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Fetching 7 files:  29%|██▊       | 2/7 [00:00<00:00, 13.67it/s][36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Fetching 7 files:  86%|████████▌ | 6/7 [00:14<00:00, 13.67it/s]Fetching 7 files: 100%|██████████| 7/7 [00:29<00:00,  4.53s/it]Fetching 7 files: 100%|██████████| 7/7 [00:29<00:00,  4.15s/it]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m [36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights: 100%|██████████| 723/723 [00:00<00:00, 9350.10it/s]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:42:45Z WARNING  ### --- Loaded Qwen/Qwen3.5-4B on devices: {'cpu'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:42:47Z WARNING  Finetuning textgen model with SFT
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m [36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Building labels for train dataset:   0%|          | 0/300 [00:00<?, ? examples/s]Building labels for train dataset: 100%|██████████| 300/300 [00:00<00:00, 3437.79 examples/s]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m /opt/venv/lib/python3.13/site-packages/distillib/training/trl/sft_trainer.py:184: FutureWarning: `use_liger_kernel=True` is deprecated and will be removed in v2.0.0. Use the Hub kernels instead, with `model_init_kwargs={"use_kernels": True}`.
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m   trainer = SFTTrainer(
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:43:44  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:129): TileLang begins to compile kernel `kernel` with `out_idx=None`
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:43:55  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:137): TileLang completes to compile kernel `kernel`
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:16Z WARNING  {'loss': 1.598658561706543, 'grad_norm': 4.588415145874023, 'learning_rate': 8.333333333333334e-06, 'entropy': 1.030383308728536, 'mean_token_accuracy': 0.6338740189870199, 'num_tokens': 4664.0, 'epoch': 0.02}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '1.599', 'grad_norm': '4.588', 'learning_rate': '8.333e-06', 'entropy': '1.03', 'mean_token_accuracy': '0.6339', 'num_tokens': '4664', 'epoch': '0.02'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:18Z WARNING  {'loss': 1.3197057247161865, 'grad_norm': 6.3931450843811035, 'learning_rate': 1.8333333333333333e-05, 'entropy': 1.0399067600568135, 'mean_token_accuracy': 0.6747241020202637, 'num_tokens': 9419.0, 'epoch': 0.04}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '1.32', 'grad_norm': '6.393', 'learning_rate': '1.833e-05', 'entropy': '1.04', 'mean_token_accuracy': '0.6747', 'num_tokens': '9419', 'epoch': '0.04'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:19Z WARNING  {'loss': 0.8687015374501547, 'grad_norm': 4.134627819061279, 'learning_rate': 2.8333333333333335e-05, 'entropy': 1.014364371697108, 'mean_token_accuracy': 0.7616415917873383, 'num_tokens': 14011.0, 'epoch': 0.06}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.8687', 'grad_norm': '4.135', 'learning_rate': '2.833e-05', 'entropy': '1.014', 'mean_token_accuracy': '0.7616', 'num_tokens': '1.401e+04', 'epoch': '0.06'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:20Z WARNING  {'loss': 0.5808013280232748, 'grad_norm': 3.6854989528656006, 'learning_rate': 3.8333333333333334e-05, 'entropy': 0.7721129904190699, 'mean_token_accuracy': 0.8521693746248881, 'num_tokens': 18688.0, 'epoch': 0.08}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5808', 'grad_norm': '3.685', 'learning_rate': '3.833e-05', 'entropy': '0.7721', 'mean_token_accuracy': '0.8522', 'num_tokens': '1.869e+04', 'epoch': '0.08'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:21Z WARNING  {'loss': 0.6717603206634521, 'grad_norm': 6.9981160163879395, 'learning_rate': 4.8333333333333334e-05, 'entropy': 0.6258032768964767, 'mean_token_accuracy': 0.8084428012371063, 'num_tokens': 23194.0, 'epoch': 0.1}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6718', 'grad_norm': '6.998', 'learning_rate': '4.833e-05', 'entropy': '0.6258', 'mean_token_accuracy': '0.8084', 'num_tokens': '2.319e+04', 'epoch': '0.1'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:23Z WARNING  {'loss': 0.6803639729817709, 'grad_norm': 6.950141906738281, 'learning_rate': 4.956140350877193e-05, 'entropy': 0.5524162463843822, 'mean_token_accuracy': 0.8242502609888712, 'num_tokens': 27804.0, 'epoch': 0.12}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6804', 'grad_norm': '6.95', 'learning_rate': '4.956e-05', 'entropy': '0.5524', 'mean_token_accuracy': '0.8243', 'num_tokens': '2.78e+04', 'epoch': '0.12'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:24Z WARNING  {'loss': 0.9949094454447428, 'grad_norm': 3.7956418991088867, 'learning_rate': 4.903508771929825e-05, 'entropy': 0.8748564521471659, 'mean_token_accuracy': 0.7481327752272288, 'num_tokens': 32619.0, 'epoch': 0.14}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.9949', 'grad_norm': '3.796', 'learning_rate': '4.904e-05', 'entropy': '0.8749', 'mean_token_accuracy': '0.7481', 'num_tokens': '3.262e+04', 'epoch': '0.14'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:26Z WARNING  {'loss': 0.7571563720703125, 'grad_norm': 6.828634262084961, 'learning_rate': 4.850877192982456e-05, 'entropy': 0.6868706544240316, 'mean_token_accuracy': 0.8089596529801687, 'num_tokens': 37287.0, 'epoch': 0.16}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.7572', 'grad_norm': '6.829', 'learning_rate': '4.851e-05', 'entropy': '0.6869', 'mean_token_accuracy': '0.809', 'num_tokens': '3.729e+04', 'epoch': '0.16'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:27Z WARNING  {'loss': 0.7170570691426595, 'grad_norm': 3.8492746353149414, 'learning_rate': 4.7982456140350876e-05, 'entropy': 0.7288539409637451, 'mean_token_accuracy': 0.7933766146500906, 'num_tokens': 42040.0, 'epoch': 0.18}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.7171', 'grad_norm': '3.849', 'learning_rate': '4.798e-05', 'entropy': '0.7289', 'mean_token_accuracy': '0.7934', 'num_tokens': '4.204e+04', 'epoch': '0.18'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:28Z WARNING  {'loss': 0.9829657872517904, 'grad_norm': 2.3187739849090576, 'learning_rate': 4.7456140350877195e-05, 'entropy': 0.9458858023087183, 'mean_token_accuracy': 0.7397094567616781, 'num_tokens': 46555.0, 'epoch': 0.2}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.983', 'grad_norm': '2.319', 'learning_rate': '4.746e-05', 'entropy': '0.9459', 'mean_token_accuracy': '0.7397', 'num_tokens': '4.656e+04', 'epoch': '0.2'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:29Z WARNING  {'loss': 0.6706975301106771, 'grad_norm': 4.519305229187012, 'learning_rate': 4.6929824561403515e-05, 'entropy': 0.554286478087306, 'mean_token_accuracy': 0.8349834183851877, 'num_tokens': 51030.0, 'epoch': 0.22}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6707', 'grad_norm': '4.519', 'learning_rate': '4.693e-05', 'entropy': '0.5543', 'mean_token_accuracy': '0.835', 'num_tokens': '5.103e+04', 'epoch': '0.22'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:31Z WARNING  {'loss': 0.5637944142023722, 'grad_norm': 2.4713587760925293, 'learning_rate': 4.640350877192983e-05, 'entropy': 0.5557433366775513, 'mean_token_accuracy': 0.8456319669882456, 'num_tokens': 55711.0, 'epoch': 0.24}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5638', 'grad_norm': '2.471', 'learning_rate': '4.64e-05', 'entropy': '0.5557', 'mean_token_accuracy': '0.8456', 'num_tokens': '5.571e+04', 'epoch': '0.24'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:32Z WARNING  {'loss': 0.5871169567108154, 'grad_norm': 5.604043006896973, 'learning_rate': 4.587719298245614e-05, 'entropy': 0.5336375832557678, 'mean_token_accuracy': 0.8384292721748352, 'num_tokens': 60275.0, 'epoch': 0.26}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5871', 'grad_norm': '5.604', 'learning_rate': '4.588e-05', 'entropy': '0.5336', 'mean_token_accuracy': '0.8384', 'num_tokens': '6.028e+04', 'epoch': '0.26'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:33Z WARNING  {'loss': 0.2572459777196248, 'grad_norm': 2.367281675338745, 'learning_rate': 4.535087719298246e-05, 'entropy': 0.2724533788859844, 'mean_token_accuracy': 0.9044993817806244, 'num_tokens': 64757.0, 'epoch': 0.28}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2572', 'grad_norm': '2.367', 'learning_rate': '4.535e-05', 'entropy': '0.2725', 'mean_token_accuracy': '0.9045', 'num_tokens': '6.476e+04', 'epoch': '0.28'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:35Z WARNING  {'loss': 0.3089648087819417, 'grad_norm': 2.580721378326416, 'learning_rate': 4.4824561403508774e-05, 'entropy': 0.35000461029509705, 'mean_token_accuracy': 0.9167057275772095, 'num_tokens': 69304.0, 'epoch': 0.3}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.309', 'grad_norm': '2.581', 'learning_rate': '4.482e-05', 'entropy': '0.35', 'mean_token_accuracy': '0.9167', 'num_tokens': '6.93e+04', 'epoch': '0.3'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:36Z WARNING  {'loss': 0.4960085948308309, 'grad_norm': 2.060452938079834, 'learning_rate': 4.429824561403509e-05, 'entropy': 0.517964631319046, 'mean_token_accuracy': 0.850128710269928, 'num_tokens': 74052.0, 'epoch': 0.32}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.496', 'grad_norm': '2.06', 'learning_rate': '4.43e-05', 'entropy': '0.518', 'mean_token_accuracy': '0.8501', 'num_tokens': '7.405e+04', 'epoch': '0.32'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:37Z WARNING  {'loss': 0.7679127057393392, 'grad_norm': 3.322803497314453, 'learning_rate': 4.37719298245614e-05, 'entropy': 0.7198626771569252, 'mean_token_accuracy': 0.8054147263367971, 'num_tokens': 78758.0, 'epoch': 0.34}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.7679', 'grad_norm': '3.323', 'learning_rate': '4.377e-05', 'entropy': '0.7199', 'mean_token_accuracy': '0.8054', 'num_tokens': '7.876e+04', 'epoch': '0.34'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:38Z WARNING  {'loss': 0.6568731069564819, 'grad_norm': 1.6088182926177979, 'learning_rate': 4.324561403508772e-05, 'entropy': 0.5769653618335724, 'mean_token_accuracy': 0.8123118380705515, 'num_tokens': 83334.0, 'epoch': 0.36}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6569', 'grad_norm': '1.609', 'learning_rate': '4.325e-05', 'entropy': '0.577', 'mean_token_accuracy': '0.8123', 'num_tokens': '8.333e+04', 'epoch': '0.36'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:40Z WARNING  {'loss': 0.5506892999013265, 'grad_norm': 0.629069447517395, 'learning_rate': 4.271929824561404e-05, 'entropy': 0.5336791680504879, 'mean_token_accuracy': 0.839804083108902, 'num_tokens': 87963.0, 'epoch': 0.38}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5507', 'grad_norm': '0.6291', 'learning_rate': '4.272e-05', 'entropy': '0.5337', 'mean_token_accuracy': '0.8398', 'num_tokens': '8.796e+04', 'epoch': '0.38'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:41Z WARNING  {'loss': 0.6109025875727335, 'grad_norm': 3.682938575744629, 'learning_rate': 4.219298245614035e-05, 'entropy': 0.6296494553486506, 'mean_token_accuracy': 0.8072393834590912, 'num_tokens': 92663.0, 'epoch': 0.4}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6109', 'grad_norm': '3.683', 'learning_rate': '4.219e-05', 'entropy': '0.6296', 'mean_token_accuracy': '0.8072', 'num_tokens': '9.266e+04', 'epoch': '0.4'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:42Z WARNING  {'loss': 0.4311927954355876, 'grad_norm': 1.7633066177368164, 'learning_rate': 4.166666666666667e-05, 'entropy': 0.46906641125679016, 'mean_token_accuracy': 0.8508973817030588, 'num_tokens': 97173.0, 'epoch': 0.42}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4312', 'grad_norm': '1.763', 'learning_rate': '4.167e-05', 'entropy': '0.4691', 'mean_token_accuracy': '0.8509', 'num_tokens': '9.717e+04', 'epoch': '0.42'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:44Z WARNING  {'loss': 0.5308115482330322, 'grad_norm': 1.632285237312317, 'learning_rate': 4.1140350877192985e-05, 'entropy': 0.5002890775601069, 'mean_token_accuracy': 0.8444136281808218, 'num_tokens': 101814.0, 'epoch': 0.44}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5308', 'grad_norm': '1.632', 'learning_rate': '4.114e-05', 'entropy': '0.5003', 'mean_token_accuracy': '0.8444', 'num_tokens': '1.018e+05', 'epoch': '0.44'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:45Z WARNING  {'loss': 0.919780969619751, 'grad_norm': 1.9922083616256714, 'learning_rate': 4.06140350877193e-05, 'entropy': 0.9330120434363683, 'mean_token_accuracy': 0.7567492028077444, 'num_tokens': 106400.0, 'epoch': 0.46}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.9198', 'grad_norm': '1.992', 'learning_rate': '4.061e-05', 'entropy': '0.933', 'mean_token_accuracy': '0.7567', 'num_tokens': '1.064e+05', 'epoch': '0.46'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:46Z WARNING  {'loss': 0.8190244833628336, 'grad_norm': 5.998322486877441, 'learning_rate': 4.008771929824562e-05, 'entropy': 0.745635117093722, 'mean_token_accuracy': 0.7915264864762624, 'num_tokens': 111121.0, 'epoch': 0.48}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.819', 'grad_norm': '5.998', 'learning_rate': '4.009e-05', 'entropy': '0.7456', 'mean_token_accuracy': '0.7915', 'num_tokens': '1.111e+05', 'epoch': '0.48'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:47Z WARNING  {'loss': 0.8295863469441732, 'grad_norm': 2.2610678672790527, 'learning_rate': 3.956140350877193e-05, 'entropy': 0.932192325592041, 'mean_token_accuracy': 0.756788303454717, 'num_tokens': 115895.0, 'epoch': 0.5}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.8296', 'grad_norm': '2.261', 'learning_rate': '3.956e-05', 'entropy': '0.9322', 'mean_token_accuracy': '0.7568', 'num_tokens': '1.159e+05', 'epoch': '0.5'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:50Z WARNING  {'loss': 0.47108133633931476, 'grad_norm': 1.9379892349243164, 'learning_rate': 3.9035087719298244e-05, 'entropy': 0.4727278600136439, 'mean_token_accuracy': 0.8632289866606394, 'num_tokens': 120471.0, 'epoch': 0.52}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4711', 'grad_norm': '1.938', 'learning_rate': '3.904e-05', 'entropy': '0.4727', 'mean_token_accuracy': '0.8632', 'num_tokens': '1.205e+05', 'epoch': '0.52'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:51Z WARNING  {'loss': 0.6779250303904215, 'grad_norm': 1.551409125328064, 'learning_rate': 3.8508771929824563e-05, 'entropy': 0.581648069123427, 'mean_token_accuracy': 0.8039385179678599, 'num_tokens': 125107.0, 'epoch': 0.54}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6779', 'grad_norm': '1.551', 'learning_rate': '3.851e-05', 'entropy': '0.5816', 'mean_token_accuracy': '0.8039', 'num_tokens': '1.251e+05', 'epoch': '0.54'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:53Z WARNING  {'loss': 0.8870425224304199, 'grad_norm': 3.498323917388916, 'learning_rate': 3.798245614035088e-05, 'entropy': 0.8480687644332647, 'mean_token_accuracy': 0.7589873969554901, 'num_tokens': 129796.0, 'epoch': 0.56}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.887', 'grad_norm': '3.498', 'learning_rate': '3.798e-05', 'entropy': '0.8481', 'mean_token_accuracy': '0.759', 'num_tokens': '1.298e+05', 'epoch': '0.56'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:54Z WARNING  {'loss': 0.575594981511434, 'grad_norm': 2.305598497390747, 'learning_rate': 3.7456140350877196e-05, 'entropy': 0.5581303710738817, 'mean_token_accuracy': 0.8210091888904572, 'num_tokens': 134542.0, 'epoch': 0.58}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5756', 'grad_norm': '2.306', 'learning_rate': '3.746e-05', 'entropy': '0.5581', 'mean_token_accuracy': '0.821', 'num_tokens': '1.345e+05', 'epoch': '0.58'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:55Z WARNING  {'loss': 0.4252943992614746, 'grad_norm': 2.423556089401245, 'learning_rate': 3.692982456140351e-05, 'entropy': 0.390264814098676, 'mean_token_accuracy': 0.8628764649232229, 'num_tokens': 139227.0, 'epoch': 0.6}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4253', 'grad_norm': '2.424', 'learning_rate': '3.693e-05', 'entropy': '0.3903', 'mean_token_accuracy': '0.8629', 'num_tokens': '1.392e+05', 'epoch': '0.6'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:56Z WARNING  {'loss': 0.757077693939209, 'grad_norm': 3.948903799057007, 'learning_rate': 3.640350877192983e-05, 'entropy': 0.7577158038814863, 'mean_token_accuracy': 0.7838539481163025, 'num_tokens': 143915.0, 'epoch': 0.62}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.7571', 'grad_norm': '3.949', 'learning_rate': '3.64e-05', 'entropy': '0.7577', 'mean_token_accuracy': '0.7839', 'num_tokens': '1.439e+05', 'epoch': '0.62'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:58Z WARNING  {'loss': 0.6428182125091553, 'grad_norm': 1.865481972694397, 'learning_rate': 3.587719298245614e-05, 'entropy': 0.6990038231015205, 'mean_token_accuracy': 0.8144908448060354, 'num_tokens': 148606.0, 'epoch': 0.64}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6428', 'grad_norm': '1.865', 'learning_rate': '3.588e-05', 'entropy': '0.699', 'mean_token_accuracy': '0.8145', 'num_tokens': '1.486e+05', 'epoch': '0.64'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:44:59Z WARNING  {'loss': 1.0430934429168701, 'grad_norm': 2.3200762271881104, 'learning_rate': 3.5350877192982455e-05, 'entropy': 0.9632010658582052, 'mean_token_accuracy': 0.7126163045565287, 'num_tokens': 153449.0, 'epoch': 0.66}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '1.043', 'grad_norm': '2.32', 'learning_rate': '3.535e-05', 'entropy': '0.9632', 'mean_token_accuracy': '0.7126', 'num_tokens': '1.534e+05', 'epoch': '0.66'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:00Z WARNING  {'loss': 0.42956840991973877, 'grad_norm': 1.06165611743927, 'learning_rate': 3.482456140350877e-05, 'entropy': 0.492773878077666, 'mean_token_accuracy': 0.8818455338478088, 'num_tokens': 158111.0, 'epoch': 0.68}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4296', 'grad_norm': '1.062', 'learning_rate': '3.482e-05', 'entropy': '0.4928', 'mean_token_accuracy': '0.8818', 'num_tokens': '1.581e+05', 'epoch': '0.68'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:02Z WARNING  {'loss': 0.7031792799631754, 'grad_norm': 5.036179065704346, 'learning_rate': 3.429824561403509e-05, 'entropy': 0.6842242176644504, 'mean_token_accuracy': 0.8040417432785034, 'num_tokens': 162547.0, 'epoch': 0.7}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.7032', 'grad_norm': '5.036', 'learning_rate': '3.43e-05', 'entropy': '0.6842', 'mean_token_accuracy': '0.804', 'num_tokens': '1.625e+05', 'epoch': '0.7'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:03Z WARNING  {'loss': 0.366153081258138, 'grad_norm': 1.8677372932434082, 'learning_rate': 3.377192982456141e-05, 'entropy': 0.32740091408292454, 'mean_token_accuracy': 0.8925911088784536, 'num_tokens': 167148.0, 'epoch': 0.72}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3662', 'grad_norm': '1.868', 'learning_rate': '3.377e-05', 'entropy': '0.3274', 'mean_token_accuracy': '0.8926', 'num_tokens': '1.671e+05', 'epoch': '0.72'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:04Z WARNING  {'loss': 0.7753840287526449, 'grad_norm': 1.270084023475647, 'learning_rate': 3.324561403508772e-05, 'entropy': 0.6827735180656115, 'mean_token_accuracy': 0.7883896927038828, 'num_tokens': 171783.0, 'epoch': 0.74}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.7754', 'grad_norm': '1.27', 'learning_rate': '3.325e-05', 'entropy': '0.6828', 'mean_token_accuracy': '0.7884', 'num_tokens': '1.718e+05', 'epoch': '0.74'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:05Z WARNING  {'loss': 0.40635653336842853, 'grad_norm': 1.3777203559875488, 'learning_rate': 3.271929824561404e-05, 'entropy': 0.3766184076666832, 'mean_token_accuracy': 0.8813311457633972, 'num_tokens': 176341.0, 'epoch': 0.76}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4064', 'grad_norm': '1.378', 'learning_rate': '3.272e-05', 'entropy': '0.3766', 'mean_token_accuracy': '0.8813', 'num_tokens': '1.763e+05', 'epoch': '0.76'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:07Z WARNING  {'loss': 0.6733481884002686, 'grad_norm': 2.7081077098846436, 'learning_rate': 3.219298245614035e-05, 'entropy': 0.6418202494581541, 'mean_token_accuracy': 0.8033652007579803, 'num_tokens': 181054.0, 'epoch': 0.78}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6733', 'grad_norm': '2.708', 'learning_rate': '3.219e-05', 'entropy': '0.6418', 'mean_token_accuracy': '0.8034', 'num_tokens': '1.811e+05', 'epoch': '0.78'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:08Z WARNING  {'loss': 0.38781555493672687, 'grad_norm': 1.3334462642669678, 'learning_rate': 3.1666666666666666e-05, 'entropy': 0.39405269424120587, 'mean_token_accuracy': 0.8850391705830892, 'num_tokens': 185709.0, 'epoch': 0.8}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3878', 'grad_norm': '1.333', 'learning_rate': '3.167e-05', 'entropy': '0.3941', 'mean_token_accuracy': '0.885', 'num_tokens': '1.857e+05', 'epoch': '0.8'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:09Z WARNING  {'loss': 0.6385637124379476, 'grad_norm': 1.7671849727630615, 'learning_rate': 3.1140350877192986e-05, 'entropy': 0.5557217573126157, 'mean_token_accuracy': 0.8157609601815542, 'num_tokens': 190244.0, 'epoch': 0.82}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6386', 'grad_norm': '1.767', 'learning_rate': '3.114e-05', 'entropy': '0.5557', 'mean_token_accuracy': '0.8158', 'num_tokens': '1.902e+05', 'epoch': '0.82'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:10Z WARNING  {'loss': 0.7283467451731364, 'grad_norm': 1.807313323020935, 'learning_rate': 3.06140350877193e-05, 'entropy': 0.6300220315655073, 'mean_token_accuracy': 0.7965622842311859, 'num_tokens': 194965.0, 'epoch': 0.84}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.7283', 'grad_norm': '1.807', 'learning_rate': '3.061e-05', 'entropy': '0.63', 'mean_token_accuracy': '0.7966', 'num_tokens': '1.95e+05', 'epoch': '0.84'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:12Z WARNING  {'loss': 0.4992031256357829, 'grad_norm': 1.6630663871765137, 'learning_rate': 3.0087719298245615e-05, 'entropy': 0.4424783671274781, 'mean_token_accuracy': 0.8644617795944214, 'num_tokens': 199671.0, 'epoch': 0.86}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4992', 'grad_norm': '1.663', 'learning_rate': '3.009e-05', 'entropy': '0.4425', 'mean_token_accuracy': '0.8645', 'num_tokens': '1.997e+05', 'epoch': '0.86'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:13Z WARNING  {'loss': 0.6113780736923218, 'grad_norm': 2.9135377407073975, 'learning_rate': 2.9561403508771928e-05, 'entropy': 0.5901230648159981, 'mean_token_accuracy': 0.8263307809829712, 'num_tokens': 204318.0, 'epoch': 0.88}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6114', 'grad_norm': '2.914', 'learning_rate': '2.956e-05', 'entropy': '0.5901', 'mean_token_accuracy': '0.8263', 'num_tokens': '2.043e+05', 'epoch': '0.88'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:14Z WARNING  {'loss': 0.6558699607849121, 'grad_norm': 1.1681889295578003, 'learning_rate': 2.9035087719298248e-05, 'entropy': 0.6494888265927633, 'mean_token_accuracy': 0.8109690944353739, 'num_tokens': 208962.0, 'epoch': 0.9}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6559', 'grad_norm': '1.168', 'learning_rate': '2.904e-05', 'entropy': '0.6495', 'mean_token_accuracy': '0.811', 'num_tokens': '2.09e+05', 'epoch': '0.9'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:16Z WARNING  {'loss': 0.8685551484425863, 'grad_norm': 1.4140764474868774, 'learning_rate': 2.850877192982456e-05, 'entropy': 0.7899557476242384, 'mean_token_accuracy': 0.7659567892551422, 'num_tokens': 213683.0, 'epoch': 0.92}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.8686', 'grad_norm': '1.414', 'learning_rate': '2.851e-05', 'entropy': '0.79', 'mean_token_accuracy': '0.766', 'num_tokens': '2.137e+05', 'epoch': '0.92'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:17Z WARNING  {'loss': 0.6251386006673177, 'grad_norm': 3.094109058380127, 'learning_rate': 2.7982456140350877e-05, 'entropy': 0.6651065995295843, 'mean_token_accuracy': 0.8294148445129395, 'num_tokens': 218257.0, 'epoch': 0.94}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6251', 'grad_norm': '3.094', 'learning_rate': '2.798e-05', 'entropy': '0.6651', 'mean_token_accuracy': '0.8294', 'num_tokens': '2.183e+05', 'epoch': '0.94'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:18Z WARNING  {'loss': 0.5219244559605917, 'grad_norm': 4.284918785095215, 'learning_rate': 2.7456140350877197e-05, 'entropy': 0.4685253808274865, 'mean_token_accuracy': 0.8406401177247366, 'num_tokens': 222781.0, 'epoch': 0.96}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5219', 'grad_norm': '4.285', 'learning_rate': '2.746e-05', 'entropy': '0.4685', 'mean_token_accuracy': '0.8406', 'num_tokens': '2.228e+05', 'epoch': '0.96'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:19Z WARNING  {'loss': 0.4835055669148763, 'grad_norm': 2.6844851970672607, 'learning_rate': 2.692982456140351e-05, 'entropy': 0.5174853454033533, 'mean_token_accuracy': 0.8594077030817667, 'num_tokens': 227434.0, 'epoch': 0.98}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4835', 'grad_norm': '2.684', 'learning_rate': '2.693e-05', 'entropy': '0.5175', 'mean_token_accuracy': '0.8594', 'num_tokens': '2.274e+05', 'epoch': '0.98'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:20Z WARNING  {'loss': 0.6640175978342692, 'grad_norm': 1.5866392850875854, 'learning_rate': 2.6403508771929823e-05, 'entropy': 0.6957784742116928, 'mean_token_accuracy': 0.8103567957878113, 'num_tokens': 232177.0, 'epoch': 1.0}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.664', 'grad_norm': '1.587', 'learning_rate': '2.64e-05', 'entropy': '0.6958', 'mean_token_accuracy': '0.8104', 'num_tokens': '2.322e+05', 'epoch': '1'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:23Z WARNING  {'loss': 0.4444357554117839, 'grad_norm': 2.2731094360351562, 'learning_rate': 2.5877192982456143e-05, 'entropy': 0.7082119658589363, 'mean_token_accuracy': 0.8766921659310659, 'num_tokens': 236783.0, 'epoch': 1.02}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4444', 'grad_norm': '2.273', 'learning_rate': '2.588e-05', 'entropy': '0.7082', 'mean_token_accuracy': '0.8767', 'num_tokens': '2.368e+05', 'epoch': '1.02'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:25Z WARNING  {'loss': 0.370038906733195, 'grad_norm': 1.149322509765625, 'learning_rate': 2.535087719298246e-05, 'entropy': 0.5704756925503413, 'mean_token_accuracy': 0.8867159883181254, 'num_tokens': 241393.0, 'epoch': 1.04}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.37', 'grad_norm': '1.149', 'learning_rate': '2.535e-05', 'entropy': '0.5705', 'mean_token_accuracy': '0.8867', 'num_tokens': '2.414e+05', 'epoch': '1.04'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:26Z WARNING  {'loss': 0.23777870337168375, 'grad_norm': 1.1396827697753906, 'learning_rate': 2.4824561403508772e-05, 'entropy': 0.3265706530461709, 'mean_token_accuracy': 0.9236193497975668, 'num_tokens': 246041.0, 'epoch': 1.06}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2378', 'grad_norm': '1.14', 'learning_rate': '2.482e-05', 'entropy': '0.3266', 'mean_token_accuracy': '0.9236', 'num_tokens': '2.46e+05', 'epoch': '1.06'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:27Z WARNING  {'loss': 0.41097458203633624, 'grad_norm': 0.9042260646820068, 'learning_rate': 2.429824561403509e-05, 'entropy': 0.5187341918547949, 'mean_token_accuracy': 0.8791742126146952, 'num_tokens': 250728.0, 'epoch': 1.08}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.411', 'grad_norm': '0.9042', 'learning_rate': '2.43e-05', 'entropy': '0.5187', 'mean_token_accuracy': '0.8792', 'num_tokens': '2.507e+05', 'epoch': '1.08'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:28Z WARNING  {'loss': 0.2749940554300944, 'grad_norm': 1.1660065650939941, 'learning_rate': 2.3771929824561405e-05, 'entropy': 0.2971414315203826, 'mean_token_accuracy': 0.9169095357259115, 'num_tokens': 255285.0, 'epoch': 1.1}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.275', 'grad_norm': '1.166', 'learning_rate': '2.377e-05', 'entropy': '0.2971', 'mean_token_accuracy': '0.9169', 'num_tokens': '2.553e+05', 'epoch': '1.1'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:30Z WARNING  {'loss': 0.42479101816813153, 'grad_norm': 2.8366920948028564, 'learning_rate': 2.324561403508772e-05, 'entropy': 0.467881719271342, 'mean_token_accuracy': 0.8727125823497772, 'num_tokens': 260012.0, 'epoch': 1.12}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4248', 'grad_norm': '2.837', 'learning_rate': '2.325e-05', 'entropy': '0.4679', 'mean_token_accuracy': '0.8727', 'num_tokens': '2.6e+05', 'epoch': '1.12'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:31Z WARNING  {'loss': 0.5648401975631714, 'grad_norm': 2.2120728492736816, 'learning_rate': 2.2719298245614038e-05, 'entropy': 0.5783397306998571, 'mean_token_accuracy': 0.8439151545365652, 'num_tokens': 264755.0, 'epoch': 1.1400000000000001}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5648', 'grad_norm': '2.212', 'learning_rate': '2.272e-05', 'entropy': '0.5783', 'mean_token_accuracy': '0.8439', 'num_tokens': '2.648e+05', 'epoch': '1.14'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:32Z WARNING  {'loss': 0.34594754378000897, 'grad_norm': 3.187692165374756, 'learning_rate': 2.219298245614035e-05, 'entropy': 0.32311319683988887, 'mean_token_accuracy': 0.8924848934014639, 'num_tokens': 269304.0, 'epoch': 1.16}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3459', 'grad_norm': '3.188', 'learning_rate': '2.219e-05', 'entropy': '0.3231', 'mean_token_accuracy': '0.8925', 'num_tokens': '2.693e+05', 'epoch': '1.16'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:33Z WARNING  {'loss': 0.36678795019785565, 'grad_norm': 3.6587882041931152, 'learning_rate': 2.1666666666666667e-05, 'entropy': 0.4181719124317169, 'mean_token_accuracy': 0.8792901635169983, 'num_tokens': 273821.0, 'epoch': 1.18}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3668', 'grad_norm': '3.659', 'learning_rate': '2.167e-05', 'entropy': '0.4182', 'mean_token_accuracy': '0.8793', 'num_tokens': '2.738e+05', 'epoch': '1.18'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:35Z WARNING  {'loss': 0.17956238985061646, 'grad_norm': 0.9815812110900879, 'learning_rate': 2.1140350877192983e-05, 'entropy': 0.20796795468777418, 'mean_token_accuracy': 0.9318768680095673, 'num_tokens': 278412.0, 'epoch': 1.2}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.1796', 'grad_norm': '0.9816', 'learning_rate': '2.114e-05', 'entropy': '0.208', 'mean_token_accuracy': '0.9319', 'num_tokens': '2.784e+05', 'epoch': '1.2'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:36Z WARNING  {'loss': 0.25015681982040405, 'grad_norm': 3.83353328704834, 'learning_rate': 2.06140350877193e-05, 'entropy': 0.3394002777834733, 'mean_token_accuracy': 0.9158800542354584, 'num_tokens': 283000.0, 'epoch': 1.22}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2502', 'grad_norm': '3.834', 'learning_rate': '2.061e-05', 'entropy': '0.3394', 'mean_token_accuracy': '0.9159', 'num_tokens': '2.83e+05', 'epoch': '1.22'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:37Z WARNING  {'loss': 0.34699225425720215, 'grad_norm': 1.5897213220596313, 'learning_rate': 2.0087719298245616e-05, 'entropy': 0.33692303765565157, 'mean_token_accuracy': 0.8885926703612009, 'num_tokens': 287659.0, 'epoch': 1.24}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.347', 'grad_norm': '1.59', 'learning_rate': '2.009e-05', 'entropy': '0.3369', 'mean_token_accuracy': '0.8886', 'num_tokens': '2.877e+05', 'epoch': '1.24'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:39Z WARNING  {'loss': 0.25252437591552734, 'grad_norm': 1.5773921012878418, 'learning_rate': 1.956140350877193e-05, 'entropy': 0.2828129480282466, 'mean_token_accuracy': 0.9121698041756948, 'num_tokens': 292231.0, 'epoch': 1.26}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2525', 'grad_norm': '1.577', 'learning_rate': '1.956e-05', 'entropy': '0.2828', 'mean_token_accuracy': '0.9122', 'num_tokens': '2.922e+05', 'epoch': '1.26'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:40Z WARNING  {'loss': 0.28769876559575397, 'grad_norm': 0.7058432102203369, 'learning_rate': 1.903508771929825e-05, 'entropy': 0.3056627884507179, 'mean_token_accuracy': 0.9188671410083771, 'num_tokens': 296881.0, 'epoch': 1.28}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2877', 'grad_norm': '0.7058', 'learning_rate': '1.904e-05', 'entropy': '0.3057', 'mean_token_accuracy': '0.9189', 'num_tokens': '2.969e+05', 'epoch': '1.28'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:41Z WARNING  {'loss': 0.3304675221443176, 'grad_norm': 2.3030807971954346, 'learning_rate': 1.8508771929824562e-05, 'entropy': 0.3849625860651334, 'mean_token_accuracy': 0.8872368435064951, 'num_tokens': 301423.0, 'epoch': 1.3}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3305', 'grad_norm': '2.303', 'learning_rate': '1.851e-05', 'entropy': '0.385', 'mean_token_accuracy': '0.8872', 'num_tokens': '3.014e+05', 'epoch': '1.3'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:42Z WARNING  {'loss': 0.20167644818623862, 'grad_norm': 3.102773666381836, 'learning_rate': 1.7982456140350878e-05, 'entropy': 0.2115525665382544, 'mean_token_accuracy': 0.9328976074854533, 'num_tokens': 306071.0, 'epoch': 1.32}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2017', 'grad_norm': '3.103', 'learning_rate': '1.798e-05', 'entropy': '0.2116', 'mean_token_accuracy': '0.9329', 'num_tokens': '3.061e+05', 'epoch': '1.32'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:44Z WARNING  {'loss': 0.31725915273030597, 'grad_norm': 2.3999788761138916, 'learning_rate': 1.745614035087719e-05, 'entropy': 0.29161010736910004, 'mean_token_accuracy': 0.902063806851705, 'num_tokens': 310706.0, 'epoch': 1.34}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3173', 'grad_norm': '2.4', 'learning_rate': '1.746e-05', 'entropy': '0.2916', 'mean_token_accuracy': '0.9021', 'num_tokens': '3.107e+05', 'epoch': '1.34'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:45Z WARNING  {'loss': 0.34760765234629315, 'grad_norm': 1.7325276136398315, 'learning_rate': 1.692982456140351e-05, 'entropy': 0.3244550181552768, 'mean_token_accuracy': 0.9057857592900594, 'num_tokens': 315445.0, 'epoch': 1.3599999999999999}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3476', 'grad_norm': '1.733', 'learning_rate': '1.693e-05', 'entropy': '0.3245', 'mean_token_accuracy': '0.9058', 'num_tokens': '3.154e+05', 'epoch': '1.36'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:46Z WARNING  {'loss': 0.3940748373667399, 'grad_norm': 2.9371817111968994, 'learning_rate': 1.6403508771929827e-05, 'entropy': 0.39645516127347946, 'mean_token_accuracy': 0.8737965226173401, 'num_tokens': 320074.0, 'epoch': 1.38}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3941', 'grad_norm': '2.937', 'learning_rate': '1.64e-05', 'entropy': '0.3965', 'mean_token_accuracy': '0.8738', 'num_tokens': '3.201e+05', 'epoch': '1.38'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:47Z WARNING  {'loss': 0.2969864010810852, 'grad_norm': 2.4565515518188477, 'learning_rate': 1.587719298245614e-05, 'entropy': 0.21715426072478294, 'mean_token_accuracy': 0.8935299515724182, 'num_tokens': 324697.0, 'epoch': 1.4}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.297', 'grad_norm': '2.457', 'learning_rate': '1.588e-05', 'entropy': '0.2172', 'mean_token_accuracy': '0.8935', 'num_tokens': '3.247e+05', 'epoch': '1.4'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:49Z WARNING  {'loss': 0.45172826449076336, 'grad_norm': 3.3751912117004395, 'learning_rate': 1.5350877192982457e-05, 'entropy': 0.43337273597717285, 'mean_token_accuracy': 0.8575969735781351, 'num_tokens': 329331.0, 'epoch': 1.42}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4517', 'grad_norm': '3.375', 'learning_rate': '1.535e-05', 'entropy': '0.4334', 'mean_token_accuracy': '0.8576', 'num_tokens': '3.293e+05', 'epoch': '1.42'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:50Z WARNING  {'loss': 0.3820488452911377, 'grad_norm': 1.7560250759124756, 'learning_rate': 1.4824561403508771e-05, 'entropy': 0.3776109516620636, 'mean_token_accuracy': 0.8769181966781616, 'num_tokens': 333935.0, 'epoch': 1.44}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.382', 'grad_norm': '1.756', 'learning_rate': '1.482e-05', 'entropy': '0.3776', 'mean_token_accuracy': '0.8769', 'num_tokens': '3.339e+05', 'epoch': '1.44'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:51Z WARNING  {'loss': 0.5548830032348633, 'grad_norm': 1.9638193845748901, 'learning_rate': 1.4298245614035088e-05, 'entropy': 0.5263255859414736, 'mean_token_accuracy': 0.842658152182897, 'num_tokens': 338837.0, 'epoch': 1.46}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5549', 'grad_norm': '1.964', 'learning_rate': '1.43e-05', 'entropy': '0.5263', 'mean_token_accuracy': '0.8427', 'num_tokens': '3.388e+05', 'epoch': '1.46'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:52Z WARNING  {'loss': 0.3248583873112996, 'grad_norm': 3.120471477508545, 'learning_rate': 1.3771929824561406e-05, 'entropy': 0.39199279993772507, 'mean_token_accuracy': 0.8939243157704672, 'num_tokens': 343536.0, 'epoch': 1.48}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3249', 'grad_norm': '3.12', 'learning_rate': '1.377e-05', 'entropy': '0.392', 'mean_token_accuracy': '0.8939', 'num_tokens': '3.435e+05', 'epoch': '1.48'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:54Z WARNING  {'loss': 0.5055684645970663, 'grad_norm': 4.812086582183838, 'learning_rate': 1.3245614035087719e-05, 'entropy': 0.5345046545068423, 'mean_token_accuracy': 0.8284193972746531, 'num_tokens': 348366.0, 'epoch': 1.5}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.5056', 'grad_norm': '4.812', 'learning_rate': '1.325e-05', 'entropy': '0.5345', 'mean_token_accuracy': '0.8284', 'num_tokens': '3.484e+05', 'epoch': '1.5'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:56Z WARNING  {'loss': 0.17024155457814535, 'grad_norm': 2.203652858734131, 'learning_rate': 1.2719298245614037e-05, 'entropy': 0.2365256540942937, 'mean_token_accuracy': 0.946648120880127, 'num_tokens': 352880.0, 'epoch': 1.52}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.1702', 'grad_norm': '2.204', 'learning_rate': '1.272e-05', 'entropy': '0.2365', 'mean_token_accuracy': '0.9466', 'num_tokens': '3.529e+05', 'epoch': '1.52'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:58Z WARNING  {'loss': 0.17700928449630737, 'grad_norm': 2.164079189300537, 'learning_rate': 1.2192982456140352e-05, 'entropy': 0.2554723185797532, 'mean_token_accuracy': 0.9474904040495554, 'num_tokens': 357575.0, 'epoch': 1.54}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.177', 'grad_norm': '2.164', 'learning_rate': '1.219e-05', 'entropy': '0.2555', 'mean_token_accuracy': '0.9475', 'num_tokens': '3.576e+05', 'epoch': '1.54'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:45:59Z WARNING  {'loss': 0.312722106774648, 'grad_norm': 3.3678407669067383, 'learning_rate': 1.1666666666666668e-05, 'entropy': 0.33370231091976166, 'mean_token_accuracy': 0.8940570851167043, 'num_tokens': 362089.0, 'epoch': 1.56}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3127', 'grad_norm': '3.368', 'learning_rate': '1.167e-05', 'entropy': '0.3337', 'mean_token_accuracy': '0.8941', 'num_tokens': '3.621e+05', 'epoch': '1.56'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:00Z WARNING  {'loss': 0.2224034865697225, 'grad_norm': 1.8980145454406738, 'learning_rate': 1.1140350877192983e-05, 'entropy': 0.21577750394741693, 'mean_token_accuracy': 0.9224365651607513, 'num_tokens': 366686.0, 'epoch': 1.58}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2224', 'grad_norm': '1.898', 'learning_rate': '1.114e-05', 'entropy': '0.2158', 'mean_token_accuracy': '0.9224', 'num_tokens': '3.667e+05', 'epoch': '1.58'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:01Z WARNING  {'loss': 0.3768323262532552, 'grad_norm': 6.332663059234619, 'learning_rate': 1.0614035087719299e-05, 'entropy': 0.3104230935374896, 'mean_token_accuracy': 0.8752187093098959, 'num_tokens': 371250.0, 'epoch': 1.6}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3768', 'grad_norm': '6.333', 'learning_rate': '1.061e-05', 'entropy': '0.3104', 'mean_token_accuracy': '0.8752', 'num_tokens': '3.712e+05', 'epoch': '1.6'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:03Z WARNING  {'loss': 0.2873481512069702, 'grad_norm': 2.648033380508423, 'learning_rate': 1.0087719298245614e-05, 'entropy': 0.30060648545622826, 'mean_token_accuracy': 0.8992492655913035, 'num_tokens': 375780.0, 'epoch': 1.62}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2873', 'grad_norm': '2.648', 'learning_rate': '1.009e-05', 'entropy': '0.3006', 'mean_token_accuracy': '0.8992', 'num_tokens': '3.758e+05', 'epoch': '1.62'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:04Z WARNING  {'loss': 0.3102550109227498, 'grad_norm': 3.595188856124878, 'learning_rate': 9.561403508771932e-06, 'entropy': 0.35549092416961986, 'mean_token_accuracy': 0.8832726577917734, 'num_tokens': 380421.0, 'epoch': 1.6400000000000001}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3103', 'grad_norm': '3.595', 'learning_rate': '9.561e-06', 'entropy': '0.3555', 'mean_token_accuracy': '0.8833', 'num_tokens': '3.804e+05', 'epoch': '1.64'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:05Z WARNING  {'loss': 0.37960199515024823, 'grad_norm': 2.752622604370117, 'learning_rate': 9.035087719298246e-06, 'entropy': 0.4342971034348011, 'mean_token_accuracy': 0.8836688995361328, 'num_tokens': 385174.0, 'epoch': 1.6600000000000001}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3796', 'grad_norm': '2.753', 'learning_rate': '9.035e-06', 'entropy': '0.4343', 'mean_token_accuracy': '0.8837', 'num_tokens': '3.852e+05', 'epoch': '1.66'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:07Z WARNING  {'loss': 0.3795160452524821, 'grad_norm': 5.259960174560547, 'learning_rate': 8.508771929824563e-06, 'entropy': 0.4009575104961793, 'mean_token_accuracy': 0.900942881902059, 'num_tokens': 389779.0, 'epoch': 1.6800000000000002}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3795', 'grad_norm': '5.26', 'learning_rate': '8.509e-06', 'entropy': '0.401', 'mean_token_accuracy': '0.9009', 'num_tokens': '3.898e+05', 'epoch': '1.68'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:08Z WARNING  {'loss': 0.20625567436218262, 'grad_norm': 1.1942963600158691, 'learning_rate': 7.982456140350877e-06, 'entropy': 0.2041122429072857, 'mean_token_accuracy': 0.9371492067972819, 'num_tokens': 394414.0, 'epoch': 1.7}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2063', 'grad_norm': '1.194', 'learning_rate': '7.982e-06', 'entropy': '0.2041', 'mean_token_accuracy': '0.9371', 'num_tokens': '3.944e+05', 'epoch': '1.7'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:09Z WARNING  {'loss': 0.4311108986536662, 'grad_norm': 2.8991189002990723, 'learning_rate': 7.456140350877193e-06, 'entropy': 0.4128175651033719, 'mean_token_accuracy': 0.8732714851697286, 'num_tokens': 399299.0, 'epoch': 1.72}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.4311', 'grad_norm': '2.899', 'learning_rate': '7.456e-06', 'entropy': '0.4128', 'mean_token_accuracy': '0.8733', 'num_tokens': '3.993e+05', 'epoch': '1.72'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:10Z WARNING  {'loss': 0.2938201228777568, 'grad_norm': 2.3266735076904297, 'learning_rate': 6.9298245614035085e-06, 'entropy': 0.32863159105181694, 'mean_token_accuracy': 0.9037782847881317, 'num_tokens': 403956.0, 'epoch': 1.74}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2938', 'grad_norm': '2.327', 'learning_rate': '6.93e-06', 'entropy': '0.3286', 'mean_token_accuracy': '0.9038', 'num_tokens': '4.04e+05', 'epoch': '1.74'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:12Z WARNING  {'loss': 0.35791011651357013, 'grad_norm': 3.805656671524048, 'learning_rate': 6.403508771929826e-06, 'entropy': 0.4294780232012272, 'mean_token_accuracy': 0.8993768592675527, 'num_tokens': 408454.0, 'epoch': 1.76}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3579', 'grad_norm': '3.806', 'learning_rate': '6.404e-06', 'entropy': '0.4295', 'mean_token_accuracy': '0.8994', 'num_tokens': '4.085e+05', 'epoch': '1.76'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:13Z WARNING  {'loss': 0.3985760609308879, 'grad_norm': 2.164463520050049, 'learning_rate': 5.877192982456141e-06, 'entropy': 0.5191770320137342, 'mean_token_accuracy': 0.8881760736306509, 'num_tokens': 413246.0, 'epoch': 1.78}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3986', 'grad_norm': '2.164', 'learning_rate': '5.877e-06', 'entropy': '0.5192', 'mean_token_accuracy': '0.8882', 'num_tokens': '4.132e+05', 'epoch': '1.78'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:14Z WARNING  {'loss': 0.33133548498153687, 'grad_norm': 0.6944994330406189, 'learning_rate': 5.350877192982457e-06, 'entropy': 0.3782055911918481, 'mean_token_accuracy': 0.901797334353129, 'num_tokens': 417847.0, 'epoch': 1.8}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.3313', 'grad_norm': '0.6945', 'learning_rate': '5.351e-06', 'entropy': '0.3782', 'mean_token_accuracy': '0.9018', 'num_tokens': '4.178e+05', 'epoch': '1.8'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:15Z WARNING  {'loss': 0.2848065694173177, 'grad_norm': 2.83949875831604, 'learning_rate': 4.824561403508772e-06, 'entropy': 0.2886360225578149, 'mean_token_accuracy': 0.910942147175471, 'num_tokens': 422519.0, 'epoch': 1.8199999999999998}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2848', 'grad_norm': '2.839', 'learning_rate': '4.825e-06', 'entropy': '0.2886', 'mean_token_accuracy': '0.9109', 'num_tokens': '4.225e+05', 'epoch': '1.82'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:16Z WARNING  {'loss': 0.6025668382644653, 'grad_norm': 2.9236373901367188, 'learning_rate': 4.298245614035088e-06, 'entropy': 0.6070503393809, 'mean_token_accuracy': 0.8207533458868662, 'num_tokens': 427316.0, 'epoch': 1.8399999999999999}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.6026', 'grad_norm': '2.924', 'learning_rate': '4.298e-06', 'entropy': '0.6071', 'mean_token_accuracy': '0.8208', 'num_tokens': '4.273e+05', 'epoch': '1.84'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:18Z WARNING  {'loss': 0.3150205612182617, 'grad_norm': 1.335931658744812, 'learning_rate': 3.7719298245614037e-06, 'entropy': 0.32444781934221584, 'mean_token_accuracy': 0.9013780951499939, 'num_tokens': 431968.0, 'epoch': 1.8599999999999999}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.315', 'grad_norm': '1.336', 'learning_rate': '3.772e-06', 'entropy': '0.3244', 'mean_token_accuracy': '0.9014', 'num_tokens': '4.32e+05', 'epoch': '1.86'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:19Z WARNING  {'loss': 0.3090495864550273, 'grad_norm': 1.4770481586456299, 'learning_rate': 3.2456140350877192e-06, 'entropy': 0.3114958706622322, 'mean_token_accuracy': 0.9044509828090668, 'num_tokens': 436527.0, 'epoch': 1.88}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.309', 'grad_norm': '1.477', 'learning_rate': '3.246e-06', 'entropy': '0.3115', 'mean_token_accuracy': '0.9045', 'num_tokens': '4.365e+05', 'epoch': '1.88'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:20Z WARNING  {'loss': 0.2538117567698161, 'grad_norm': 4.526764869689941, 'learning_rate': 2.719298245614035e-06, 'entropy': 0.27812620205804706, 'mean_token_accuracy': 0.9030655324459076, 'num_tokens': 441001.0, 'epoch': 1.9}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2538', 'grad_norm': '4.527', 'learning_rate': '2.719e-06', 'entropy': '0.2781', 'mean_token_accuracy': '0.9031', 'num_tokens': '4.41e+05', 'epoch': '1.9'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:21Z WARNING  {'loss': 0.31899460156758624, 'grad_norm': 1.9262332916259766, 'learning_rate': 2.1929824561403507e-06, 'entropy': 0.3467603089908759, 'mean_token_accuracy': 0.9001307487487793, 'num_tokens': 445755.0, 'epoch': 1.92}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.319', 'grad_norm': '1.926', 'learning_rate': '2.193e-06', 'entropy': '0.3468', 'mean_token_accuracy': '0.9001', 'num_tokens': '4.458e+05', 'epoch': '1.92'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:23Z WARNING  {'loss': 0.251023530960083, 'grad_norm': 2.2976367473602295, 'learning_rate': 1.6666666666666667e-06, 'entropy': 0.2331954501569271, 'mean_token_accuracy': 0.912283718585968, 'num_tokens': 450354.0, 'epoch': 1.94}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.251', 'grad_norm': '2.298', 'learning_rate': '1.667e-06', 'entropy': '0.2332', 'mean_token_accuracy': '0.9123', 'num_tokens': '4.504e+05', 'epoch': '1.94'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:24Z WARNING  {'loss': 0.2538025776545207, 'grad_norm': 1.8754196166992188, 'learning_rate': 1.1403508771929826e-06, 'entropy': 0.23434090117613474, 'mean_token_accuracy': 0.914422849814097, 'num_tokens': 455058.0, 'epoch': 1.96}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2538', 'grad_norm': '1.875', 'learning_rate': '1.14e-06', 'entropy': '0.2343', 'mean_token_accuracy': '0.9144', 'num_tokens': '4.551e+05', 'epoch': '1.96'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:25Z WARNING  {'loss': 0.28040607770284015, 'grad_norm': 2.7192742824554443, 'learning_rate': 6.140350877192982e-07, 'entropy': 0.32179515063762665, 'mean_token_accuracy': 0.9092495838801066, 'num_tokens': 459811.0, 'epoch': 1.98}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2804', 'grad_norm': '2.719', 'learning_rate': '6.14e-07', 'entropy': '0.3218', 'mean_token_accuracy': '0.9092', 'num_tokens': '4.598e+05', 'epoch': '1.98'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:27Z WARNING  {'loss': 0.20019684235254923, 'grad_norm': 1.0226185321807861, 'learning_rate': 8.771929824561404e-08, 'entropy': 0.17322577039400736, 'mean_token_accuracy': 0.935410221417745, 'num_tokens': 464354.0, 'epoch': 2.0}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'loss': '0.2002', 'grad_norm': '1.023', 'learning_rate': '8.772e-08', 'entropy': '0.1732', 'mean_token_accuracy': '0.9354', 'num_tokens': '4.644e+05', 'epoch': '2'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:28Z WARNING  {'train_runtime': 216.2981, 'train_samples_per_second': 2.774, 'train_steps_per_second': 2.774, 'total_flos': 1.110588503621632e+16, 'train_loss': 0.5026021748781204, 'epoch': 2.0}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m {'train_runtime': '216.3', 'train_samples_per_second': '2.774', 'train_steps_per_second': '2.774', 'train_loss': '0.5026', 'epoch': '2'}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:34Z WARNING  Training complete.
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:34Z WARNING  Evaluating base student model: Qwen3.5-4B
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:34Z WARNING  Evaluating Qwen/Qwen3.5-4B with the vLLM backend.
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:46:35Z WARNING  Starting vllm serve Qwen/Qwen3.5-4B --host 127.0.0.1 --port 51777 --tensor-parallel-size 1 --seed 123 --served-model-name model --dtype bfloat16 --trust-remote-code --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3; server log in /tmp/tmpvr6s0xnk/output/eval/base-model/vllm-server.log
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m [36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Generating Model Results: 0it [00:00, ?it/s]Generating Model Results: 189it [00:09, 20.02it/s]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:50:17Z WARNING  Evaluated the base student; results={'rouge': 0.36818772080946455, 'binary': 0.0, 'llm-as-a-judge': 0.4656084656084656, 'llm-as-a-judge-reference-free': 0.798941798941799}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:50:17Z WARNING  Evaluating tuned student model: Qwen3.5-4B
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:50:17Z WARNING  Evaluating /tmp/tmpvr6s0xnk/output/model-adapter with the vLLM backend.
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:50:18Z WARNING  Starting vllm serve Qwen/Qwen3.5-4B --host 127.0.0.1 --port 43267 --tensor-parallel-size 1 --seed 123 --served-model-name base --enable-lora --lora-modules model=/tmp/tmpvr6s0xnk/output/model-adapter --max-lora-rank 64 --dtype bfloat16 --trust-remote-code --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3; server log in /tmp/tmpvr6s0xnk/output/eval/tuned-model/vllm-server.log
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m [36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m Generating Model Results: 0it [00:00, ?it/s]Generating Model Results: 186it [00:10, 18.19it/s]Generating Model Results: 189it [00:10, 18.48it/s]
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:54:09Z WARNING  Evaluated the tuned student; results={'rouge': 0.3656947481554546, 'binary': 0.05291005291005291, 'llm-as-a-judge': 0.4973544973544973, 'llm-as-a-judge-reference-free': 0.798941798941799}
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:54:09Z WARNING  Generating deployment artifacts
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:54:09Z WARNING  Generating deployment licences
+[36m(finetune-61369a9e-d817-4aa2-9f3b-16a9f73f01d6, pid=3186)[0m 2026-11-28 21:54:09Z WARNING  Finetuning complete.
+[0m[32m✓ Job finished (status: SUCCEEDED).[0m[0m
+[0m[32m✓ Managed job finished: 1200 (status: SUCCEEDED).[0m[0m
+
+/usr/local/lib/python3.13/site-packages/google_crc32c/__init__.py:32: RuntimeWarning: As the c extension couldn't be imported, `google-crc32c` is using a pure python implementation that is significantly slower. If possible, please configure a c build environment and compile the extension
+  warnings.warn(_SLOW_CRC32C_WARNING, RuntimeWarning)

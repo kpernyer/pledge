@@ -1,0 +1,58 @@
+{
+  "run_fingerprint": "cf760b17656571ff12a0fbd8e9c33001d48b6133a9d04db740faf9b521d517d2",
+  "dataset": "/Users/kpernyer/dev/macathon/model/training/benchmark/v2-label/test.jsonl",
+  "dataset_sha256": "c3f4fc5f0b1891ae9fc7b16bba60762fbe2b13a0375d71d6ad39c75aa55aed27",
+  "system_prompts_sha256": "1b64ec55bad7af7248f8d8c1fadb3a0154358fbaeadc0c177541f35d6a8c0713",
+  "model": {
+    "model_path": "/private/tmp/macathon-model-Qwen3.5-4B",
+    "model_metadata_sha256": "8e35235e0e665874c9a6a303cd67198f3303d0b2d89b7793a852d871006dcfa0"
+  },
+  "adapter": {
+    "adapter_path": "/Users/kpernyer/dev/macathon/model/training/v2-label/local-adapter",
+    "adapter_sha256": "91b9754137f7910c18a9cb98aca962b25a6acf042f1884930e7e60f73ccd3bb1"
+  },
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 16,
+    "enable_thinking": false
+  },
+  "n": 184,
+  "binary_exact_correct": 129,
+  "binary_accuracy_pct": 70.11,
+  "valid_label_format": 184,
+  "valid_label_format_pct": 100.0,
+  "in_scope_n": 123,
+  "in_scope_correct": 93,
+  "in_scope_acc_pct": 75.61,
+  "in_scope_false_oos": 1,
+  "oos_n": 61,
+  "oos_tp": 36,
+  "oos_recall_pct": 59.02,
+  "oos_precision_pct": 97.3,
+  "oos_f1_pct": 73.47,
+  "bare_duration_oos_recall": "0/22",
+  "bare_duration_oos_recall_pct": 0.0,
+  "low_predicted_high": 0,
+  "confusion_matrix": {
+    "out_of_scope": {
+      "out_of_scope": 36,
+      "low": 12,
+      "high": 9,
+      "medium": 4
+    },
+    "low": {
+      "low": 34,
+      "medium": 9
+    },
+    "medium": {
+      "high": 2,
+      "low": 4,
+      "medium": 25,
+      "out_of_scope": 1
+    },
+    "high": {
+      "medium": 14,
+      "high": 34
+    }
+  }
+}

@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use async_trait::async_trait;
 use pledge_domain::{
     DialogContext, EndpointUrl, Forecast, HttpStatusCode, ModelName, ModelPrompt, RequestTimeout,
@@ -14,11 +16,12 @@ pub const COMPOSER_CLARIFICATION_PROMPT: &str = "\
 You write a single short, friendly SMS (1-2 sentences, under 220 characters) as a helpful colleague.\n\
 Ask ONLY for the missing detail(s) listed — never repeat details the user already gave.\n\
 STRICT RULES:\n\
-- NEVER say 'out of scope', 'out_of_scope', 'deliverable', 'identifiable owner', 'step 1/3', or JSON.\n\
+- NEVER say 'out of scope', 'out_of_scope', 'deliverable', 'observable', 'observe', 'this task', 'identifiable owner', 'step 1/3', or JSON.\n\
 - NEVER include numbered lists (1), 2), 3)) and NEVER say 'Reply YES' or 'Reply 1'.\n\
+- If the prompt says the user returned after a pause, begin with 'In regards to \"<topic>\",' instead of saying 'this'. If it is an immediate reply (<90s), stay brief without repeating the sentence.\n\
 - If asking who owns it, suggest the exact owner options given (e.g. 'you, Hans, or someone else').\n\
 - If asking when it's due, suggest the exact date options given or another date.\n\
-- If a default confirmation assumption is given, mention it in a few words.";
+- Ask one concrete question in plain language (e.g. 'what will be sent or ready', never 'what deliverable can we observe'). A recipient does not imply a sign-off requirement. Never invent acceptance criteria.";
 
 /// System prompt for the SMS voice layer when presenting a forecast.
 pub const COMPOSER_SYSTEM_PROMPT: &str = "\
@@ -54,6 +57,70 @@ impl OpenAiCompatClient {
             .build()?;
         Ok(Self { http, config })
     }
+
+    fn template_kwargs(&self) -> Option<TemplateOptions> {
+        if self
+            .config
+            .base_url
+            .as_str()
+            .contains("generativelanguage.googleapis.com")
+        {
+            None
+        } else {
+            Some(TemplateOptions::default())
+        }
+    }
+
+    /// Plain text completion helper used for concise open-world SMS synthesis.
+    pub async fn complete_plain(
+        &self,
+        system_prompt: &str,
+        user_prompt: &str,
+        max_tokens: u16,
+        temperature: f32,
+    ) -> Result<String, InferenceError> {
+        let url = self.config.base_url.join_path("/chat/completions");
+        let payload = ChatCompletionRequest {
+            model: self.config.model.as_str(),
+            chat_template_kwargs: self.template_kwargs(),
+            max_tokens,
+            temperature,
+            messages: [
+                ChatMessage {
+                    role: "system",
+                    content: system_prompt,
+                },
+                ChatMessage {
+                    role: "user",
+                    content: user_prompt,
+                },
+            ],
+        };
+
+        let mut req = self.http.post(&url).json(&payload);
+        if let Some(key) = &self.config.api_key {
+            req = req.bearer_auth(key);
+        }
+
+        let resp = req.send().await?;
+        let status = resp.status();
+        if !status.is_success() {
+            let body = resp.text().await.unwrap_or_default();
+            let code = HttpStatusCode::new(status.as_u16())
+                .unwrap_or_else(|_| HttpStatusCode::new(500).unwrap_or_else(|_| unreachable!()));
+            return Err(InferenceError::UpstreamStatus { status: code, body });
+        }
+
+        let parsed: ChatCompletionResponse = resp.json().await?;
+        let raw_content = parsed
+            .choices
+            .into_iter()
+            .next()
+            .and_then(|c| c.message.content)
+            .ok_or(InferenceError::EmptyCompletion)?;
+
+        Ok(strip_think_blocks(&raw_content).trim().to_string())
+    }
 }
 
 #[derive(Serialize)]
@@ -61,6 +128,14 @@ struct ChatCompletionRequest<'a> {
     model: &'a str,
     temperature: f32,
     messages: [ChatMessage<'a>; 2],
+    #[serde(skip_serializing_if = "Option::is_none")]
+    chat_template_kwargs: Option<TemplateOptions>,
+    max_tokens: u16,
+}
+
+#[derive(Default, Serialize)]
+struct TemplateOptions {
+    enable_thinking: bool,
 }
 
 #[derive(Serialize)]
@@ -96,13 +171,19 @@ impl ModelClient for OpenAiCompatClient {
     async fn forecast(&self, prompt: &ModelPrompt) -> Result<Forecast, InferenceError> {
         let url = self.config.base_url.join_path("/chat/completions");
 
+        let today = chrono::Local::now().format("%A, %Y-%m-%d");
+        let instructions = format!(
+            "{SYSTEM_PROMPT}\nThe server's local date is {today}. Use this date for all time comparisons. A specific document sent to a named recipient is an observable result. Ground each risk and adjustment in this brief. Use everyday language. For a routine promise give at most one short practical adjustment. Do not introduce extra work, sign-offs, stakeholders or document requirements absent from the brief. Read later clarifications as updates to the draft."
+        );
         let payload = ChatCompletionRequest {
             model: self.config.model.as_str(),
+            chat_template_kwargs: self.template_kwargs(),
+            max_tokens: 384,
             temperature: self.config.temperature.get(),
             messages: [
                 ChatMessage {
                     role: "system",
-                    content: SYSTEM_PROMPT,
+                    content: &instructions,
                 },
                 ChatMessage {
                     role: "user",
@@ -135,7 +216,13 @@ impl ModelClient for OpenAiCompatClient {
 
         debug!(raw_content = %raw_content, "received completion from local model");
         let cleaned = strip_think_blocks(&raw_content);
-        let forecast = Forecast::parse_and_validate(cleaned)?;
+        let json = cleaned
+            .strip_prefix("```json")
+            .or_else(|| cleaned.strip_prefix("```"))
+            .and_then(|s| s.strip_suffix("```"))
+            .unwrap_or(cleaned)
+            .trim();
+        let forecast = Forecast::parse_and_validate(json)?;
         Ok(forecast)
     }
 }
@@ -156,6 +243,11 @@ pub fn strip_think_blocks(raw: &str) -> &str {
 #[async_trait]
 impl SmsComposer for OpenAiCompatClient {
     async fn compose_reply(&self, ctx: &DialogContext) -> SmsBody {
+        if ctx.forecast.success_likelihood() != pledge_domain::Likelihood::OutOfScope {
+            return ctx
+                .recency
+                .anchor_reply(ctx.forecast.format_iteration_sms(), &ctx.proposal);
+        }
         let url = self.config.base_url.join_path("/chat/completions");
         let user_prompt = ctx.build_composer_prompt();
         let system_prompt =
@@ -167,6 +259,8 @@ impl SmsComposer for OpenAiCompatClient {
 
         let payload = ChatCompletionRequest {
             model: self.config.model.as_str(),
+            chat_template_kwargs: self.template_kwargs(),
+            max_tokens: 384,
             temperature: 0.3,
             messages: [
                 ChatMessage {
@@ -201,7 +295,7 @@ impl SmsComposer for OpenAiCompatClient {
                         .take(pledge_domain::primitives::MAX_SMS_CHARS)
                         .collect();
                     if let Ok(body) = SmsBody::parse(&bounded) {
-                        return body;
+                        return ctx.recency.anchor_reply(body, &ctx.proposal);
                     }
                 }
                 warn!("LLM SMS composer returned empty/unparseable content; using fallback");
@@ -214,6 +308,54 @@ impl SmsComposer for OpenAiCompatClient {
             Err(err) => {
                 warn!(error = %err, "LLM SMS composer request failed; using fallback");
                 ctx.compose_fallback()
+            }
+        }
+    }
+}
+
+/// Tries a primary `OpenAiCompatClient` composer (e.g. live Gemini 4) and automatically
+/// falls back to a secondary `SmsComposer` (e.g. local `Qwen3.5-4B` or deterministic fallback)
+/// whenever offline or unreachable.
+#[derive(Clone)]
+pub struct FallbackChainComposer {
+    primary: OpenAiCompatClient,
+    secondary: Arc<dyn SmsComposer>,
+}
+
+impl FallbackChainComposer {
+    #[must_use]
+    pub fn new(primary: OpenAiCompatClient, secondary: Arc<dyn SmsComposer>) -> Self {
+        Self { primary, secondary }
+    }
+}
+
+#[async_trait]
+impl SmsComposer for FallbackChainComposer {
+    async fn compose_reply(&self, ctx: &DialogContext) -> SmsBody {
+        if ctx.forecast.success_likelihood() != pledge_domain::Likelihood::OutOfScope {
+            return ctx
+                .recency
+                .anchor_reply(ctx.forecast.format_iteration_sms(), &ctx.proposal);
+        }
+        let user_prompt = ctx.build_composer_prompt();
+        match self
+            .primary
+            .complete_plain(COMPOSER_CLARIFICATION_PROMPT, &user_prompt, 240, 0.3)
+            .await
+        {
+            Ok(text) => {
+                let bounded: String = text
+                    .chars()
+                    .take(pledge_domain::primitives::MAX_SMS_CHARS)
+                    .collect();
+                if let Ok(body) = SmsBody::parse(&bounded) {
+                    return ctx.recency.anchor_reply(body, &ctx.proposal);
+                }
+                self.secondary.compose_reply(ctx).await
+            }
+            Err(err) => {
+                warn!(error = %err, "primary SMS composer unavailable; falling back to secondary");
+                self.secondary.compose_reply(ctx).await
             }
         }
     }

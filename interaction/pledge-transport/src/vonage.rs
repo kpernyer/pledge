@@ -2,13 +2,16 @@ use async_trait::async_trait;
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use hmac::{Hmac, Mac};
-use pledge_domain::{EndpointUrl, HttpStatusCode, ProviderMessageId, RequestTimeout, SmsSender};
+use pledge_domain::{
+    EndpointUrl, HttpStatusCode, OtpCode, PhoneNumber, ProviderMessageId, RequestTimeout,
+    SmsSender, VerifyRequestId,
+};
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tracing::info;
 
-use crate::{MessageReceipt, OutboundMessage, Transport, TransportError};
+use crate::{MessageReceipt, OutboundMessage, Transport, TransportError, TwoFactorVerifier};
 
 /// Authentication method for the Vonage Messages API v1.
 #[derive(Debug, Clone)]
@@ -219,4 +222,134 @@ pub fn verify_vonage_webhook_jwt(
     }
 
     Ok(())
+}
+
+/// Validated configuration for the Vonage Verify v2 2FA client (`POST /v2/verify`).
+#[derive(Debug, Clone)]
+pub struct VonageVerifyV2Config {
+    pub base_url: EndpointUrl,
+    pub brand: String,
+    pub channel: VonageChannel,
+    pub auth: VonageAuth,
+    pub timeout: RequestTimeout,
+}
+
+/// Vonage Verify v2 API client (`POST /v2/verify` and `POST /v2/verify/{request_id}`).
+#[derive(Debug, Clone)]
+pub struct VonageVerifyV2Client {
+    http: Client,
+    config: VonageVerifyV2Config,
+}
+
+impl VonageVerifyV2Client {
+    pub fn new(config: VonageVerifyV2Config) -> Result<Self, TransportError> {
+        let http = Client::builder()
+            .timeout(config.timeout.as_duration())
+            .build()?;
+        Ok(Self { http, config })
+    }
+}
+
+#[derive(Serialize)]
+struct VerifyV2StartRequest<'a> {
+    brand: &'a str,
+    workflow: [VerifyV2WorkflowStep<'a>; 1],
+}
+
+#[derive(Serialize)]
+struct VerifyV2WorkflowStep<'a> {
+    channel: &'static str,
+    to: &'a str,
+}
+
+#[derive(Deserialize)]
+struct VerifyV2StartResponse {
+    request_id: String,
+}
+
+#[derive(Serialize)]
+struct VerifyV2CheckRequest<'a> {
+    code: &'a str,
+}
+
+#[async_trait]
+impl TwoFactorVerifier for VonageVerifyV2Client {
+    async fn start_verification(
+        &self,
+        to: &PhoneNumber,
+    ) -> Result<VerifyRequestId, TransportError> {
+        let url = self.config.base_url.join_path("/v2/verify");
+        let payload = VerifyV2StartRequest {
+            brand: &self.config.brand,
+            workflow: [VerifyV2WorkflowStep {
+                channel: self.config.channel.as_str(),
+                to: to.as_str(),
+            }],
+        };
+
+        let mut req = self.http.post(&url).json(&payload);
+        req = match &self.config.auth {
+            VonageAuth::BearerJwt(jwt) => req.bearer_auth(jwt),
+            VonageAuth::Basic {
+                api_key,
+                api_secret,
+            } => req.basic_auth(api_key, Some(api_secret)),
+        };
+
+        let resp = req.send().await?;
+        let status = resp.status();
+        if !status.is_success() {
+            let body = resp.text().await.unwrap_or_default();
+            let code = HttpStatusCode::new(status.as_u16())
+                .unwrap_or_else(|_| HttpStatusCode::new(500).unwrap_or_else(|_| unreachable!()));
+            return Err(TransportError::ProviderRejected { status: code, body });
+        }
+
+        let parsed: VerifyV2StartResponse = resp.json().await?;
+        let request_id = VerifyRequestId::parse(&parsed.request_id)?;
+        info!(
+            request_id = %request_id,
+            to = %to,
+            "initiated 2FA workflow via Vonage Verify v2"
+        );
+        Ok(request_id)
+    }
+
+    async fn check_code(
+        &self,
+        request_id: &VerifyRequestId,
+        code: &OtpCode,
+    ) -> Result<bool, TransportError> {
+        let path = format!("/v2/verify/{request_id}");
+        let url = self.config.base_url.join_path(&path);
+        let payload = VerifyV2CheckRequest {
+            code: code.as_str(),
+        };
+
+        let mut req = self.http.post(&url).json(&payload);
+        req = match &self.config.auth {
+            VonageAuth::BearerJwt(jwt) => req.bearer_auth(jwt),
+            VonageAuth::Basic {
+                api_key,
+                api_secret,
+            } => req.basic_auth(api_key, Some(api_secret)),
+        };
+
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            return Ok(true);
+        }
+        // Vonage Verify v2 returns 400/404/409/410 when code is wrong, expired, or exhausted.
+        if matches!(status.as_u16(), 400 | 404 | 409 | 410) {
+            return Ok(false);
+        }
+        let body = resp.text().await.unwrap_or_default();
+        let http_code = HttpStatusCode::new(status.as_u16())
+            .unwrap_or_else(|_| HttpStatusCode::new(500).unwrap_or_else(|_| unreachable!()));
+        Err(TransportError::ProviderRejected {
+            status: http_code,
+            body,
+        })
+    }
 }

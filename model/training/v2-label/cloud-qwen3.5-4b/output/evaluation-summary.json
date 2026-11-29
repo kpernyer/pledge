@@ -1,0 +1,364 @@
+{
+  "slm_id": "3eaebeec-2d27-485c-8bbc-51898baaa17d",
+  "dataset_id": "a9f4ca60-6470-41c7-a4b7-a58a8689ebd0",
+  "pulled_at_utc": "2026-11-29T06:17:53.596642+00:00",
+  "distil_cloud_metrics": {
+    "base_model_performance": {
+      "rouge": 0.722826087,
+      "binary": 0.722826087,
+      "llm-as-a-judge": 0.722826087,
+      "llm-as-a-judge-reference-free": 0.75
+    },
+    "tuned_model_performance": {
+      "rouge": 0.5815217391,
+      "binary": 0.5815217391,
+      "llm-as-a-judge": 0.5815217391,
+      "llm-as-a-judge-reference-free": 0.5706521739
+    }
+  },
+  "layer_coverage_audit": {
+    "model_tar_path": "/Users/kpernyer/dev/macathon/model/training/v2-label/cloud-qwen3.5-4b/output/model/model.tar",
+    "model_tar_size_bytes": 359823360,
+    "model_tar_sha256": "8cfd5dd5bbbd74f112259ca45d8519f7a77bf7f0b9a94f95c39c9509d43294aa",
+    "members": [
+      {
+        "name": "model-adapter",
+        "size_bytes": 0,
+        "isfile": false
+      },
+      {
+        "name": "model-adapter/LICENSE",
+        "size_bytes": 4660,
+        "isfile": true
+      },
+      {
+        "name": "model-adapter/README.md",
+        "size_bytes": 44,
+        "isfile": true
+      },
+      {
+        "name": "model-adapter/STUDENT_LICENSE",
+        "size_bytes": 554,
+        "isfile": true
+      },
+      {
+        "name": "model-adapter/TEACHER_LICENSE",
+        "size_bytes": 1073,
+        "isfile": true
+      },
+      {
+        "name": "model-adapter/adapter_config.json",
+        "size_bytes": 1227,
+        "isfile": true
+      },
+      {
+        "name": "model-adapter/adapter_model.safetensors",
+        "size_bytes": 339776632,
+        "isfile": true
+      },
+      {
+        "name": "model-adapter/chat_template.jinja",
+        "size_bytes": 7756,
+        "isfile": true
+      },
+      {
+        "name": "model-adapter/tokenizer.json",
+        "size_bytes": 19989325,
+        "isfile": true
+      },
+      {
+        "name": "model-adapter/tokenizer_config.json",
+        "size_bytes": 2112,
+        "isfile": true
+      },
+      {
+        "name": "model_client.py",
+        "size_bytes": 5194,
+        "isfile": true
+      },
+      {
+        "name": "README.md",
+        "size_bytes": 2898,
+        "isfile": true
+      }
+    ],
+    "adapter_config": {
+      "alora_invocation_tokens": null,
+      "alpha_pattern": {},
+      "arrow_config": null,
+      "astra_config": null,
+      "auto_mapping": null,
+      "base_model_name_or_path": "Qwen/Qwen3.5-4B",
+      "bias": "none",
+      "corda_config": null,
+      "ensure_weight_tying": false,
+      "eva_config": null,
+      "exclude_modules": "(?!model\\.language_model(\\.|$)).*",
+      "fan_in_fan_out": false,
+      "inference_mode": true,
+      "init_lora_weights": true,
+      "kasa_config": null,
+      "layer_replication": null,
+      "layers_pattern": null,
+      "layers_to_transform": null,
+      "loftq_config": {},
+      "lora_alpha": 64,
+      "lora_bias": false,
+      "lora_dropout": 0.0,
+      "lora_ga_config": null,
+      "megatron_config": null,
+      "megatron_core": "megatron.core",
+      "modules_to_save": null,
+      "monteclora_config": null,
+      "peft_type": "LORA",
+      "peft_version": "0.22.0",
+      "qalora_group_size": 16,
+      "r": 64,
+      "rank_pattern": {},
+      "revision": null,
+      "target_modules": [
+        "down_proj",
+        "k_proj",
+        "gate_proj",
+        "o_proj",
+        "up_proj",
+        "q_proj",
+        "v_proj"
+      ],
+      "target_parameters": null,
+      "task_type": "CAUSAL_LM",
+      "trainable_token_indices": null,
+      "use_bdlora": null,
+      "use_dora": false,
+      "use_qalora": false,
+      "use_rslora": false,
+      "velora_config": null
+    },
+    "safetensors_header_audit": {
+      "adapter_model.safetensors": {
+        "tensor_count": 256,
+        "total_trainable_params": 84934656,
+        "dtypes": {
+          "F32": 256
+        },
+        "adapted_layer_count": 32,
+        "adapted_layer_min": 0,
+        "adapted_layer_max": 31,
+        "adapted_layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "module_lora_tensor_counts": {
+          "mlp.down_proj": 64,
+          "mlp.gate_proj": 64,
+          "mlp.up_proj": 64,
+          "self_attn.k_proj": 16,
+          "self_attn.o_proj": 16,
+          "self_attn.q_proj": 16,
+          "self_attn.v_proj": 16
+        }
+      }
+    }
+  },
+  "log_highlights": [
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:34:12Z WARNING  Rank 0 of 1 trains Qwen3.5-4B on 226 rows",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:40:01Z WARNING  ### --- Loaded Qwen/Qwen3.5-4B on devices: {'cpu'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:35Z WARNING  {'loss': 0.10760931968688965, 'grad_norm': 7.946888446807861, 'learning_rate': 8.695652173913044e-06, 'entropy': 0.2160281091928482, 'mean_token_accuracy': 1.0, 'num_tokens': 2578.0, 'epoch': 0.022123893",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.1076', 'grad_norm': '7.947', 'learning_rate': '8.696e-06', 'entropy': '0.216', 'mean_token_accuracy': '1', 'num_tokens': '2578', 'epoch': '0.02212'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:37Z WARNING  {'loss': 0.6859513759613037, 'grad_norm': 15.218599319458008, 'learning_rate': 1.956521739130435e-05, 'entropy': 0.20200248435139656, 'mean_token_accuracy': 0.853333342075348, 'num_tokens': 5247.0, 'epoc",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.686', 'grad_norm': '15.22', 'learning_rate': '1.957e-05', 'entropy': '0.202', 'mean_token_accuracy': '0.8533', 'num_tokens': '5247', 'epoch': '0.04425'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:38Z WARNING  {'loss': 0.10244590044021606, 'grad_norm': 3.8473968505859375, 'learning_rate': 3.0434782608695656e-05, 'entropy': 0.2220636010169983, 'mean_token_accuracy': 1.0, 'num_tokens': 7811.0, 'epoch': 0.0663716",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.1024', 'grad_norm': '3.847', 'learning_rate': '3.043e-05', 'entropy': '0.2221', 'mean_token_accuracy': '1', 'num_tokens': '7811', 'epoch': '0.06637'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:39Z WARNING  {'loss': 0.23825173377990722, 'grad_norm': 0.014345768839120865, 'learning_rate': 4.130434782608696e-05, 'entropy': 0.06403877483680845, 'mean_token_accuracy': 0.9600000023841858, 'num_tokens': 10372.0, ",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.2383', 'grad_norm': '0.01435', 'learning_rate': '4.13e-05', 'entropy': '0.06404', 'mean_token_accuracy': '0.96', 'num_tokens': '1.037e+04', 'epoch': '0.0885'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:40Z WARNING  {'loss': 0.7729467868804931, 'grad_norm': 0.4482535123825073, 'learning_rate': 4.988344988344989e-05, 'entropy': 0.08433697912842035, 'mean_token_accuracy': 0.8666666746139526, 'num_tokens': 13003.0, 'ep",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.7729', 'grad_norm': '0.4483', 'learning_rate': '4.988e-05', 'entropy': '0.08434', 'mean_token_accuracy': '0.8667', 'num_tokens': '1.3e+04', 'epoch': '0.1106'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:41Z WARNING  {'loss': 0.21985132694244386, 'grad_norm': 14.261765480041504, 'learning_rate': 4.93006993006993e-05, 'entropy': 0.06277463273145259, 'mean_token_accuracy': 0.9600000023841858, 'num_tokens': 15653.0, 'ep",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.2199', 'grad_norm': '14.26', 'learning_rate': '4.93e-05', 'entropy': '0.06277', 'mean_token_accuracy': '0.96', 'num_tokens': '1.565e+04', 'epoch': '0.1327'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:42Z WARNING  {'loss': 0.14698832035064696, 'grad_norm': 0.07195199280977249, 'learning_rate': 4.871794871794872e-05, 'entropy': 0.08678128658793867, 'mean_token_accuracy': 0.8666666746139526, 'num_tokens': 18190.0, '",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.147', 'grad_norm': '0.07195', 'learning_rate': '4.872e-05', 'entropy': '0.08678', 'mean_token_accuracy': '0.8667', 'num_tokens': '1.819e+04', 'epoch': '0.1549'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:43Z WARNING  {'loss': 0.13352482318878173, 'grad_norm': 0.277468204498291, 'learning_rate': 4.813519813519814e-05, 'entropy': 0.11776921339333057, 'mean_token_accuracy': 0.8933333396911621, 'num_tokens': 20711.0, 'ep",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.1335', 'grad_norm': '0.2775', 'learning_rate': '4.814e-05', 'entropy': '0.1178', 'mean_token_accuracy': '0.8933', 'num_tokens': '2.071e+04', 'epoch': '0.177'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:45Z WARNING  {'loss': 0.04927687346935272, 'grad_norm': 0.01322547160089016, 'learning_rate': 4.755244755244756e-05, 'entropy': 0.09105000497074797, 'mean_token_accuracy': 1.0, 'num_tokens': 23349.0, 'epoch': 0.19911",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.04928', 'grad_norm': '0.01323', 'learning_rate': '4.755e-05', 'entropy': '0.09105', 'mean_token_accuracy': '1', 'num_tokens': '2.335e+04', 'epoch': '0.1991'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:46Z WARNING  {'loss': 0.005123266205191612, 'grad_norm': 0.001216747215948999, 'learning_rate': 4.696969696969697e-05, 'entropy': 0.02455062866793014, 'mean_token_accuracy': 1.0, 'num_tokens': 25898.0, 'epoch': 0.221",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.005123', 'grad_norm': '0.001217', 'learning_rate': '4.697e-05', 'entropy': '0.02455', 'mean_token_accuracy': '1', 'num_tokens': '2.59e+04', 'epoch': '0.2212'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:47Z WARNING  {'loss': 1.036135768890381, 'grad_norm': 0.0011896726209670305, 'learning_rate': 4.638694638694639e-05, 'entropy': 0.014886957925045862, 'mean_token_accuracy': 0.8666666746139526, 'num_tokens': 28435.0, ",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '1.036', 'grad_norm': '0.00119', 'learning_rate': '4.639e-05', 'entropy': '0.01489', 'mean_token_accuracy': '0.8667', 'num_tokens': '2.844e+04', 'epoch': '0.2434'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:48Z WARNING  {'loss': 0.008521591126918793, 'grad_norm': 0.009783964604139328, 'learning_rate': 4.5804195804195805e-05, 'entropy': 0.03084820969743305, 'mean_token_accuracy': 1.0, 'num_tokens': 31101.0, 'epoch': 0.26",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.008522', 'grad_norm': '0.009784', 'learning_rate': '4.58e-05', 'entropy': '0.03085', 'mean_token_accuracy': '1', 'num_tokens': '3.11e+04', 'epoch': '0.2655'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:49Z WARNING  {'loss': 0.7905751228332519, 'grad_norm': 0.020268721505999565, 'learning_rate': 4.522144522144523e-05, 'entropy': 0.003940684060216882, 'mean_token_accuracy': 0.9600000023841858, 'num_tokens': 33658.0, ",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.7906', 'grad_norm': '0.02027', 'learning_rate': '4.522e-05', 'entropy': '0.003941', 'mean_token_accuracy': '0.96', 'num_tokens': '3.366e+04', 'epoch': '0.2876'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:50Z WARNING  {'loss': 0.0002362790983170271, 'grad_norm': 0.06478343904018402, 'learning_rate': 4.463869463869464e-05, 'entropy': 0.002062657666101586, 'mean_token_accuracy': 1.0, 'num_tokens': 36345.0, 'epoch': 0.30",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.0002363', 'grad_norm': '0.06478', 'learning_rate': '4.464e-05', 'entropy': '0.002063', 'mean_token_accuracy': '1', 'num_tokens': '3.634e+04', 'epoch': '0.3097'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:52Z WARNING  {'loss': 0.09728285074234008, 'grad_norm': 0.16766202449798584, 'learning_rate': 4.405594405594406e-05, 'entropy': 0.05255261743441224, 'mean_token_accuracy': 0.9333333373069763, 'num_tokens': 38922.0, '",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.09728', 'grad_norm': '0.1677', 'learning_rate': '4.406e-05', 'entropy': '0.05255', 'mean_token_accuracy': '0.9333', 'num_tokens': '3.892e+04', 'epoch': '0.3319'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:53Z WARNING  {'loss': 0.7094738960266114, 'grad_norm': 4.518577575683594, 'learning_rate': 4.3473193473193475e-05, 'entropy': 0.04644808549201116, 'mean_token_accuracy': 0.8933333396911621, 'num_tokens': 41366.0, 'ep",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.7095', 'grad_norm': '4.519', 'learning_rate': '4.347e-05', 'entropy': '0.04645', 'mean_token_accuracy': '0.8933', 'num_tokens': '4.137e+04', 'epoch': '0.354'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:54Z WARNING  {'loss': 0.029747891426086425, 'grad_norm': 0.5075874924659729, 'learning_rate': 4.289044289044289e-05, 'entropy': 0.09494822174310684, 'mean_token_accuracy': 1.0, 'num_tokens': 43992.0, 'epoch': 0.37610",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.02975', 'grad_norm': '0.5076', 'learning_rate': '4.289e-05', 'entropy': '0.09495', 'mean_token_accuracy': '1', 'num_tokens': '4.399e+04', 'epoch': '0.3761'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:55Z WARNING  {'loss': 1.4122653961181642, 'grad_norm': 28.230350494384766, 'learning_rate': 4.230769230769231e-05, 'entropy': 0.07939440421760083, 'mean_token_accuracy': 0.7333333492279053, 'num_tokens': 46681.0, 'ep",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '1.412', 'grad_norm': '28.23', 'learning_rate': '4.231e-05', 'entropy': '0.07939', 'mean_token_accuracy': '0.7333', 'num_tokens': '4.668e+04', 'epoch': '0.3982'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:56Z WARNING  {'loss': 0.3966073989868164, 'grad_norm': 7.354143142700195, 'learning_rate': 4.172494172494173e-05, 'entropy': 0.11604965571314096, 'mean_token_accuracy': 0.9200000047683716, 'num_tokens': 49311.0, 'epo",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.3966', 'grad_norm': '7.354', 'learning_rate': '4.172e-05', 'entropy': '0.116', 'mean_token_accuracy': '0.92', 'num_tokens': '4.931e+04', 'epoch': '0.4204'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:57Z WARNING  {'loss': 0.4059121608734131, 'grad_norm': 0.05242486670613289, 'learning_rate': 4.1142191142191146e-05, 'entropy': 0.07208180669695138, 'mean_token_accuracy': 0.8933333396911621, 'num_tokens': 51827.0, '",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.4059', 'grad_norm': '0.05242', 'learning_rate': '4.114e-05', 'entropy': '0.07208', 'mean_token_accuracy': '0.8933', 'num_tokens': '5.183e+04', 'epoch': '0.4425'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:58Z WARNING  {'loss': 0.5928486347198486, 'grad_norm': 36.6077995300293, 'learning_rate': 4.055944055944056e-05, 'entropy': 0.26897760983556507, 'mean_token_accuracy': 0.7333333492279053, 'num_tokens': 54494.0, 'epoc",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.5928', 'grad_norm': '36.61', 'learning_rate': '4.056e-05', 'entropy': '0.269', 'mean_token_accuracy': '0.7333', 'num_tokens': '5.449e+04', 'epoch': '0.4646'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:41:59Z WARNING  {'loss': 0.14786347150802612, 'grad_norm': 0.011446422897279263, 'learning_rate': 3.997668997668998e-05, 'entropy': 0.10960286450572312, 'mean_token_accuracy': 0.9333333373069763, 'num_tokens': 57026.0, ",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.1479', 'grad_norm': '0.01145', 'learning_rate': '3.998e-05', 'entropy': '0.1096', 'mean_token_accuracy': '0.9333', 'num_tokens': '5.703e+04', 'epoch': '0.4867'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:02Z WARNING  {'loss': 0.17259547710418702, 'grad_norm': 0.06825293600559235, 'learning_rate': 3.939393939393939e-05, 'entropy': 0.01617134097032249, 'mean_token_accuracy': 0.9600000023841858, 'num_tokens': 59672.0, '",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.1726', 'grad_norm': '0.06825', 'learning_rate': '3.939e-05', 'entropy': '0.01617', 'mean_token_accuracy': '0.96', 'num_tokens': '5.967e+04', 'epoch': '0.5088'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:03Z WARNING  {'loss': 0.1973013997077942, 'grad_norm': 2.6543993949890137, 'learning_rate': 3.8811188811188816e-05, 'entropy': 0.0624458821490407, 'mean_token_accuracy': 0.9200000047683716, 'num_tokens': 62254.0, 'ep",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.1973', 'grad_norm': '2.654', 'learning_rate': '3.881e-05', 'entropy': '0.06245', 'mean_token_accuracy': '0.92', 'num_tokens': '6.225e+04', 'epoch': '0.531'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:04Z WARNING  {'loss': 0.30626802444458007, 'grad_norm': 10.002092361450195, 'learning_rate': 3.822843822843823e-05, 'entropy': 0.07431770404800772, 'mean_token_accuracy': 0.8666666746139526, 'num_tokens': 64778.0, 'e",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.3063', 'grad_norm': '10', 'learning_rate': '3.823e-05', 'entropy': '0.07432', 'mean_token_accuracy': '0.8667', 'num_tokens': '6.478e+04', 'epoch': '0.5531'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:05Z WARNING  {'loss': 0.09068867564201355, 'grad_norm': 0.18214374780654907, 'learning_rate': 3.764568764568765e-05, 'entropy': 0.136070504412055, 'mean_token_accuracy': 0.9333333373069763, 'num_tokens': 67402.0, 'ep",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.09069', 'grad_norm': '0.1821', 'learning_rate': '3.765e-05', 'entropy': '0.1361', 'mean_token_accuracy': '0.9333', 'num_tokens': '6.74e+04', 'epoch': '0.5752'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:06Z WARNING  {'loss': 0.005536649748682976, 'grad_norm': 0.6817448735237122, 'learning_rate': 3.7062937062937064e-05, 'entropy': 0.027237396431155504, 'mean_token_accuracy': 1.0, 'num_tokens': 69961.0, 'epoch': 0.597",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.005537', 'grad_norm': '0.6817', 'learning_rate': '3.706e-05', 'entropy': '0.02724', 'mean_token_accuracy': '1', 'num_tokens': '6.996e+04', 'epoch': '0.5973'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:08Z WARNING  {'loss': 0.2513066291809082, 'grad_norm': 0.8661591410636902, 'learning_rate': 3.6480186480186486e-05, 'entropy': 0.01995389362273272, 'mean_token_accuracy': 0.9600000023841858, 'num_tokens': 72538.0, 'e",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.2513', 'grad_norm': '0.8662', 'learning_rate': '3.648e-05', 'entropy': '0.01995', 'mean_token_accuracy': '0.96', 'num_tokens': '7.254e+04', 'epoch': '0.6195'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:09Z WARNING  {'loss': 0.5152513980865479, 'grad_norm': 43.472816467285156, 'learning_rate': 3.58974358974359e-05, 'entropy': 0.0022029877378372475, 'mean_token_accuracy': 0.9600000023841858, 'num_tokens': 75127.0, 'e",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.5153', 'grad_norm': '43.47', 'learning_rate': '3.59e-05', 'entropy': '0.002203', 'mean_token_accuracy': '0.96', 'num_tokens': '7.513e+04', 'epoch': '0.6416'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:10Z WARNING  {'loss': 0.00027551467064768076, 'grad_norm': 0.14787989854812622, 'learning_rate': 3.531468531468531e-05, 'entropy': 0.0019235992804169655, 'mean_token_accuracy': 1.0, 'num_tokens': 77859.0, 'epoch': 0.",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.0002755', 'grad_norm': '0.1479', 'learning_rate': '3.531e-05', 'entropy': '0.001924', 'mean_token_accuracy': '1', 'num_tokens': '7.786e+04', 'epoch': '0.6637'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:11Z WARNING  {'loss': 0.007542452216148377, 'grad_norm': 0.02176485024392605, 'learning_rate': 3.4731934731934734e-05, 'entropy': 0.031703642787761055, 'mean_token_accuracy': 1.0, 'num_tokens': 80449.0, 'epoch': 0.68",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.007542', 'grad_norm': '0.02176', 'learning_rate': '3.473e-05', 'entropy': '0.0317', 'mean_token_accuracy': '1', 'num_tokens': '8.045e+04', 'epoch': '0.6858'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:12Z WARNING  {'loss': 0.0001348801888525486, 'grad_norm': 0.00045484918518923223, 'learning_rate': 3.414918414918415e-05, 'entropy': 0.0014019775378983467, 'mean_token_accuracy': 1.0, 'num_tokens': 83146.0, 'epoch': ",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.0001349', 'grad_norm': '0.0004548', 'learning_rate': '3.415e-05', 'entropy': '0.001402', 'mean_token_accuracy': '1', 'num_tokens': '8.315e+04', 'epoch': '0.708'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:13Z WARNING  {'loss': 5.8278063079342246e-05, 'grad_norm': 0.0007650012848898768, 'learning_rate': 3.356643356643357e-05, 'entropy': 0.0007078806520439684, 'mean_token_accuracy': 1.0, 'num_tokens': 85622.0, 'epoch': ",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '5.828e-05', 'grad_norm': '0.000765', 'learning_rate': '3.357e-05', 'entropy': '0.0007079', 'mean_token_accuracy': '1', 'num_tokens': '8.562e+04', 'epoch': '0.7301'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:14Z WARNING  {'loss': 0.51353440284729, 'grad_norm': 107.53854370117188, 'learning_rate': 3.298368298368298e-05, 'entropy': 0.020155843597603963, 'mean_token_accuracy': 0.8666666746139526, 'num_tokens': 88256.0, 'epo",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.5135', 'grad_norm': '107.5', 'learning_rate': '3.298e-05', 'entropy': '0.02016', 'mean_token_accuracy': '0.8667', 'num_tokens': '8.826e+04', 'epoch': '0.7522'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:15Z WARNING  {'loss': 4.8167750355787577e-05, 'grad_norm': 0.0003877354902215302, 'learning_rate': 3.2400932400932404e-05, 'entropy': 0.0005716451079933905, 'mean_token_accuracy': 1.0, 'num_tokens': 90987.0, 'epoch':",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '4.817e-05', 'grad_norm': '0.0003877', 'learning_rate': '3.24e-05', 'entropy': '0.0005716', 'mean_token_accuracy': '1', 'num_tokens': '9.099e+04', 'epoch': '0.7743'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:16Z WARNING  {'loss': 0.008450361341238022, 'grad_norm': 0.0011950962943956256, 'learning_rate': 3.181818181818182e-05, 'entropy': 0.03663365610991605, 'mean_token_accuracy': 1.0, 'num_tokens': 93601.0, 'epoch': 0.79",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.00845', 'grad_norm': '0.001195', 'learning_rate': '3.182e-05', 'entropy': '0.03663', 'mean_token_accuracy': '1', 'num_tokens': '9.36e+04', 'epoch': '0.7965'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:18Z WARNING  {'loss': 1.4778669357299805, 'grad_norm': 3.8857805728912354, 'learning_rate': 3.1235431235431236e-05, 'entropy': 0.028188833087915553, 'mean_token_accuracy': 0.8666666746139526, 'num_tokens': 96237.0, '",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '1.478', 'grad_norm': '3.886', 'learning_rate': '3.124e-05', 'entropy': '0.02819', 'mean_token_accuracy': '0.8667', 'num_tokens': '9.624e+04', 'epoch': '0.8186'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:19Z WARNING  {'loss': 0.6891601085662842, 'grad_norm': 29.949687957763672, 'learning_rate': 3.065268065268065e-05, 'entropy': 0.02999397283419967, 'mean_token_accuracy': 0.8666666746139526, 'num_tokens': 98814.0, 'ep",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.6892', 'grad_norm': '29.95', 'learning_rate': '3.065e-05', 'entropy': '0.02999', 'mean_token_accuracy': '0.8667', 'num_tokens': '9.881e+04', 'epoch': '0.8407'}",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m 2026-11-29 05:42:20Z WARNING  {'loss': 0.4342199325561523, 'grad_norm': 0.1995905637741089, 'learning_rate': 3.0069930069930068e-05, 'entropy': 0.046853664610534904, 'mean_token_accuracy': 0.9333333373069763, 'num_tokens': 101417.0, ",
+    "\u001b[36m(finetune-3eaebeec-2d27-485c-8bbc-51898baaa17d, pid=3168)\u001b[0m {'loss': '0.4342', 'grad_norm': '0.1996', 'learning_rate': '3.007e-05', 'entropy': '0.04685', 'mean_token_accuracy': '0.9333', 'num_tokens': '1.014e+05', 'epoch': '0.8628'}"
+  ],
+  "benchmark_evaluation": {
+    "n": 184,
+    "order_preserved_in_distil_predictions": true,
+    "binary_exact_correct": 107,
+    "binary_accuracy_pct": 58.15,
+    "distil_row_binary_sum": 107.0,
+    "valid_label_format": 184,
+    "valid_label_format_pct": 100.0,
+    "in_scope_n": 123,
+    "in_scope_correct": 48,
+    "in_scope_acc_pct": 39.02,
+    "in_scope_false_oos": 32,
+    "oos_n": 61,
+    "oos_tp": 59,
+    "oos_recall_pct": 96.72,
+    "oos_precision_pct": 64.84,
+    "oos_f1_pct": 77.63,
+    "bare_duration_caught": 22,
+    "bare_duration_oos_recall": "22/22",
+    "bare_duration_oos_recall_pct": 100.0,
+    "low_predicted_high": 0,
+    "predicted_distribution": {
+      "medium": 55,
+      "high": 31,
+      "out_of_scope": 91,
+      "low": 7
+    },
+    "confusion_matrix": {
+      "out_of_scope": {
+        "out_of_scope": 59,
+        "medium": 1,
+        "low": 1
+      },
+      "low": {
+        "medium": 20,
+        "out_of_scope": 17,
+        "low": 6
+      },
+      "medium": {
+        "high": 6,
+        "out_of_scope": 9,
+        "medium": 17
+      },
+      "high": {
+        "medium": 17,
+        "high": 25,
+        "out_of_scope": 6
+      }
+    },
+    "paired_vs_local_untrained_base": {
+      "base_correct": 138,
+      "cloud_correct": 107,
+      "net_delta": -31,
+      "labels_changed_count": 96,
+      "gains_count": 31,
+      "losses_count": 62,
+      "mcnemar_two_sided_p": 0.001713,
+      "gain_transitions": {
+        "out_of_scope: low->out_of_scope": 11,
+        "out_of_scope: high->out_of_scope": 10,
+        "medium: low->medium": 6,
+        "out_of_scope: medium->out_of_scope": 2,
+        "medium: high->medium": 2
+      },
+      "loss_transitions": {
+        "high: high->medium": 14,
+        "low: low->medium": 15,
+        "low: low->out_of_scope": 17,
+        "medium: medium->high": 4,
+        "high: high->out_of_scope": 6,
+        "medium: medium->out_of_scope": 6
+      }
+    },
+    "paired_vs_local_4block_lora": {
+      "local_lora_correct": 129,
+      "cloud_correct": 107,
+      "net_delta": -22,
+      "gains_count": 29,
+      "losses_count": 51,
+      "mcnemar_two_sided_p": 0.018316
+    },
+    "decision_gate": {
+      "beat_138_of_184_overall": false,
+      "catch_some_of_22_bare_durations": true,
+      "preserve_at_least_102_of_123_in_scope": false,
+      "zero_low_to_high_false_optimism": true,
+      "all_passed": false
+    }
+  }
+}

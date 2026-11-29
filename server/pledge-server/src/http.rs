@@ -1,16 +1,18 @@
 use axum::{
     Json, Router,
     body::Bytes,
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::{HeaderMap, StatusCode, header::AUTHORIZATION},
     response::{IntoResponse, Response},
     routing::{get, post},
 };
 use chrono::Utc;
 use pledge_domain::{
-    ActivityChannel, ActivityDirection, ActivityEvent, DisplayName, Forecast, LearningTrace,
-    MonitorSnapshot, OrgId, OrgName, OrgView, Organisation, PhoneNumber, ProposalText,
-    ProviderMessageId, User,
+    ActivityChannel, ActivityDirection, ActivityEvent, DisplayName, Forecast,
+    LearningDatasetBundle, LearningTrace, LookaheadHorizon, MonitorSnapshot,
+    MorningBriefBatchReceipt, OrgId, OrgName, OrgView, Organisation, OtpCode, PhoneNumber,
+    ProposalText, ProviderMessageId, ReminderBatchReceipt, TwoFactorChallenge,
+    TwoFactorVerifyResult, User,
 };
 use pledge_transport::{VonageInboundWebhook, VonageStatusWebhook, verify_vonage_webhook_jwt};
 use serde::{Deserialize, Serialize};
@@ -44,11 +46,20 @@ pub fn router_with_webhook_secret(
         .route("/webhooks/vonage/inbound", post(vonage_inbound))
         .route("/webhooks/vonage/status", post(vonage_status))
         .route("/api/v1/forecast", post(direct_forecast))
+        .route("/api/v1/draft-feasibility", post(draft_feasibility))
         .route("/api/v1/chat", post(cli_chat))
         .route("/api/v1/monitor", get(get_monitor))
         .route("/api/v1/traces", get(export_traces))
+        .route("/api/v1/learning-dataset", get(export_learning_dataset))
         .route("/api/v1/orgs", post(create_org))
         .route("/api/v1/orgs/{org_id}/view", get(get_org_view))
+        .route(
+            "/api/v1/orgs/{org_id}/morning-brief",
+            post(dispatch_morning_brief),
+        )
+        .route("/api/v1/orgs/{org_id}/reminders", post(dispatch_reminders))
+        .route("/api/v1/orgs/{org_id}/2fa/start", post(start_org_2fa))
+        .route("/api/v1/orgs/{org_id}/2fa/verify", post(verify_org_2fa))
         .route(
             "/api/v1/orgs/{org_id}/users",
             post(enroll_org_user).get(list_org_users),
@@ -183,11 +194,73 @@ async fn direct_forecast(
     Ok(Json(forecast))
 }
 
+async fn draft_feasibility(
+    State(state): State<HttpState>,
+    Json(req): Json<DirectForecastRequest>,
+) -> Result<Json<Forecast>, HttpError> {
+    let phone = match req.phone {
+        Some(raw) => {
+            Some(PhoneNumber::parse(&raw).map_err(|e| HttpError::BadRequest(e.to_string()))?)
+        }
+        None => None,
+    };
+    let proposal =
+        ProposalText::parse(&req.proposal).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let forecast = state
+        .service
+        .assess_draft_feasibility(phone.as_ref(), &proposal)
+        .await?;
+    Ok(Json(forecast))
+}
+
 async fn export_traces(
     State(state): State<HttpState>,
 ) -> Result<Json<Vec<LearningTrace>>, HttpError> {
     let traces = state.service.export_learning_traces().await?;
     Ok(Json(traces))
+}
+
+async fn export_learning_dataset(
+    State(state): State<HttpState>,
+) -> Result<Json<LearningDatasetBundle>, HttpError> {
+    let bundle = state.service.export_learning_bundle().await?;
+    Ok(Json(bundle))
+}
+
+#[derive(Deserialize, Default)]
+struct ReminderDispatchRequest {
+    horizon_days: Option<u8>,
+}
+
+async fn dispatch_morning_brief(
+    State(state): State<HttpState>,
+    Path(raw_org_id): Path<String>,
+) -> Result<Json<MorningBriefBatchReceipt>, HttpError> {
+    let org_id = OrgId::parse(&raw_org_id).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let receipt = state
+        .service
+        .dispatch_org_morning_brief(&org_id, Utc::now())
+        .await?;
+    Ok(Json(receipt))
+}
+
+async fn dispatch_reminders(
+    State(state): State<HttpState>,
+    Path(raw_org_id): Path<String>,
+    body: Option<Json<ReminderDispatchRequest>>,
+) -> Result<Json<ReminderBatchReceipt>, HttpError> {
+    let org_id = OrgId::parse(&raw_org_id).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let horizon = match body.and_then(|b| b.horizon_days) {
+        Some(days) => {
+            LookaheadHorizon::from_days(days).map_err(|e| HttpError::BadRequest(e.to_string()))?
+        }
+        None => LookaheadHorizon::TWO_DAYS,
+    };
+    let receipt = state
+        .service
+        .dispatch_due_soon_reminders(&org_id, horizon, Utc::now())
+        .await?;
+    Ok(Json(receipt))
 }
 
 #[derive(Deserialize)]
@@ -268,11 +341,22 @@ async fn list_org_users(
     Ok(Json(users))
 }
 
+#[derive(Deserialize, Default)]
+struct OrgViewQuery {
+    phone: Option<String>,
+}
+
 async fn get_org_view(
     State(state): State<HttpState>,
     Path(raw_org_id): Path<String>,
+    Query(query): Query<OrgViewQuery>,
 ) -> Result<Json<OrgView>, HttpError> {
     let org_id = OrgId::parse(&raw_org_id).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    if let Some(raw_phone) = query.phone.as_deref() {
+        let phone =
+            PhoneNumber::parse(raw_phone).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+        state.service.verify_member_access(&org_id, &phone).await?;
+    }
     let view = state
         .service
         .org_view(&org_id)
@@ -281,16 +365,71 @@ async fn get_org_view(
     Ok(Json(view))
 }
 
+#[derive(Deserialize)]
+struct TwoFactorStartRequest {
+    phone: String,
+    display_name: String,
+}
+
+async fn start_org_2fa(
+    State(state): State<HttpState>,
+    Path(raw_org_id): Path<String>,
+    Json(req): Json<TwoFactorStartRequest>,
+) -> Result<(StatusCode, Json<TwoFactorChallenge>), HttpError> {
+    let org_id = OrgId::parse(&raw_org_id).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let phone = PhoneNumber::parse(&req.phone).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let display_name =
+        DisplayName::parse(&req.display_name).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let challenge = state
+        .service
+        .start_two_factor(&org_id, phone, display_name)
+        .await?;
+    Ok((StatusCode::ACCEPTED, Json(challenge)))
+}
+
+#[derive(Deserialize)]
+struct TwoFactorVerifyRequest {
+    phone: String,
+    code: String,
+}
+
+async fn verify_org_2fa(
+    State(state): State<HttpState>,
+    Path(raw_org_id): Path<String>,
+    Json(req): Json<TwoFactorVerifyRequest>,
+) -> Result<(StatusCode, Json<TwoFactorVerifyResult>), HttpError> {
+    let org_id = OrgId::parse(&raw_org_id).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let phone = PhoneNumber::parse(&req.phone).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let code = OtpCode::parse(&req.code).map_err(|e| HttpError::BadRequest(e.to_string()))?;
+    let result = state
+        .service
+        .verify_two_factor(Some(&org_id), &phone, &code)
+        .await?;
+    let status = if result.access_granted {
+        StatusCode::OK
+    } else {
+        StatusCode::UNAUTHORIZED
+    };
+    Ok((status, Json(result)))
+}
+
 enum HttpError {
     BadRequest(String),
     Unauthorized(String),
+    Forbidden(String),
     NotFound(String),
     Service(ServiceError),
 }
 
 impl From<ServiceError> for HttpError {
     fn from(value: ServiceError) -> Self {
-        Self::Service(value)
+        match value {
+            ServiceError::OrgNotFound(id) => Self::NotFound(format!("organisation {id} not found")),
+            ServiceError::TwoFactorRequired(phone) => Self::Forbidden(format!(
+                "2FA verification required for {phone} — complete Vonage OTP check first"
+            )),
+            other => Self::Service(other),
+        }
     }
 }
 
@@ -299,6 +438,7 @@ impl IntoResponse for HttpError {
         let (status, msg) = match self {
             Self::BadRequest(m) => (StatusCode::BAD_REQUEST, m),
             Self::Unauthorized(m) => (StatusCode::UNAUTHORIZED, m),
+            Self::Forbidden(m) => (StatusCode::FORBIDDEN, m),
             Self::NotFound(m) => (StatusCode::NOT_FOUND, m),
             Self::Service(err) => (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()),
         };

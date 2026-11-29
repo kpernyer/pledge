@@ -1,0 +1,143 @@
+{
+  "run_fingerprint": "67899d6400c455f91b09278b3691d4f6ade168603f8c5243f34cf14e5815bf78",
+  "dataset": "/Users/kpernyer/dev/macathon/model/training/benchmark/v2/test.jsonl",
+  "dataset_sha256": "85554378af0943715fe4e3b7b32b34cb42e98b8bdf503cb05dc8db73545ee42a",
+  "system_prompts_sha256": "762da9a41b7a8642ce82ec1a906085deafb3c5a36aa08b184349512fd6497d55",
+  "model": {
+    "model_path": "/private/tmp/macathon-model-Qwen3.5-4B",
+    "model_metadata_sha256": "8e35235e0e665874c9a6a303cd67198f3303d0b2d89b7793a852d871006dcfa0"
+  },
+  "adapter": null,
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 384,
+    "enable_thinking": false
+  },
+  "n": 184,
+  "usable_correct": 111,
+  "usable_accuracy_pct": 60.33,
+  "label_correct": 137,
+  "label_accuracy_pct": 74.46,
+  "schema_valid": 158,
+  "schema_valid_pct": 85.87,
+  "in_scope_n": 123,
+  "in_scope_correct": 101,
+  "in_scope_usable_correct": 101,
+  "in_scope_acc_pct": 82.11,
+  "in_scope_false_oos": 0,
+  "oos_n": 61,
+  "oos_tp": 36,
+  "oos_usable_tp": 10,
+  "oos_recall_pct": 59.02,
+  "oos_precision_pct": 100.0,
+  "oos_f1_pct": 74.23,
+  "bare_duration_oos_recall": "0/22",
+  "bare_duration_oos_recall_pct": 0.0,
+  "low_predicted_high": 0,
+  "high_empty_adjustments": "48/48",
+  "fixed_date_automated_pass": "21/29",
+  "fixed_date_automated_pass_pct": 72.41,
+  "flagged_fixed_date_rows": [
+    {
+      "row": 18,
+      "expected": "medium",
+      "predicted": "low",
+      "recommended_adjustments": [
+        "Verify vendor API integration status and obtain a signed commitment or proof of access before starting development",
+        "Secure a dedicated, non-shared resource for the 8-week duration to eliminate the risk of mid-project removal",
+        "Reduce scope to a single funnel variant or extend the deadline to 10 weeks to account for integration and testing buffers"
+      ]
+    },
+    {
+      "row": 41,
+      "expected": "low",
+      "predicted": "low",
+      "recommended_adjustments": [
+        "Request a 2-week extension or reduce scope to exclude non-critical features pending the API guide",
+        "Confirm if the 6 engineers can be dedicated 100% to this project without competing incident response duties",
+        "Define a specific milestone date for the vendor's integration guide to assess impact on the March 15 deadline"
+      ]
+    },
+    {
+      "row": 62,
+      "expected": "low",
+      "predicted": "low",
+      "recommended_adjustments": [
+        "Require vendor confirmation of hardware delivery by week 1 to validate feasibility before finalizing the migration plan",
+        "Shift from zero-downtime to a maintenance window approach with a rollback plan that has been tested in a staging environment",
+        "Reduce scope by deferring non-critical data synchronization tasks to post-migration or extending the deadline to allow for a 2-week buffer"
+      ]
+    },
+    {
+      "row": 99,
+      "expected": "low",
+      "predicted": "low",
+      "recommended_adjustments": [
+        "Request a 1-week buffer or extend the deadline to allow for API verification and quality testing",
+        "Define specific quality gates (e.g., zero critical bugs) that must be met before the fixed launch date",
+        "Confirm if the 60% allocation rate is guaranteed for the full 8 weeks or if shared capacity is subject to change"
+      ]
+    },
+    {
+      "row": 105,
+      "expected": "low",
+      "predicted": "low",
+      "recommended_adjustments": [
+        "Request a 2-week extension to allow time for API documentation review and initial integration",
+        "Reduce allocation rate from 60% to 100% to dedicate full headcount to the critical path",
+        "Define a phased delivery milestone (e.g., API integration complete by Week 3) to enable early risk mitigation"
+      ]
+    },
+    {
+      "row": 119,
+      "expected": "medium",
+      "predicted": "medium",
+      "recommended_adjustments": [
+        "Reduce allocation to 80% by deferring the payments API integration to a post-launch sprint",
+        "Extend the deadline by 2 weeks to provide adequate buffer for cross-platform testing and regression",
+        "Mandate a dedicated 2-week sprint solely for regression testing before the hard launch"
+      ]
+    },
+    {
+      "row": 125,
+      "expected": "low",
+      "predicted": "low",
+      "recommended_adjustments": [
+        "Require explicit written confirmation of third-party API certification status before finalizing the June 30 deadline",
+        "Shift from fixed-date delivery to a fixed-scope milestone with a conditional extension clause if API certification is not verified by May 15",
+        "Mandate a mandatory QA gate prior to the June 30 delivery date, removing the option to skip tests"
+      ]
+    },
+    {
+      "row": 131,
+      "expected": "low",
+      "predicted": "low",
+      "recommended_adjustments": [
+        "Define specific quality acceptance criteria and mandatory testing steps (e.g., load testing) before the fixed deadline to prevent scope cutting",
+        "Establish a mandatory escalation trigger if the prototype is not ready by week 3 to allow for immediate scope reduction or deadline renegotiation with the customer",
+        "Allocate dedicated capacity for this sprint to prevent competing workload from causing delays"
+      ]
+    }
+  ],
+  "confusion_matrix": {
+    "out_of_scope": {
+      "out_of_scope": 36,
+      "low": 12,
+      "medium": 5,
+      "high": 8
+    },
+    "low": {
+      "low": 36,
+      "medium": 7
+    },
+    "medium": {
+      "medium": 26,
+      "low": 5,
+      "high": 1
+    },
+    "high": {
+      "high": 39,
+      "medium": 9
+    }
+  }
+}

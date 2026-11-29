@@ -1,0 +1,91 @@
+{
+  "slm_id": "a4f81ee9-fbfe-486b-b192-97a70146321f",
+  "subset": "32 longest D5 cases selected for the capacity check",
+  "d5_rows_one_based": [
+    117,
+    49,
+    99,
+    119,
+    62,
+    74,
+    55,
+    57,
+    89,
+    145,
+    105,
+    41,
+    81,
+    87,
+    134,
+    158,
+    53,
+    31,
+    163,
+    103,
+    136,
+    107,
+    51,
+    165,
+    156,
+    69,
+    59,
+    175,
+    125,
+    72,
+    64,
+    85
+  ],
+  "label_counts": {
+    "low": 25,
+    "medium": 4,
+    "out_of_scope": 3
+  },
+  "scores": {
+    "heuristic": {
+      "correct": 25,
+      "clarification_correct": 0,
+      "accepted_band_correct": 25
+    },
+    "local-base-saved": {
+      "correct": 25,
+      "clarification_correct": 0,
+      "accepted_band_correct": 25
+    },
+    "gemini": {
+      "correct": 27,
+      "clarification_correct": 0,
+      "accepted_band_correct": 27
+    },
+    "jev": {
+      "correct": 17,
+      "clarification_correct": 3,
+      "accepted_band_correct": 14
+    },
+    "eevo-sys1": {
+      "correct": 25,
+      "clarification_correct": 3,
+      "accepted_band_correct": 22
+    },
+    "eevo-cb": {
+      "correct": 28,
+      "clarification_correct": 2,
+      "accepted_band_correct": 26
+    },
+    "local-300": {
+      "correct": 25,
+      "clarification_correct": 0,
+      "accepted_band_correct": 25
+    },
+    "cloud-300": {
+      "correct": 25,
+      "clarification_correct": 0,
+      "accepted_band_correct": 25
+    },
+    "cloud-128": {
+      "correct": 26,
+      "clarification_correct": 0,
+      "accepted_band_correct": 26
+    }
+  },
+  "cloud_128_schema_valid": 31
+}

@@ -32,4 +32,4 @@ timeline:
 - [[Workspace Overview]]
 - [[Hackathon Board]]
 - Model training & eval: `model/training/`, `model/data/`, `model/eval/EVALUATION.md`
-- Pitch script: `docs/PITCH.md`
+- Demo & challenge hub: `DEMO/README.md`, `DEMO/PITCH.md`, `DEMO/CHALLENGES.md`

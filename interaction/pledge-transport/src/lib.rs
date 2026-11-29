@@ -2,13 +2,16 @@ pub mod stdout;
 pub mod vonage;
 
 use async_trait::async_trait;
-use pledge_domain::{HttpStatusCode, PhoneNumber, PrimitiveError, ProviderMessageId, SmsBody};
+use pledge_domain::{
+    HttpStatusCode, OtpCode, PhoneNumber, PrimitiveError, ProviderMessageId, SmsBody,
+    VerifyRequestId,
+};
 use thiserror::Error;
 
 pub use stdout::StdoutTransport;
 pub use vonage::{
     VonageAuth, VonageChannel, VonageConfig, VonageInboundWebhook, VonageMessagesClient,
-    VonageStatusWebhook, verify_vonage_webhook_jwt,
+    VonageStatusWebhook, VonageVerifyV2Client, VonageVerifyV2Config, verify_vonage_webhook_jwt,
 };
 
 #[derive(Debug, Error)]
@@ -48,4 +51,20 @@ pub trait Transport: Send + Sync {
     fn transport_name(&self) -> &'static str;
 
     async fn send(&self, msg: OutboundMessage) -> Result<MessageReceipt, TransportError>;
+}
+
+/// Provider-backed two-factor authentication (2FA) verifier (e.g. Vonage Verify v2 API).
+#[async_trait]
+pub trait TwoFactorVerifier: Send + Sync {
+    /// Initiates a 2FA verification workflow for `to` and returns the provider `VerifyRequestId`.
+    async fn start_verification(&self, to: &PhoneNumber)
+    -> Result<VerifyRequestId, TransportError>;
+
+    /// Checks a user-submitted 6-digit `OtpCode` against `request_id`.
+    /// Returns `Ok(true)` if verified, `Ok(false)` if wrong/expired, or `Err` on upstream failure.
+    async fn check_code(
+        &self,
+        request_id: &VerifyRequestId,
+        code: &OtpCode,
+    ) -> Result<bool, TransportError>;
 }

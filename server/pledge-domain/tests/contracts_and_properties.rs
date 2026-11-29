@@ -270,6 +270,154 @@ fn command_parse_supports_propose_and_steer_choices_and_rejects_out_of_range() {
         Command::parse("JOIN ORG-ACME Hans"),
         Command::JoinOrg { .. }
     ));
+
+    // Open-world queries parse as Command::AskWorld without colliding with Status or Proposals
+    for world_q in [
+        "Find information about IKEA",
+        "what is the capital of Botswna",
+        "What is the capital of Botswana?",
+        "Search for German public holidays 2026",
+        "Who is the prime minister of Sweden?",
+    ] {
+        assert!(
+            matches!(Command::parse(world_q), Command::AskWorld(_)),
+            "expected AskWorld for {world_q:?}, got {:?}",
+            Command::parse(world_q)
+        );
+    }
+
+    // 2FA OTP commands parse cleanly while adjustment choices 1..=3 remain ApplyAdjustment
+    assert!(matches!(
+        Command::parse("VERIFY 482910"),
+        Command::VerifyOtp { .. }
+    ));
+    assert!(matches!(
+        Command::parse("482910"),
+        Command::VerifyOtp { .. }
+    ));
+    assert!(matches!(Command::parse("1"), Command::ApplyAdjustment(_)));
+}
+
+#[test]
+fn two_factor_and_search_query_primitives_enforce_strict_bounds() {
+    use pledge_domain::{
+        OtpAttemptBudget, OtpCode, SearchQuery, VerificationWindow, VerifyRequestId,
+    };
+
+    // Positive OTP + constant-time verification
+    let generated = OtpCode::generate();
+    assert_eq!(generated.as_str().len(), 6);
+    let code = OtpCode::parse(" 049281 ").unwrap();
+    assert_eq!(code.as_str(), "049281");
+    assert!(code.verify_constant_time(&OtpCode::parse("049281").unwrap()));
+    assert!(!code.verify_constant_time(&OtpCode::parse("049282").unwrap()));
+
+    // Negative OTP cases
+    for invalid in ["", "12345", "1234567", "12345a", "abcdef"] {
+        assert!(OtpCode::parse(invalid).is_err(), "expected err: {invalid}");
+    }
+
+    // Attempt budget exhaustion
+    assert!(OtpAttemptBudget::new(0).is_err());
+    assert!(OtpAttemptBudget::new(4).is_err());
+    let mut budget = OtpAttemptBudget::INITIAL;
+    assert_eq!(budget.remaining(), 3);
+    assert!(budget.consume_one());
+    assert!(budget.consume_one());
+    assert!(budget.consume_one());
+    assert!(budget.is_exhausted());
+    assert!(!budget.consume_one());
+
+    // Named VerificationWindow interval rejects inverted or zero-duration bounds
+    let now = Utc::now();
+    assert!(VerificationWindow::new(now, now).is_err());
+    assert!(VerificationWindow::new(now, now - chrono::Duration::seconds(1)).is_err());
+    let valid_win = VerificationWindow::five_minutes_from(now);
+    assert!(valid_win.is_active_at(now));
+    assert!(!valid_win.is_active_at(now + chrono::Duration::minutes(6)));
+
+    // VerifyRequestId & SearchQuery negative bounds
+    assert!(VerifyRequestId::parse("   ").is_err());
+    assert!(VerifyRequestId::generate().as_str().starts_with("vrf-"));
+    assert!(SearchQuery::parse("").is_err());
+    assert!(SearchQuery::parse(&"x".repeat(401)).is_err());
+    assert!(SearchQuery::parse(&"x".repeat(400)).is_ok());
+}
+
+#[test]
+fn thread_recency_stays_brief_within_90s_and_anchors_in_regards_to_after_pause() {
+    use chrono::Duration;
+    use pledge_domain::{RECENT_TURN_WINDOW_SECS, SmsBody, ThreadRecency};
+
+    let now = Utc::now();
+    let draft = ProposalText::parse("Send the Acme pricing deck. By Monday").unwrap();
+    let robotic = SmsBody::parse(
+        "Could you please confirm who owns this task and what specific deliverable we can observe by Monday?",
+    )
+    .unwrap();
+
+    // 1 second ago (< 90s): do NOT prefix "In regards to", DO scrub rubric jargon & "this task"
+    let immediate =
+        ThreadRecency::from_previous_turn(Some(now - Duration::seconds(1)), now, &draft);
+    assert_eq!(immediate, ThreadRecency::Immediate);
+    let fast_reply = immediate.anchor_reply(robotic.clone(), &draft);
+    assert!(!fast_reply.as_str().starts_with("In regards to"));
+    assert!(!fast_reply.as_str().contains("deliverable we can observe"));
+    assert!(!fast_reply.as_str().contains("this task"));
+    assert!(
+        fast_reply
+            .as_str()
+            .contains("\"Send the Acme pricing deck\"")
+    );
+    assert!(fast_reply.as_str().contains("concrete result"));
+
+    // 3 hours later (>= 90s): explicitly anchor with `In regards to "..."` instead of bare `this`
+    let returning = ThreadRecency::from_previous_turn(Some(now - Duration::hours(3)), now, &draft);
+    assert!(matches!(returning, ThreadRecency::Returning { .. }));
+    let offer_sms =
+        SmsBody::parse("Can I put you down to do this by Mon Nov 30? Say yes or change the date.")
+            .unwrap();
+    let anchored_offer = returning.anchor_reply(offer_sms, &draft);
+    assert!(
+        anchored_offer
+            .as_str()
+            .starts_with("In regards to \"Send the Acme pricing deck\" — can I put you down"),
+        "got: {anchored_offer}"
+    );
+    assert!(!anchored_offer.as_str().contains("do this"));
+
+    // Exact boundary check at RECENT_TURN_WINDOW_SECS (90s)
+    assert_eq!(
+        ThreadRecency::from_previous_turn(
+            Some(now - Duration::seconds(RECENT_TURN_WINDOW_SECS - 1)),
+            now,
+            &draft,
+        ),
+        ThreadRecency::Immediate
+    );
+    assert!(matches!(
+        ThreadRecency::from_previous_turn(
+            Some(now - Duration::seconds(RECENT_TURN_WINDOW_SECS)),
+            now,
+            &draft,
+        ),
+        ThreadRecency::Returning { .. }
+    ));
+
+    // Bare pronoun/timing draft ("Do this by Monday") never echoes meaningless "who owns this task"
+    let bare = ProposalText::parse("Do this by Monday").unwrap();
+    let bare_scrubbed = ThreadRecency::Immediate.anchor_reply(robotic, &bare);
+    assert!(!bare_scrubbed.as_str().contains("this task"));
+    assert!(
+        !bare_scrubbed
+            .as_str()
+            .contains("deliverable we can observe")
+    );
+    assert!(
+        bare_scrubbed
+            .as_str()
+            .contains("what needs to get done and who's taking it on")
+    );
 }
 
 #[test]
@@ -307,25 +455,93 @@ fn format_sms_uses_natural_language_with_no_internal_jargon() {
 }
 
 #[test]
+fn fixed_deadline_guardrail_strips_all_six_baseline_leaks_and_keeps_valid_advice() {
+    let rigid_prop = ProposalText::parse(
+        "Kenneth will submit the compliance filing by March 21 (fixed regulatory portal closes).",
+    )
+    .unwrap();
+    let flexible_prop =
+        ProposalText::parse("Kenneth will send the internal draft by Friday.").unwrap();
+
+    // All 6 real violations observed on Base Qwen3.5-4B (`test-v2` rows 10, 35, 49, 69, 77, 134)
+    let leaks = [
+        "Extend the fixed deadline to June 26",
+        "Negotiate with stakeholders to extend the fixed deadline by 2 weeks",
+        "Request an extension or renegotiation of the vendor contract end date",
+        "Extend the deadline to 14 weeks to accommodate buffer",
+        "Negotiate a minor timeline extension with the sponsor",
+        "Extend the deadline to May 15",
+    ];
+    for leak in leaks {
+        let fc = Forecast::new(
+            Likelihood::Low,
+            RiskList::new(vec![RiskDriver::parse("Zero schedule buffer").unwrap()]).unwrap(),
+            vec![
+                Adjustment::parse(leak).unwrap(),
+                Adjustment::parse("Ask the vendor for early sandbox access ahead of the cutoff")
+                    .unwrap(),
+            ],
+        )
+        .unwrap()
+        .enforce_fixed_deadline_constraints(&rigid_prop);
+
+        assert_eq!(
+            fc.recommended_adjustments(),
+            &[
+                Adjustment::parse("Ask the vendor for early sandbox access ahead of the cutoff")
+                    .unwrap()
+            ],
+            "expected leak {leak:?} to be stripped while preserving valid early-access adjustment"
+        );
+    }
+
+    // If ONLY a date-moving adjustment was returned on a rigid proposal, substitute safe fallback
+    let only_leak = Forecast::new(
+        Likelihood::Medium,
+        RiskList::new(vec![RiskDriver::parse("Tight review window").unwrap()]).unwrap(),
+        vec![Adjustment::parse("Request an extended submission window").unwrap()],
+    )
+    .unwrap()
+    .enforce_fixed_deadline_constraints(&rigid_prop);
+    assert_eq!(only_leak.recommended_adjustments().len(), 1);
+    assert!(
+        only_leak.recommended_adjustments()[0]
+            .as_str()
+            .contains("Keep the fixed deadline")
+    );
+
+    // Non-rigid proposals keep timeline-negotiation suggestions untouched
+    let flex_fc = Forecast::new(
+        Likelihood::Medium,
+        RiskList::new(vec![RiskDriver::parse("Tight review window").unwrap()]).unwrap(),
+        vec![Adjustment::parse("Extend the deadline to next Tuesday").unwrap()],
+    )
+    .unwrap()
+    .enforce_fixed_deadline_constraints(&flexible_prop);
+    assert_eq!(
+        flex_fc.recommended_adjustments()[0].as_str(),
+        "Extend the deadline to next Tuesday"
+    );
+}
+
+#[test]
 fn dialog_context_suggests_owners_dates_and_counterparty_ok_default() {
     // Negative primitive checks
     assert!(OwnerName::parse("   ").is_err());
     assert!(CounterpartyName::parse("").is_err());
 
     let phone = PhoneNumber::parse("+46701234567").unwrap();
-    let history = vec![CommitmentRecord {
-        id: CommitmentId::parse("C-0001").unwrap(),
-        org_id: None,
-        owner_phone: phone,
-        responsible: Some(OwnerName::parse("Hans").unwrap()),
-        counterparty: None,
-        logged_by: None,
-        proposal: ProposalText::parse("Hans will send the onboarding pack by Friday.").unwrap(),
-        predicted_likelihood: Likelihood::High,
-        created_at: Utc::now(),
-        observed_at: Some(Utc::now()),
-        outcome: OutcomeStatus::DeliveredOnTime,
-    }];
+    let mut h_rec = CommitmentRecord::new_open(
+        CommitmentId::parse("C-0001").unwrap(),
+        phone,
+        ProposalText::parse("Hans will send the onboarding pack by Friday.").unwrap(),
+        Likelihood::High,
+        Utc::now(),
+    );
+    h_rec.responsible = Some(OwnerName::parse("Hans").unwrap());
+    h_rec.observed_at = Some(Utc::now());
+    h_rec.outcome = OutcomeStatus::DeliveredOnTime;
+    let history = vec![h_rec];
 
     let owners = DialogContext::extract_recent_owners(&history, 2);
     assert_eq!(owners, vec![OwnerName::parse("Hans").unwrap()]);
@@ -378,14 +594,115 @@ fn dialog_context_suggests_owners_dates_and_counterparty_ok_default() {
         suggested_dates: dates,
         counterparty: Some(party),
         applied_adjustment: None,
+        recency: pledge_domain::ThreadRecency::Immediate,
     };
     let sms = ctx.compose_fallback();
-    assert!(sms.as_str().contains("Oslo Bank confirms OK"));
+    assert!(!sms.as_str().contains("confirms OK"));
     assert!(sms.as_str().contains("you, Hans, or someone else"));
     assert!(
         sms.as_str()
             .contains("Monday (Nov 30), Friday (Dec 4), or another date")
     );
+}
+
+#[test]
+fn acceptance_gate_rejects_ordinary_requests_and_negations_and_accepts_undertakings() {
+    use pledge_domain::AcceptanceEvidence;
+
+    // Counterexample 1: ordinary unanswered request with no assignment tag or hedge phrase
+    let bare_req = ProposalText::parse("Can you send the quote by Friday?").unwrap();
+    assert!(!AcceptanceEvidence::evaluate(&bare_req).is_confirmed());
+
+    // Imperative / ownerless draft also stays unconfirmed
+    let imperative = ProposalText::parse("Send the revised pricing quote by Friday.").unwrap();
+    assert!(!AcceptanceEvidence::evaluate(&imperative).is_confirmed());
+
+    // Counterexample 2: negated substring ("accepted" preceded by "not")
+    let negated = ProposalText::parse(
+        "Owner: Ravi has not accepted the task of sending the quote by Friday.",
+    )
+    .unwrap();
+    assert!(!AcceptanceEvidence::evaluate(&negated).is_confirmed());
+
+    // Infinitive "ask Ravi to confirm" must NOT count as positive confirmation
+    let infinitive =
+        ProposalText::parse("Ask Ravi to confirm sending the quote by Friday.").unwrap();
+    assert!(!AcceptanceEvidence::evaluate(&infinitive).is_confirmed());
+
+    // Positive undertaking (both typographic ’ and ASCII ') passes
+    for accepted in [
+        "I’ll send the quote by Friday.",
+        "I'll send the quote by Friday.",
+        "Kenneth will send the quote by Friday.",
+        "Owner: Ravi. Ravi confirmed he agreed to send the quote by Friday.",
+    ] {
+        let p = ProposalText::parse(accepted).unwrap();
+        assert!(
+            AcceptanceEvidence::evaluate(&p).is_confirmed(),
+            "expected Confirmed for {accepted:?}"
+        );
+    }
+}
+
+#[test]
+fn draft_offer_date_override_preserves_self_ownership_and_rejects_non_date_replies() {
+    use chrono::NaiveDate;
+    use pledge_domain::{AcceptanceEvidence, DraftOffer};
+
+    let draft = ProposalText::parse("Email the quote to Acme").unwrap();
+    let monday = NaiveDate::from_ymd_opt(2026, 11, 30).unwrap();
+    let offer = DraftOffer::SelfAndDate(monday);
+
+    // Positive: bare date overrides keep self-ownership and produce a confirmed undertaking
+    for valid_override in [
+        "Thursday",
+        "by Thursday",
+        "Make it Thursday",
+        "Change it to Friday, Dec 4",
+        "Tomorrow at 5pm",
+        "2026-12-03",
+        "12/04",
+        "in 3 days",
+        "2 weeks from today",
+    ] {
+        let reply = ProposalText::parse(valid_override).unwrap();
+        let merged = offer
+            .apply_date_override(&draft, &reply)
+            .unwrap()
+            .unwrap_or_else(|| panic!("expected date override to apply for {valid_override:?}"));
+        assert!(
+            AcceptanceEvidence::evaluate(&merged).is_confirmed(),
+            "merged draft should carry confirmed self-ownership for {valid_override:?}: {merged}"
+        );
+    }
+
+    // Negative: teammates, hedges, negations, questions, bare durations, and vague timing must NOT
+    // silently fabricate self-ownership
+    for non_override in [
+        "Hans",
+        "Hans by Thursday",
+        "Sara on Friday",
+        "Owner: Ravi by Thursday",
+        "Maybe Thursday",
+        "I'll try Thursday",
+        "Not Thursday",
+        "No",
+        "Sometime next week",
+        "Next week",
+        "Thursday, roughly",
+        "2 weeks",
+        "Takes 2 days",
+        "Estimated effort: 3 days",
+        "Thursday?",
+        "Can you do Thursday?",
+    ] {
+        let reply = ProposalText::parse(non_override).unwrap();
+        assert_eq!(
+            offer.apply_date_override(&draft, &reply).unwrap(),
+            None,
+            "expected None for non-override {non_override:?}"
+        );
+    }
 }
 
 #[test]
@@ -430,18 +747,17 @@ fn forecast_strips_markdown_fences_and_validates() {
 fn build_model_input_caps_closed_history_to_limit() {
     let phone = PhoneNumber::parse("+46701234567").unwrap();
     let records: Vec<CommitmentRecord> = (0..7)
-        .map(|i| CommitmentRecord {
-            id: CommitmentId::parse(&format!("000{i}")).unwrap(),
-            org_id: None,
-            owner_phone: phone.clone(),
-            responsible: None,
-            counterparty: None,
-            logged_by: None,
-            proposal: ProposalText::parse(&format!("Deliverable {i} by Friday")).unwrap(),
-            predicted_likelihood: Likelihood::Medium,
-            created_at: Utc::now(),
-            observed_at: Some(Utc::now()),
-            outcome: OutcomeStatus::DeliveredOnTime,
+        .map(|i| {
+            let mut r = CommitmentRecord::new_open(
+                CommitmentId::parse(&format!("000{i}")).unwrap(),
+                phone.clone(),
+                ProposalText::parse(&format!("Deliverable {i} by Friday")).unwrap(),
+                Likelihood::Medium,
+                Utc::now(),
+            );
+            r.observed_at = Some(Utc::now());
+            r.outcome = OutcomeStatus::DeliveredOnTime;
+            r
         })
         .collect();
 
@@ -449,6 +765,78 @@ fn build_model_input_caps_closed_history_to_limit() {
     let prompt = build_model_input(&proposal, &records, HistoryLimit::new(3).unwrap());
     assert!(prompt.as_str().contains("3. ["));
     assert!(!prompt.as_str().contains("4. ["));
+}
+
+#[test]
+fn due_date_extraction_and_renegotiated_learning_trace_nuances() {
+    use chrono::NaiveDate;
+    use pledge_domain::{
+        CheckInId, FeedbackId, LookaheadHorizon, RevisionId, RevisionIndex, ThreadId,
+        extract_due_date,
+    };
+
+    let sun = NaiveDate::from_ymd_opt(2026, 11, 29).unwrap();
+
+    // Target-vs-promise window (`scope.md`): "aiming for Tuesday, count on Friday" -> Friday wins!
+    let target_vs_promise = ProposalText::parse(
+        "Kenneth will send the deck, aiming for Tuesday, you can count on it by Friday.",
+    )
+    .unwrap();
+    assert_eq!(
+        extract_due_date(&target_vs_promise, sun),
+        NaiveDate::from_ymd_opt(2026, 12, 4)
+    );
+
+    // Unanchored effort/duration phrases NEVER fabricate a calendar date
+    for bare in [
+        "Migrate the warehouse. Duration: 6 weeks.",
+        "Build the API module. Estimated effort: 3 weeks.",
+        "The quote takes 2 days.",
+    ] {
+        let p = ProposalText::parse(bare).unwrap();
+        assert_eq!(
+            extract_due_date(&p, sun),
+            None,
+            "expected None for {bare:?}"
+        );
+    }
+
+    // Negative bounds on LookaheadHorizon, RevisionIndex, and prefixed IDs
+    assert!(LookaheadHorizon::from_days(0).is_err());
+    assert!(LookaheadHorizon::from_days(15).is_err());
+    assert_eq!(LookaheadHorizon::from_days(2).unwrap().days(), 2);
+    assert!(RevisionIndex::new(101).is_err());
+    assert!(ThreadId::parse("THR-").is_err());
+    assert!(RevisionId::parse("REV-bad!").is_err());
+    assert!(FeedbackId::parse("").is_err());
+    assert!(CheckInId::parse("   ").is_err());
+
+    // Renegotiated commitment nuance: delivered on revised date != delivered on original deadline
+    let phone = PhoneNumber::parse("+46701234567").unwrap();
+    let mut renegotiated = CommitmentRecord::new_open(
+        CommitmentId::parse("C-REN1").unwrap(),
+        phone.clone(),
+        ProposalText::parse("Kenneth will send the quote by Friday.").unwrap(),
+        Likelihood::Medium,
+        Utc::now(),
+    );
+    renegotiated.renegotiation_count = 1;
+    renegotiated.observed_at = Some(Utc::now());
+    renegotiated.outcome = OutcomeStatus::DeliveredOnTime;
+
+    let trace = renegotiated.to_learning_trace().unwrap();
+    assert!(!trace.delivered_as_promised);
+    assert!(trace.delivered_after_renegotiation);
+
+    // Open commitment returns None (unanswered follow-up stays unknown)
+    let open = CommitmentRecord::new_open(
+        CommitmentId::parse("C-OPEN").unwrap(),
+        phone,
+        ProposalText::parse("Kenneth will send the quote by Friday.").unwrap(),
+        Likelihood::High,
+        Utc::now(),
+    );
+    assert!(open.to_learning_trace().is_none());
 }
 
 // ---------------------------------------------------------------------------
@@ -549,5 +937,120 @@ proptest! {
     #[test]
     fn command_parse_is_total_on_arbitrary_utf8(input in ".*") {
         let _cmd = Command::parse(&input);
+    }
+
+    #[test]
+    fn acceptance_evidence_is_total_and_clarification_forecast_is_schema_valid(
+        raw in "[a-zA-Z0-9 .,;:!?'-]{1,240}"
+    ) {
+        if let Ok(prop) = ProposalText::parse(&raw) {
+            let ev = pledge_domain::AcceptanceEvidence::evaluate(&prop);
+            if ev.is_confirmed() {
+                prop_assert!(ev.to_clarification_forecast().is_none());
+            } else {
+                let clarify = ev.to_clarification_forecast().unwrap();
+                prop_assert_eq!(clarify.success_likelihood(), Likelihood::OutOfScope);
+                prop_assert!(!clarify.primary_risks().is_empty());
+                prop_assert!(!clarify.recommended_adjustments().is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn draft_offer_apply_date_override_is_total_on_arbitrary_utf8(
+        raw in ".*"
+    ) {
+        let draft = ProposalText::parse("Email the quote to Acme").unwrap();
+        let monday = chrono::NaiveDate::from_ymd_opt(2026, 11, 30).unwrap();
+        let offer = pledge_domain::DraftOffer::SelfAndDate(monday);
+        if let Ok(followup) = ProposalText::parse(&raw) {
+            let res = offer.apply_date_override(&draft, &followup);
+            if let Ok(Some(merged)) = res {
+                prop_assert!(pledge_domain::AcceptanceEvidence::evaluate(&merged).is_confirmed());
+            }
+        }
+    }
+
+    #[test]
+    fn otp_code_and_verification_window_invariants_hold(
+        n in 0_u32..1_000_000,
+        other in 0_u32..1_000_000,
+        delta_secs in -600_i64..600_i64,
+    ) {
+        let a = pledge_domain::OtpCode::parse(&format!("{n:06}")).unwrap();
+        let b = pledge_domain::OtpCode::parse(&format!("{other:06}")).unwrap();
+        prop_assert_eq!(a.verify_constant_time(&b), n == other);
+
+        let issued = Utc::now();
+        let expires = issued + chrono::Duration::seconds(delta_secs);
+        let win = pledge_domain::VerificationWindow::new(issued, expires);
+        if delta_secs > 0 {
+            let w = win.unwrap();
+            prop_assert!(w.expires_at() > w.issued_at());
+            prop_assert!(w.is_active_at(issued));
+        } else {
+            prop_assert!(win.is_err());
+        }
+    }
+
+    #[test]
+    fn search_query_enforces_tavily_length_bound(raw in "[a-zA-Z0-9 ?]{0,450}") {
+        let trimmed = raw.trim();
+        let res = pledge_domain::SearchQuery::parse(&raw);
+        if !trimmed.is_empty() && trimmed.chars().count() <= 400 {
+            prop_assert!(res.is_ok());
+        } else {
+            prop_assert!(res.is_err());
+        }
+    }
+
+    #[test]
+    fn fixed_deadline_guardrail_preserves_forecast_schema_invariants(
+        likelihood_idx in 0_usize..4,
+        prop_raw in "[a-zA-Z0-9 .,;:()-]{5,120}",
+        adj_raw in "[a-zA-Z0-9 .,;:()-]{5,80}",
+    ) {
+        let likelihood = [
+            Likelihood::High,
+            Likelihood::Medium,
+            Likelihood::Low,
+            Likelihood::OutOfScope,
+        ][likelihood_idx];
+        if let (Ok(prop), Ok(adj)) = (ProposalText::parse(&prop_raw), Adjustment::parse(&adj_raw)) {
+            let risks = RiskList::new(vec![RiskDriver::parse("Tight window").unwrap()]).unwrap();
+            let adjs = if likelihood == Likelihood::High {
+                Vec::new()
+            } else {
+                vec![adj]
+            };
+            let fc = Forecast::new(likelihood, risks, adjs)
+                .unwrap()
+                .enforce_fixed_deadline_constraints(&prop);
+            let json = serde_json::to_string(&fc).unwrap();
+            prop_assert!(Forecast::parse_and_validate(&json).is_ok());
+        }
+    }
+
+    #[test]
+    fn thread_recency_anchor_reply_never_leaks_deliverable_jargon_and_respects_90s_cutoff(
+        elapsed_secs in 0_i64..10_800_i64,
+        raw_prop in "[a-zA-Z0-9 ]{4,80}",
+        raw_reply in "[a-zA-Z0-9 ?,.-]{4,140}",
+    ) {
+        let now = Utc::now();
+        if let (Ok(prop), Ok(sms)) = (ProposalText::parse(&raw_prop), pledge_domain::SmsBody::parse(&raw_reply)) {
+            let recency = pledge_domain::ThreadRecency::from_previous_turn(
+                Some(now - chrono::Duration::seconds(elapsed_secs)),
+                now,
+                &prop,
+            );
+            let out = recency.anchor_reply(sms, &prop);
+            prop_assert!(!out.as_str().to_ascii_lowercase().contains("deliverable we can observe"));
+            if elapsed_secs >= pledge_domain::RECENT_TURN_WINDOW_SECS {
+                let subj = DialogContext::concise_subject(&prop).to_ascii_lowercase();
+                let lower = out.as_str().to_ascii_lowercase();
+                prop_assert!(lower.starts_with("in regards to ") || lower.contains(&subj));
+            }
+        }
     }
 }

@@ -1,12 +1,13 @@
 use std::fmt;
 
-use chrono::{DateTime, Duration, Utc};
+use chrono::{DateTime, Duration, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use uuid::Uuid;
 
 use crate::{
-    CounterpartyName, DisplayName, Likelihood, OrgId, OutcomeNote, OwnerName, ProposalText,
+    CounterpartyName, DisplayName, Likelihood, ModelName, OrgId, OutcomeNote, OwnerName,
+    ProposalText, ThreadId, UserId,
 };
 
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
@@ -267,23 +268,49 @@ impl OutcomeStatus {
     }
 }
 
-/// A commitment captured in the organizational ledger, preserving the original promise
-/// and structured operational metadata (`responsible`, `counterparty`, `logged_by`)
-/// even when the local prediction model operates on fewer, de-identified features.
+/// A commitment captured in the organizational ledger, preserving the immutable original promise
+/// alongside structured personal/organisational ownership, parsed schedule windows, model provenance,
+/// and renegotiation counts so sequence nuances are never lost.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CommitmentRecord {
     pub id: CommitmentId,
     #[serde(default)]
     pub org_id: Option<OrgId>,
+    #[serde(default)]
+    pub thread_id: Option<ThreadId>,
     pub owner_phone: PhoneNumber,
+    #[serde(default)]
+    pub responsible_user_id: Option<UserId>,
+    #[serde(default)]
+    pub responsible_phone: Option<PhoneNumber>,
     #[serde(default)]
     pub responsible: Option<OwnerName>,
     #[serde(default)]
     pub counterparty: Option<CounterpartyName>,
     #[serde(default)]
     pub logged_by: Option<DisplayName>,
+    /// Immutable original accepted promise text (`AGENTS.md` §4).
     pub proposal: ProposalText,
+    /// Immutable original parsed calendar due date when accepted.
+    #[serde(default)]
+    pub initial_due_date: Option<NaiveDate>,
+    /// Current active due date used for morning briefs & reminders (updated only via explicit `EXTEND`).
+    #[serde(default)]
+    pub effective_due_date: Option<NaiveDate>,
+    /// Validated original `[promised_at, due_at]` window when a concrete due date is present.
+    #[serde(default)]
+    pub window: Option<CommitmentWindow>,
+    #[serde(default)]
+    pub has_fixed_deadline: bool,
     pub predicted_likelihood: Likelihood,
+    #[serde(default)]
+    pub model_version: Option<ModelName>,
+    /// Count of evaluated drafts superseded before locking this promise (e.g. Friday -> Monday steering).
+    #[serde(default)]
+    pub pre_commit_revisions: u16,
+    /// Count of post-commit `EXTEND` / `RESCHEDULE` renegotiations before closure.
+    #[serde(default)]
+    pub renegotiation_count: u16,
     pub created_at: DateTime<Utc>,
     pub observed_at: Option<DateTime<Utc>>,
     pub outcome: OutcomeStatus,
@@ -291,41 +318,115 @@ pub struct CommitmentRecord {
 
 /// An anonymized, labeled learning trace exported from a closed commitment
 /// for continuous calibration and local `Qwen3.5-4B` retraining via Distil.
+///
+/// Crucially distinguishes promises delivered on their **original** deadline
+/// (`delivered_as_promised == true`) from promises that required post-commit deadline
+/// renegotiation (`delivered_after_renegotiation == true`, `delivered_as_promised == false`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LearningTrace {
     pub commitment_id: CommitmentId,
     pub proposal: ProposalText,
     pub predicted_likelihood: Likelihood,
+    #[serde(default)]
+    pub model_version: Option<ModelName>,
+    #[serde(default)]
+    pub initial_due_date: Option<NaiveDate>,
+    #[serde(default)]
+    pub effective_due_date: Option<NaiveDate>,
+    #[serde(default)]
+    pub pre_commit_revisions: u16,
+    #[serde(default)]
+    pub renegotiation_count: u16,
     pub observed_outcome: OutcomeStatus,
+    /// `true` iff delivered on time against the **original** accepted promise without post-commit extension.
     pub delivered_as_promised: bool,
+    /// `true` when the owner proactively extended the deadline after committing and met the revised date.
+    #[serde(default)]
+    pub delivered_after_renegotiation: bool,
     pub created_at: DateTime<Utc>,
     pub observed_at: DateTime<Utc>,
 }
 
 impl CommitmentRecord {
-    /// Converts a closed commitment into a `LearningTrace` (returns `None` if still `Open` or `Cancelled`).
+    /// Creates a minimal open `CommitmentRecord` (convenient for unit tests and single-phone flows).
+    #[must_use]
+    pub fn new_open(
+        id: CommitmentId,
+        owner_phone: PhoneNumber,
+        proposal: ProposalText,
+        predicted_likelihood: Likelihood,
+        created_at: DateTime<Utc>,
+    ) -> Self {
+        Self {
+            id,
+            org_id: None,
+            thread_id: None,
+            owner_phone,
+            responsible_user_id: None,
+            responsible_phone: None,
+            responsible: None,
+            counterparty: None,
+            logged_by: None,
+            proposal,
+            initial_due_date: None,
+            effective_due_date: None,
+            window: None,
+            has_fixed_deadline: false,
+            predicted_likelihood,
+            model_version: None,
+            pre_commit_revisions: 0,
+            renegotiation_count: 0,
+            created_at,
+            observed_at: None,
+            outcome: OutcomeStatus::Open,
+        }
+    }
+
+    /// Phone number of the accountable owner (falls back to `owner_phone` when self-owned or solo).
+    #[must_use]
+    pub fn accountable_phone(&self) -> &PhoneNumber {
+        self.responsible_phone.as_ref().unwrap_or(&self.owner_phone)
+    }
+
+    /// Converts a closed commitment into a `LearningTrace` (returns `None` if still `Open` or `Cancelled`,
+    /// preserving unanswered follow-ups strictly as unknown).
     #[must_use]
     pub fn to_learning_trace(&self) -> Option<LearningTrace> {
         let observed_at = self.observed_at?;
         match &self.outcome {
             OutcomeStatus::Open | OutcomeStatus::Cancelled => None,
-            OutcomeStatus::DeliveredOnTime => Some(LearningTrace {
-                commitment_id: self.id.clone(),
-                proposal: self.proposal.clone(),
-                predicted_likelihood: self.predicted_likelihood,
-                observed_outcome: self.outcome.clone(),
-                delivered_as_promised: true,
-                created_at: self.created_at,
-                observed_at,
-            }),
+            OutcomeStatus::DeliveredOnTime => {
+                let was_renegotiated = self.renegotiation_count > 0;
+                Some(LearningTrace {
+                    commitment_id: self.id.clone(),
+                    proposal: self.proposal.clone(),
+                    predicted_likelihood: self.predicted_likelihood,
+                    model_version: self.model_version.clone(),
+                    initial_due_date: self.initial_due_date,
+                    effective_due_date: self.effective_due_date,
+                    pre_commit_revisions: self.pre_commit_revisions,
+                    renegotiation_count: self.renegotiation_count,
+                    observed_outcome: self.outcome.clone(),
+                    delivered_as_promised: !was_renegotiated,
+                    delivered_after_renegotiation: was_renegotiated,
+                    created_at: self.created_at,
+                    observed_at,
+                })
+            }
             OutcomeStatus::DeliveredLate { .. }
             | OutcomeStatus::DeliveredWithRework { .. }
             | OutcomeStatus::Missed { .. } => Some(LearningTrace {
                 commitment_id: self.id.clone(),
                 proposal: self.proposal.clone(),
                 predicted_likelihood: self.predicted_likelihood,
+                model_version: self.model_version.clone(),
+                initial_due_date: self.initial_due_date,
+                effective_due_date: self.effective_due_date,
+                pre_commit_revisions: self.pre_commit_revisions,
+                renegotiation_count: self.renegotiation_count,
                 observed_outcome: self.outcome.clone(),
                 delivered_as_promised: false,
+                delivered_after_renegotiation: false,
                 created_at: self.created_at,
                 observed_at,
             }),

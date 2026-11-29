@@ -1,0 +1,36 @@
+{
+  "schema_version": "v2-label-only",
+  "parent_v2_test_sha256": "f5af33e686a2582bdb31d88903bf7b6da785615fe9ac65ee0b65543bd13764d1",
+  "parent_v2_train_sha256": "a1f3e8717d236a263d5a58cced6a308d1e1ed098c597c72b9891e2c97f4fe67f",
+  "parent_v2_valid_sha256": "c1d9b35d64976daf3e8881f06a0e102b30f2e72d59cf0ca313bf62b7124ebf61",
+  "test_v2_label": {
+    "rows": 184,
+    "sha256": "c3f4fc5f0b1891ae9fc7b16bba60762fbe2b13a0375d71d6ad39c75aa55aed27",
+    "distribution": {
+      "high": 48,
+      "medium": 32,
+      "low": 43,
+      "out_of_scope": 61
+    }
+  },
+  "train_v2_label": {
+    "rows": 226,
+    "sha256": "8feccdf435184751d7d8716e607b0a6d87cdbd4745aa6b4f5eaa29eec139f960",
+    "distribution": {
+      "high": 40,
+      "medium": 57,
+      "low": 59,
+      "out_of_scope": 70
+    }
+  },
+  "valid_v2_label": {
+    "rows": 24,
+    "sha256": "e7f2752f0075d06101da1738d2d8ff6b222f1bcc542d2ecf5ad8724c312ddd10",
+    "distribution": {
+      "high": 5,
+      "medium": 5,
+      "low": 6,
+      "out_of_scope": 8
+    }
+  }
+}

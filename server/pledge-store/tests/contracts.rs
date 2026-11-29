@@ -13,19 +13,13 @@ async fn saves_and_closes_commitments_respecting_history_limit() {
     let id = CommitmentId::generate();
 
     store
-        .save_commitment(CommitmentRecord {
-            id: id.clone(),
-            org_id: None,
-            owner_phone: phone.clone(),
-            responsible: None,
-            counterparty: None,
-            logged_by: None,
-            proposal: ProposalText::parse("Send notes by Friday").unwrap(),
-            predicted_likelihood: Likelihood::High,
-            created_at: Utc::now(),
-            observed_at: None,
-            outcome: OutcomeStatus::Open,
-        })
+        .save_commitment(CommitmentRecord::new_open(
+            id.clone(),
+            phone.clone(),
+            ProposalText::parse("Send notes by Friday").unwrap(),
+            Likelihood::High,
+            Utc::now(),
+        ))
         .await
         .unwrap();
 
@@ -76,19 +70,13 @@ async fn negative_record_outcome_rejects_unknown_id_and_wrong_owner() {
 
     // Alice saves commitment; Bob must not be able to close Alice's commitment
     store
-        .save_commitment(CommitmentRecord {
-            id: id.clone(),
-            org_id: None,
-            owner_phone: alice,
-            responsible: None,
-            counterparty: None,
-            logged_by: None,
-            proposal: ProposalText::parse("Alice sends quote by Friday").unwrap(),
-            predicted_likelihood: Likelihood::Medium,
-            created_at: Utc::now(),
-            observed_at: None,
-            outcome: OutcomeStatus::Open,
-        })
+        .save_commitment(CommitmentRecord::new_open(
+            id.clone(),
+            alice,
+            ProposalText::parse("Alice sends quote by Friday").unwrap(),
+            Likelihood::Medium,
+            Utc::now(),
+        ))
         .await
         .unwrap();
 
@@ -112,20 +100,13 @@ async fn turso_store_persists_sessions_and_commitments_across_reopen() {
         store.save_session(session).await.unwrap();
 
         store
-            .save_commitment(CommitmentRecord {
-                id: id.clone(),
-                org_id: None,
-                owner_phone: phone.clone(),
-                responsible: None,
-                counterparty: None,
-                logged_by: None,
-                proposal: ProposalText::parse("Hans will send Oslo Bank contract by Nov 30")
-                    .unwrap(),
-                predicted_likelihood: Likelihood::Medium,
-                created_at: Utc::now(),
-                observed_at: None,
-                outcome: OutcomeStatus::Open,
-            })
+            .save_commitment(CommitmentRecord::new_open(
+                id.clone(),
+                phone.clone(),
+                ProposalText::parse("Hans will send Oslo Bank contract by Nov 30").unwrap(),
+                Likelihood::Medium,
+                Utc::now(),
+            ))
             .await
             .unwrap();
     }
@@ -180,19 +161,13 @@ async fn turso_store_negative_rejects_unknown_id_and_wrong_owner() {
     assert!(matches!(err, StoreError::NotFound(_)));
 
     store
-        .save_commitment(CommitmentRecord {
-            id: id.clone(),
-            org_id: None,
-            owner_phone: alice,
-            responsible: None,
-            counterparty: None,
-            logged_by: None,
-            proposal: ProposalText::parse("Alice sends quote by Friday").unwrap(),
-            predicted_likelihood: Likelihood::High,
-            created_at: Utc::now(),
-            observed_at: None,
-            outcome: OutcomeStatus::Open,
-        })
+        .save_commitment(CommitmentRecord::new_open(
+            id.clone(),
+            alice,
+            ProposalText::parse("Alice sends quote by Friday").unwrap(),
+            Likelihood::High,
+            Utc::now(),
+        ))
         .await
         .unwrap();
 
@@ -253,4 +228,173 @@ async fn turso_store_organisations_users_and_message_idempotency() {
     let msg_id = ProviderMessageId::parse("vonage-msg-001").unwrap();
     assert!(store.record_message_if_new(&msg_id).await.unwrap());
     assert!(!store.record_message_if_new(&msg_id).await.unwrap());
+}
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)]
+async fn turso_store_normalized_revisions_feedback_checkins_and_due_index() {
+    use chrono::NaiveDate;
+    use pledge_domain::{
+        CheckInId, CheckInKind, CheckInStatus, CommitmentRevision, FeedbackId, Forecast, ModelName,
+        OutcomeCensoring, OutreachCheckIn, RevisionId, RevisionIndex, RevisionStage, RiskList,
+        SmsBody, SuggestionFeedbackRecord, SuggestionResolution, SuggestionSubject, ThreadId,
+    };
+
+    let store = TursoStore::in_memory().await.unwrap();
+    let org = Organisation {
+        id: OrgId::parse("ORG-TEAM").unwrap(),
+        name: OrgName::parse("Team Nordic").unwrap(),
+        created_at: Utc::now(),
+    };
+    store.create_org(org.clone()).await.unwrap();
+
+    let phone = PhoneNumber::parse("+46709998877").unwrap();
+    let tid = ThreadId::generate();
+    let cid = CommitmentId::parse("C-SEQ1").unwrap();
+    let fri = NaiveDate::from_ymd_opt(2026, 12, 4).unwrap();
+    let mon = NaiveDate::from_ymd_opt(2026, 12, 7).unwrap();
+
+    // 1. Save sequence: Friday (SupersededBeforeCommit) -> Monday (Observable)
+    let fc_low = Forecast::new(Likelihood::Low, RiskList::default(), vec![]).unwrap();
+    let fc_high = Forecast::new(Likelihood::High, RiskList::default(), vec![]).unwrap();
+    let model = ModelName::parse("Qwen3.5-4B").unwrap();
+
+    store
+        .save_commitment_revisions(&[
+            CommitmentRevision {
+                id: RevisionId::generate(),
+                thread_id: tid.clone(),
+                commitment_id: Some(cid.clone()),
+                org_id: Some(org.id.clone()),
+                actor_phone: phone.clone(),
+                revision_index: RevisionIndex::FIRST,
+                stage: RevisionStage::DraftEvaluated,
+                proposal: ProposalText::parse("I will send the quote by Friday").unwrap(),
+                window: None,
+                due_date: Some(fri),
+                has_fixed_deadline: false,
+                forecast: fc_low,
+                model_version: model.clone(),
+                censoring: OutcomeCensoring::SupersededBeforeCommit,
+                note: None,
+                created_at: Utc::now(),
+            },
+            CommitmentRevision {
+                id: RevisionId::generate(),
+                thread_id: tid.clone(),
+                commitment_id: Some(cid.clone()),
+                org_id: Some(org.id.clone()),
+                actor_phone: phone.clone(),
+                revision_index: RevisionIndex::new(1).unwrap(),
+                stage: RevisionStage::AcceptedPromise,
+                proposal: ProposalText::parse("I will send the quote by Monday").unwrap(),
+                window: None,
+                due_date: Some(mon),
+                has_fixed_deadline: false,
+                forecast: fc_high,
+                model_version: model.clone(),
+                censoring: OutcomeCensoring::Observable,
+                note: None,
+                created_at: Utc::now(),
+            },
+        ])
+        .await
+        .unwrap();
+
+    let revs = store.list_commitment_revisions(&cid).await.unwrap();
+    assert_eq!(revs.len(), 2);
+    assert_eq!(revs[0].censoring, OutcomeCensoring::SupersededBeforeCommit);
+    assert_eq!(revs[1].censoring, OutcomeCensoring::Observable);
+
+    // Superseding observable revisions marks Monday as SupersededByRenegotiation
+    store.supersede_observable_revisions(&cid).await.unwrap();
+    let revs_after = store.list_commitment_revisions(&cid).await.unwrap();
+    assert_eq!(
+        revs_after[1].censoring,
+        OutcomeCensoring::SupersededByRenegotiation
+    );
+
+    // 2. Save commitment with effective_due_date and query SQL due-or-overdue index
+    let mut rec = CommitmentRecord::new_open(
+        cid.clone(),
+        phone.clone(),
+        ProposalText::parse("I will send the quote by Monday").unwrap(),
+        Likelihood::High,
+        Utc::now(),
+    );
+    rec.org_id = Some(org.id.clone());
+    rec.initial_due_date = Some(mon);
+    rec.effective_due_date = Some(mon);
+    store.save_commitment(rec).await.unwrap();
+
+    assert!(
+        store
+            .list_due_or_overdue_org_commitments(&org.id, fri)
+            .await
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(
+        store
+            .list_due_or_overdue_org_commitments(&org.id, mon)
+            .await
+            .unwrap()
+            .len(),
+        1
+    );
+
+    // 3. Suggestion feedback & daily deduplicated check-ins (unanswered stays Unanswered)
+    store
+        .record_suggestion_feedback(SuggestionFeedbackRecord {
+            id: FeedbackId::generate(),
+            org_id: Some(org.id.clone()),
+            user_id: None,
+            phone: phone.clone(),
+            thread_id: tid,
+            commitment_id: Some(cid.clone()),
+            original_draft: ProposalText::parse("Email the quote to Acme").unwrap(),
+            subject: SuggestionSubject::SelfAndDate { offered_date: fri },
+            resolution: SuggestionResolution::DateOverridden {
+                phrase: ProposalText::parse("Monday").unwrap(),
+                resolved_due_date: Some(mon),
+            },
+            recorded_at: Utc::now(),
+        })
+        .await
+        .unwrap();
+    assert_eq!(
+        store
+            .list_suggestion_feedback(Some(&org.id))
+            .await
+            .unwrap()
+            .len(),
+        1
+    );
+
+    let chk = OutreachCheckIn {
+        id: CheckInId::generate(),
+        org_id: Some(org.id.clone()),
+        user_id: None,
+        recipient_phone: phone.clone(),
+        commitment_id: Some(cid.clone()),
+        kind: CheckInKind::UpcomingReminder,
+        local_date: mon,
+        sent_body: SmsBody::parse("Coming up today — C-SEQ1").unwrap(),
+        status: CheckInStatus::Unanswered,
+        sent_at: Utc::now(),
+        responded_at: None,
+    };
+    assert!(store.record_check_in_if_new(chk.clone()).await.unwrap());
+    assert!(!store.record_check_in_if_new(chk).await.unwrap());
+
+    let resolved_cnt = store
+        .resolve_open_check_ins(
+            &phone,
+            Some(&cid),
+            CheckInStatus::ConfirmedOnTrack,
+            Utc::now(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resolved_cnt, 1);
 }
