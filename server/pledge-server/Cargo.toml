@@ -1,8 +1,11 @@
 [package]
 name = "pledge-server"
+description = "Self-hosted Axum server, multi-threaded SMS engine, proactive briefs, and CLI for Pledge"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [[bin]]
 name = "pledge"

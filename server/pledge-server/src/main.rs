@@ -26,6 +26,7 @@ use tracing_subscriber::EnvFilter;
 #[derive(Parser, Debug)]
 #[command(
     name = "pledge",
+    version,
     about = "Private local-model commitment reality-check over SMS (Vonage Messages API)"
 )]
 struct Cli {

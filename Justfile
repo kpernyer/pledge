@@ -50,10 +50,10 @@ test:
     cargo clippy --workspace --all-targets -- -D warnings
     cargo test --workspace
 
-# Security cluster: RustSec CVE audit + dependency advisory/source checks
+# Security cluster: RustSec CVE audit + full 4-gate cargo-deny check (advisories, bans, licenses, sources)
 security:
     cargo audit
-    cargo deny check advisories sources
+    cargo deny check
 
 # Coverage cluster: LLVM line/region/function coverage summary across all 5 workspace crates
 coverage:

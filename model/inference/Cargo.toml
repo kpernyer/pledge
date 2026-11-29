@@ -1,8 +1,11 @@
 [package]
 name = "pledge-inference"
+description = "Local OpenAI-compatible 4B model client, decision routers, and web grounding adapters for Pledge"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [lints]
 workspace = true

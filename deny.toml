@@ -1,12 +1,38 @@
-# cargo-deny configuration for Pledge
-# Enforces zero real vulnerabilities and verified crates.io sources while
-# explicitly documenting transitive upstream advisories in turso_core/chrono.
+# cargo-deny supply-chain & license policy for Pledge (`cargo deny check`)
+# Enforces all four gates: advisories, bans (pure-Rust SQLite & TLS), licenses, and sources.
 
 [advisories]
+yanked = "deny"
 ignore = [
-    # chrono is pulled in directly and transitively via turso_core 0.9.0-pre.6;
-    # unmaintained notice only (no CVE).
+    # chrono is pulled in directly and transitively via turso_core 0.9.0-pre.6 (unmaintained notice only, no CVE).
     "RUSTSEC-2026-0543",
+    # lru 0.16.4 is pulled in transitively by tantivy inside turso_core FTS; Pledge never invokes LruCache::pop directly.
+    "RUSTSEC-2026-0253",
+]
+
+[licenses]
+confidence-threshold = 0.8
+allow = [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+    "zlib-acknowledgement",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+deny = [
+    { name = "libsqlite3-sys", reason = "Pledge mandates pure-Rust TursoDB with zero C SQLite linkage" },
+    { name = "openssl-sys", reason = "Pledge mandates pure-Rust rustls TLS with zero OpenSSL C linkage" },
 ]
 
 [sources]

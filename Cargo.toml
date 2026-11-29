@@ -9,11 +9,12 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
+rust-version = "1.85"
 license = "MIT"
-authors = ["Macathon Team"]
-repository = "https://github.com/your-org/pledge"
+authors = ["Pledge Contributors"]
+repository = "https://github.com/kpernyer/pledge"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -24,6 +25,11 @@ pedantic = { level = "warn", priority = -1 }
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"
 module_name_repetitions = "allow"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
 
 [workspace.dependencies]
 async-trait = "0.1"
@@ -48,7 +54,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 turso = { version = "0.9.0-pre.6", default-features = false, features = ["fts", "simd"] }
 uuid = { version = "1.16", features = ["v4", "serde"] }
 
-pledge-domain = { path = "server/pledge-domain" }
-pledge-inference = { path = "model/inference" }
-pledge-transport = { path = "interaction/pledge-transport" }
-pledge-store = { path = "server/pledge-store" }
+pledge-domain = { path = "server/pledge-domain", version = "0.2.0" }
+pledge-inference = { path = "model/inference", version = "0.2.0" }
+pledge-transport = { path = "interaction/pledge-transport", version = "0.2.0" }
+pledge-store = { path = "server/pledge-store", version = "0.2.0" }
