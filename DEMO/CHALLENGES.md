@@ -1,60 +1,79 @@
-# Partner Challenge Positioning & Low-Hanging Fruit Roadmap
+# Technology Architecture & Lessons Learned
 
-This document provides:
-1. **Submission-ready statements** explaining how **Pledge** addresses four partner challenges (**Vonage**, **Distil Labs**, **Google DeepMind / Gemini**, and **Tavily**) and how each technology strengthens the product without compromising private commitment memory.
-2. **An honest gap audit & low-hanging fruit checklist** showing what is already built in our Rust workspace versus the exact small additions that make every prize claim airtight.
+This document describes how Pledge uses each core technology in its stack—**Vonage**, **Distil Labs + MLX + `Qwen3.5-4B`**, **`TursoDB`**, **Google Gemini & Decision Models**, and **Tavily**—covering architectural boundaries, concrete implementation details, and engineering lessons learned during development.
 
 ---
 
-## 1. Unified 4-Technology Statement (Copy-Paste Ready)
+## 1. System Overview & Trust Boundaries
 
-> **Pledge** turns any phone into a private, forgiving SMS commitment partner—combining **Vonage**, **Distil Labs**, **Google Gemini**, and **Tavily** in a strict, privacy-preserving Rust architecture where each partner owns the exact layer it is best at:
->
-> 1. **Vonage (Universal Reach + 2FA Identity Boundary):** Commitments happen in hallways and on calls, not inside project-management dashboards. Pledge runs over plain SMS and WhatsApp via the **Vonage Messages API v1** (with pure-Rust HS256 JWT + SHA-256 `payload_hash` webhook verification, `message_uuid` idempotency, and `STOP`/`START` compliance) and locks down access to shared team commitment ledgers with **Vonage 2FA** (`Trigger → OTP Delivery → Code Verification → Access Granted/Denied`), ensuring no one can spoof a teammate's E.164 phone number to read or mutate sensitive internal delivery history.
-> 2. **Distil Labs (Offline-Capable, Task-Distilled Local 4B Forecaster):** A team's missed deadlines, vendor slips, and capacity risks should never be shipped to third-party clouds. Using **Distil Labs**, we defined a strict 3-field JSON forecasting task (`success_likelihood`, `primary_risks`, `recommended_adjustments`), synthesized counterfactual training pairs with a teacher model, and fine-tuned a compact **`Qwen3.5-4B`** student model that runs locally on laptop hardware with **zero internet** alongside embedded pure-Rust **TursoDB**. On our frozen 189-row held-out benchmark (`D5`), our Distil-trained model (`59.8%` overall, `81.6%` in-scope likelihood, `0/30` costly `low → high` false-optimism errors) outperforms both the untrained `Qwen3.5-4B` base (`57.7%` / `79.3%`) and zero-shot cloud `gemini-3.1-pro-preview` (`56.6%` at `8.1s` latency).
-> 3. **Tavily (Zero-Surprise Real-Time Web Grounding Over SMS):** Real human SMS threads don't stay inside rigid command rails. Before locking a commitment—or when testing the bot—users naturally ask external questions (*"Find information about IKEA"*, *"What is the capital of Botswana?"*, *"Are there public holidays in Berlin next week?"*). Pledge intercepts open-world queries before they touch the commitment draft state machine and routes them through **Tavily** for live, LLM-optimized web retrieval, so the SMS flow is never surprised by any question and active commitment drafts stay clean.
-> 4. **Google Gemini (Live Core-Path Conversational & Multimodal Intelligence):** Running **Gemini 4** in the live SMS interchange path powers natural multi-turn clarification synthesis (`SmsComposer`), compresses Tavily's web context into crisp `<320`-character SMS answers, and extracts structured commitment drafts from unstructured hallway inputs—while keeping private `TursoDB` team history strictly isolated inside the local Distil model and automatically falling back to local `Qwen3.5-4B` when offline.
-
----
-
-## 2. Per-Challenge Breakdown: How We Benefit From Each Technology
-
-### A. Vonage — *Lock It Down with 2FA*
-- **Why Pledge benefits:** Pledge stores a team's candid operational history—who slipped, which vendor caused rework, and which deadlines are at risk (`Organisation` + `User` in `TursoDB`). Because CLI (`pledge org join` / `pledge org chat`) and API callers supply a phone number as an identifier, a password or org code (`ORG-XXXX`) alone cannot prove phone ownership. Adding Vonage 2FA closes phone-spoofing attacks while keeping onboarding frictionless.
-- **How we satisfy all 4 Vonage rubric steps:**
-  1. **Trigger:** Enrolling a phone into an `Organisation` (`JOIN ORG-XXXX` / `pledge org join` / `POST /api/v1/auth/2fa/start`) or requesting protected org ledger/trace access.
-  2. **Delivery:** Sending a one-time verification challenge via **Vonage Verify v2 API** (`POST /v2/verify`) or a cryptographic 6-digit OTP via **Vonage Messages API v1** (`POST /v1/messages`).
-  3. **Verification:** Checking the user-submitted code (`VERIFY <code>` / `POST /api/v1/auth/2fa/verify`) against Vonage Verify v2 or a bounded `OtpWindow` (`5 min` TTL, max 3 attempts).
-  4. **Result:** On match, `user.verified_at` is stamped in `TursoDB` and access to shared org commitments/traces is **granted**; on mismatch or expiry, enrollment/access is **denied (`403 Forbidden`)**.
-
-### B. Distil Labs — *Build an AI App That Works With No Internet*
-- **Why Pledge benefits:** General cloud LLMs suffer from sycophancy (*"You've got this!"*), `8+` second latency, recurring API cost, and cloud data egress. Commitment reality-checking is a focused, high-leverage judgment task where a small distilled model running locally beats giant general-purpose prompts.
-- **How we satisfy Distil Labs' judging criteria:**
-  - **Defined task & held-out test sets first:** Locked `model/training/scope.md` (exact 3-field JSON, `<= 3` risks, immovable-deadline respect) and built two audited, SHA-256-frozen held-out test sets (`189-row D5` and `184-row v2/v2-label`) before training.
-  - **Teacher synthesis & Distil SLM training:** Used Distil Labs (`$200` credits, CLI pipeline `D0 → D6`, SLM runs `6d075f5f` and `3eaebeec`) to generate matched counterfactual pairs (accepted vs. unaccepted tasks, anchored dates vs. bare durations) and fine-tune `Qwen3.5-4B`.
-  - **Measured improvement AND disciplined benchmark gating:** On frozen `D5` (`189` rows), Distil-tuned `Qwen3.5-4B` (`61369a9e`) improved overall accuracy from **`57.7% → 59.8%`** and in-scope likelihood accuracy from **`79.3% → 81.6%`** (`0/30` costly `low → high` errors), beating cloud `gemini-3.1-pro-preview` (`56.6%` overall, `74.7%` in-scope). On our follow-up `184`-row `v2-label` experiment (`3eaebeec`), full-depth rank-64 Distil SFT jumped from **`0/22 → 22/22`** on catching unanchored duration estimates, while our held-out benchmark caught a `22/30` lexical `Duration:` shortcut on dated projects—proving our eval gate catches synthetic shortcuts before shipping weights.
-  - **Runs locally with zero internet:** `just sim-offline` + `mlx_lm.server` / `llama-server` + embedded pure-Rust `TursoDB` runs 100% offline on a MacBook with Wi-Fi disabled, enforces deterministic fixed-deadline guardrails in `pledge-domain`, and exports closed real-world outcomes (`DONE`/`LATE`/`MISSED`) via `pledge export-traces` to calibrate future runs on real delivery outcomes.
-
-### C. Google DeepMind — *Best Use of Gemini*
-- **Why Pledge benefits:** While private historical ledger data belongs on the local 4B model, the live conversational surface benefits enormously from **Gemini 4** (`Carbon` / `Hydrogen` / multimodal) for zero-latency intent routing, natural SMS phrasing (`SmsComposer`), open-world answer compression (with Tavily), and turning messy multimodal hallway artifacts (whiteboard photos / voice notes) into clean candidate commitment briefs.
-- **How we satisfy Google's rules:**
-  - **Live core path:** Gemini sits directly on the live inbound SMS/chat path (`AppService` conversational composer & open-world synthesizer), while strictly respecting our privacy boundary (zero historical ledger leakage) and degrading gracefully to local Qwen when offline.
-  - **Built in Berlin (Nov 28–29) with clean engineering:** Idiomatic Rust 2024 workspace (`#![forbid(unsafe_code)]`, zero `.unwrap()`, `proptest` suites), full model/benchmark documentation in `VAULT/` and `model/eval/EVALUATION.md`, and `.env` isolation for zero exposed API keys.
-
-### D. Tavily — *Best Use of Tavily*
-- **Why Pledge benefits:** In an interactive SMS demo (and real hallway usage), any rigid state machine breaks the moment someone asks *"Find information about IKEA"* or *"What is the capital of Botswana?"*—without open-world routing, Pledge previously treated questions as commitment proposals and asked *"Who owns this and when is it due?"*.
-- **How we satisfy Tavily's track:**
-  - **Side-effect-free `AskWorld` SMS routing:** Open-world lookups and `find information about ...` / `what/who/where is ...` questions bypass commitment-draft mutation, query **Tavily Search API** (`include_answer: true`, curated snippets), and synthesize a grounded `<320`-char SMS answer via Gemini / local Qwen while leaving the user's parked or active commitment draft completely intact.
-
----
-
-## 3. Implementation Status & Remaining Pre-Stage Polish
-
-All four core architectural integrations and their 64 automated contract, negative, and `proptest` suites are **implemented and verified** (`cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test --workspace` all green):
-
-| Partner Track | Live Implementation in Workspace | Benchmark / Verification Proof | Optional Pre-Stage Checklist |
+| Technology | Subsystem | Role in Pledge | Access to Private `TursoDB` History? |
 |---|---|---|---|
-| **Vonage: Lock It Down with 2FA** | [`vonage.rs`](../interaction/pledge-transport/src/vonage.rs) (`VonageVerifyV2Client` `/v2/verify` + `VonageMessagesClient` OTP fallback), [`http.rs`](../server/pledge-server/src/http.rs) (`POST /api/v1/orgs/{id}/2fa/{start,verify}`, `403 Forbidden` gate on unverified `?phone=` org view & `/api/v1/chat`), [`session.rs`](../server/pledge-domain/src/session.rs) (`VERIFY 123456` / bare 6-digit OTP), `just org-join-2fa`. | `vonage_two_factor_flow_enforces_trigger_delivery_verification_and_access_gate` passes end-to-end (`202` → `403` blocked → `401` wrong OTP → `200` granted). | Set `VONAGE_VERIFY_V2=true` in `.env` if using carrier SMS Verify v2, or leave `false` to deliver 6-digit OTPs via Vonage Messages API (works in WhatsApp Sandbox too). |
-| **Distil Labs: No-Internet Local SLM** | [`scope.md`](../model/training/scope.md), Distil datasets `D5` (`d51f5d00`) & `D6` (`a9f4ca60`), Distil cloud runs `61369a9e` (`D5`) & `3eaebeec` (`v2-label`) archived locally with `.safetensors` layer-coverage audits, deterministic fixed-deadline guardrail (`Forecast::enforce_fixed_deadline_constraints`), and `PLEDGE_OFFLINE=true` (`just sim-offline`) running 100% locally on `mlx_lm.server` (`Qwen3.5-4B`) + pure-Rust `TursoDB`. | On frozen 189-row `D5`, Distil-tuned `Qwen3.5-4B` (`59.8%` overall, **`81.6%` in-scope**) beats untrained base (`57.7%` / `79.3%`) and `gemini-3.1-pro-preview` (`56.6%`); on `v2-label` (`3eaebeec`), Distil SFT moved unanchored estimates from `0/22 → 22/22` while our held-out gate caught its `22/30` `Duration:` shortcut before shipping. | Keep `expand-train-600.yaml` & `0.8B` synthetic runs held; collect real pre-deadline commitment outcomes (`DONE`/`LATE`/`MISSED`) next. |
-| **Google DeepMind: Best Use of Gemini** | Live [`gemini_decision.rs`](../model/inference/src/gemini_decision.rs) (`models/gemini-decision-1` zero-output-token SMS intent router) + live **Gemini 4** (`GEMINI_LIVE_MODEL=gemini-4-hydrogen` / `gemini-4-neon`) in [`world.rs`](../model/inference/src/world.rs) & `FallbackChainComposer`, with zero ledger leakage & zero exposed keys in git history. | Benchmarked **both** `gemini-4-neon` (**`61.4%` overall, `85.1%` in-scope, `100%` JSON**) and `gemini-decision-1` (**`68.3%` overall, `85.3%` OOS recall, `310ms`, `$0.047/1k`**) across all 189 `D5` rows (`0` errors). | `GEMINI_API_KEY` is already active and smoke-tested live. |
-| **Tavily: Best Use of Tavily** | [`world.rs`](../model/inference/src/world.rs) (`TavilyClient` `POST /search` + `LiveWorldKnowledgeClient`) + [`session.rs`](../server/pledge-domain/src/session.rs) (`Command::AskWorld(SearchQuery)` <= 400 chars) + draft-preserving `AppService::handle_world_query`. | Verified live on `"Find information about IKEA"`, `"what is the capital of Botswna"`, and `"IKEA headquarters city?"` while keeping the user's unfinished IKEA commitment draft intact. | Paste `TAVILY_API_KEY=...` into `.env` before stage demo so live web snippets augment Gemini 4 + local Qwen. |
+| **Vonage** (`Messages v1` + `Verify v2`) | `interaction/pledge-transport`, `server/pledge-server` | Inbound/outbound SMS & WhatsApp transport, webhook JWT + `payload_hash` verification, `message_uuid` idempotency, and 2FA phone ownership verification | Inbound/outbound user messages only |
+| **Local `Qwen3.5-4B` + Distil Labs / MLX** | `model/inference`, `model/training`, `model/eval` | Private 3-field commitment feasibility forecasting (`success_likelihood`, `primary_risks`, `recommended_adjustments`) + offline evaluation & SFT pipelines | **Yes (local server only)** |
+| **`TursoDB` (`turso` pure Rust)** | `server/pledge-store` | 9-table embedded relational store for organisations, users, multi-threaded sessions, commitments, censored revisions, suggestion feedback, and check-ins | Owns the store locally (`server/data/pledge.db`) |
+| **Google `gemini-decision-1` & `Gemini 4` + `Jev`** | `model/inference` (`gemini_decision.rs`, `world.rs`, `jev.rs`) | Optional online sub-second intent/clarity routing (`0` output tokens) and conversational phrasing / web-answer compression | **No** (active message or search query only; disabled in `PLEDGE_OFFLINE=true`) |
+| **Tavily (`POST /search`)** | `model/inference` (`world.rs`) | Side-effect-free web grounding for open-world factual questions mid-thread | **No** (sanitized `SearchQuery` only; disabled in `PLEDGE_OFFLINE=true`) |
+
+---
+
+## 2. Deep-Dive & Lessons Learned by Technology
+
+### A. Vonage (`Messages API v1` & `Verify v2`)
+
+**Implementation (`interaction/pledge-transport/src/vonage.rs`, `server/pledge-server/src/service.rs`):**
+- **Transport abstraction:** `VonageMessagesClient` implements `Transport` across `VonageChannel::Sms` (`https://api.nexmo.com/v1/messages`) and `VonageChannel::Whatsapp` (`https://messages-sandbox.nexmo.com/v1/messages`), supporting Application Bearer JWT and HTTP Basic over `rustls`.
+- **2FA phone ownership gate:** Because CLI and HTTP callers identify users by E.164 `PhoneNumber`, knowing an `ORG-XXXX` code is insufficient to prove phone ownership. `POST /api/v1/orgs/{id}/2fa/start` and `/2fa/verify` (plus SMS `VERIFY <6-digit code>`) trigger challenges via `VonageVerifyV2Client` (`/v2/verify`) with fallback OTP delivery over `VonageMessagesClient`, enforcing a 5-minute `VerificationWindow`, a 3-attempt `OtpAttemptBudget`, constant-time code comparison, and `403 Forbidden` on unverified access.
+- **Webhook integrity & idempotency:** `verify_vonage_webhook_jwt` checks HS256 JWT signatures and SHA-256 `payload_hash` digests over the raw body; `processed_messages` deduplicates retries by `message_uuid`; `STOP`/`START` toggles `users.opted_out`.
+
+**Lessons Learned:**
+- Webhook retries and sandbox onboarding messages (`"Join <word1> <word2>"`) will corrupt stateful multi-turn sessions unless deduplicated (`message_uuid`) and explicitly parsed (`Command::SandboxJoin` vs. `Command::JoinOrg`) before reaching the draft state machine.
+- Supporting WhatsApp Sandbox and carrier SMS behind a single `VonageChannel` enum let us test multi-user team interactions across real phones before switching a single env var to carrier SMS.
+
+---
+
+### B. Local `Qwen3.5-4B`, Distil Labs & Apple Silicon `MLX`
+
+**Implementation (`model/inference/`, `model/training/`, `server/pledge-domain/`):**
+- **Locked 3-field schema:** `Forecast` enforces `success_likelihood` (`high | medium | low | out_of_scope`), `primary_risks` (`0..=3`), and `recommended_adjustments` (`#[serde(deny_unknown_fields)]`), stripping `<think>` blocks and running at `SamplingTemperature::DETERMINISTIC` (`0.0`).
+- **Distil Labs & MLX experiments:** We built two SHA-256-frozen benchmarks (`189`-row `D5` and `184`-row `v2` / `v2-label`) and ran both local Apple Silicon MLX LoRA (`1/32` and `4/32` blocks with cached prefix activations) and Distil Cloud full-depth `32/32`-block LoRA (`61369a9e` on `D5`; `3eaebeec` on `v2-label`, `r=64`, `84.93M` trainable params).
+- **Deterministic domain guardrails:** `AcceptanceEvidence::evaluate` handles verbal acceptance gating upstream of the model, and `Forecast::enforce_fixed_deadline_constraints` removes date-extension suggestions when a proposal specifies a fixed/regulatory/portal cutoff.
+
+**Lessons Learned:**
+1. **Verify actual adapter layer coverage from `.safetensors` headers:** Cloud configs that omit explicit layer lists adapted all `32/32` language blocks (`256` LoRA tensors, `84.93M` params), whereas memory-safe local MLX runs adapted `1` or `4` blocks (`3.76M` params). Attributing differences to "cloud vs. local" without inspecting tensor headers is misleading.
+2. **Small synthetic datasets easily create lexical shortcuts under full-depth SFT:** On `D5`, Distil Cloud LoRA (`61369a9e`) improved accuracy from `57.7% -> 59.8%` (`81.6%` in-scope). On `v2-label` (`3eaebeec`), however, all `22` training examples containing `Duration:` or `Estimated effort:` were `out_of_scope` (`0` in-scope). Full-depth LoRA memorized `"Duration:" -> out_of_scope`—catching `22/22` bare durations on test while falsely rejecting `22/30` valid dated commitments that also mentioned `Duration:` (`107/184` vs. `138/184` local base).
+3. **Prompt clarity and deterministic post-checks solved formatting and fixed-date leaks without weight regressions:** Specifying in one sentence that `recommended_adjustments` is always an array of strings raised Base `Qwen3.5-4B` schema validity on `test-v2` from `158/184` to `184/184` (`111 -> 135` valid+correct), and `enforce_fixed_deadline_constraints` closed all `6/29` remaining fixed-date advice leaks while keeping unadapted `Qwen3.5-4B` intact.
+
+---
+
+### C. Pure-Rust `TursoDB` (`turso`)
+
+**Implementation (`server/pledge-store/src/turso_store.rs`, `server/pledge-domain/src/learning.rs`):**
+- Uses pure-Rust `turso` (`0.9`, verified via `just deps` to pull zero C `libsqlite3-sys`) with automatic schema versioning (`schema_meta`) across 9 normalized tables (`organisations`, `users`, `processed_messages`, `sessions`, `session_threads`, `commitments`, `commitment_revisions`, `suggestion_feedback`, `outreach_check_ins`).
+- Combines indexed relational columns (`effective_due_date`, `org_id`, `is_closed`, `censoring`, `resolution_kind`, `local_date`) with canonical serde JSON payloads for strict type round-tripping.
+
+**Lessons Learned:**
+- Storing only the final `CommitmentRecord` loses the causal sequence needed for learning. Separating `suggestion_feedback` (Job 1: how users respond to offered dates/owners/adjustments) from `commitment_revisions` (Job 2: `SupersededBeforeCommit`, `AbandonedDraft`, `SupersededByRenegotiation`, `Observable`) prevents pre-commit risk steering and post-commit `EXTEND` renegotiations from polluting outcome calibration.
+- Note on `turso` Rust API ergonomics: `IntoParams` implements tuples up to 16 columns; wider normalized tables (`commitments` has 21 columns) cleanly bind via `Vec<turso::Value>`.
+
+---
+
+### D. Google Gemini (`gemini-decision-1` & `Gemini 4`) and TypeSafe `Jev` / `Eevo`
+
+**Implementation (`model/inference/src/gemini_decision.rs`, `jev.rs`, `world.rs`):**
+- Benchmarked `gemini-4-neon` (`61.4%` overall, `85.1%` in-scope at `8.9s` median), `gemini-3.1-pro-preview` (`56.6%` at `8.1s`), `gemini-decision-1` (`68.3%` overall, `85.3%` OOS recall in `310ms` at `$0.047/1k`), `jev-1.14.0` (`76.2%` overall, `97.1%` OOS recall in `197ms`), and `eevo-1.4` (`70.4–74.1%`, `85.3–96.1%` OOS recall in `~260ms`) on frozen `D5`.
+- Wired `GeminiDecisionClient` (`gemini-decision-1`) for fast open-world SMS intent routing, `JevClient` (`--sms-jev`) for optional draft-gap and `WorkSize` detection, and `Gemini 4` in `FallbackChainComposer` / `LiveWorldKnowledgeClient` with automatic fallback to local `Qwen3.5-4B`.
+
+**Lessons Learned:**
+- **Zero-output-token decision APIs and generative LLMs have orthogonal strengths:** Decision models run in `200–310ms` with `0` output tokens and high ambiguity recall, making them well-suited as front-door routers/gates rather than standalone forecasters (since SMS still needs grounded risks and concrete adjustments).
+- **Prompt decomposition shifts decision-model scores by `>10 pp`:** On `184`-row `v2-label`, `Jev` scored `153/184` (`22/22` bare durations) with a step-by-step two-question structure vs. `132/184` (`2/22` bare durations) when given verbatim 4-class label descriptions (`Eevo`: `150/184` vs. `133/184`). Evaluations must lock and report the exact API field layout alongside model versions.
+
+---
+
+### E. Tavily (`POST /search`)
+
+**Implementation (`model/inference/src/world.rs`, `server/pledge-domain/src/session.rs`):**
+- `Command::AskWorld(SearchQuery)` (bounded to `1..=400` chars) and `GeminiDecisionClient` intercept external factual lookups (*"Find information about IKEA"*, *"What is the capital of Botswana?"*) before `handle_proposal_turn` mutates `SessionState`.
+- `TavilyClient` fetches curated search snippets and answers, synthesized into `<320` SMS characters while appending a gentle reminder if the user still has an active commitment draft open.
+
+**Lessons Learned:**
+- In a stateful SMS agent, any unrouted factual question gets treated as a task refinement and corrupts the active draft. Handling open-world detours side-effect-free—with strict input-length bounds and zero access to internal `TursoDB` state—keeps multi-turn commitment threads clean during real conversations.

@@ -1,24 +1,28 @@
-# Pledge — Presentation & Demo Hub (`DEMO/`)
+# Pledge — Walkthrough & Technical Notes (`DEMO/`)
 
-This directory is our stage-presentation, judge Q&A, and partner-track submission hub for **BIG BERLIN HACK** (November 28–29, 2026).
+Overview, live walkthrough, conversation architecture, and technology lessons learned for **Pledge**.
 
-## Contents
+## Documents
 
-- **[`PITCH.md`](PITCH.md)** — 2-minute stage narrative arc, 45-second live demo script, benchmark table, and judge Q&A responses.
-- **[`NO_UI_SIDEKICK.md`](NO_UI_SIDEKICK.md)** — Why **not** having a Web/Mobile UI or widget is a deliberate product bet (the **Instinct** "chat-friend sidekick" thesis) and the multi-thread, cross-session conversation engineering behind it.
-- **[`CHALLENGES.md`](CHALLENGES.md)** — Submission-ready statements for how Pledge addresses the **Vonage**, **Distil Labs**, **Google DeepMind (Gemini)**, and **Tavily** challenges, plus live verification matrix.
+- **[`Presentation.md`](Presentation.md)** & **[`Presentation.pdf`](Presentation.pdf)** — 5-slide visual presentation (*Less Is More for Human Commitments*).
+- **[`PITCH.md`](PITCH.md)** — Concise spoken walkthrough, live end-to-end demonstration sequence, benchmark summary, and technical Q&A.
+- **[`LIVE_SCRIPT_ACME_AB.md`](LIVE_SCRIPT_ACME_AB.md)** — Step-by-step two-phone live runbook (`Acme AB`: Kenneth → Hans handoff, 2FA, open-world detour, Morning Brief, and check-ins).
+- **[`NO_UI_SIDEKICK.md`](NO_UI_SIDEKICK.md)** — Why Pledge operates inside SMS/WhatsApp instead of a web dashboard, and the backend state management required to make a linear messaging thread reliable across multiple topics and sessions.
+- **[`CHALLENGES.md`](CHALLENGES.md)** — Technical deep-dive into each integrated technology (**Vonage**, **Distil Labs + MLX + `Qwen3.5-4B`**, **`TursoDB`**, **Google Gemini & Decision Models**, and **Tavily**) and the concrete lessons learned while building with them.
+
+For the chronological engineering history, dataset iterations, and trade-offs, see [`../HISTORY.md`](../HISTORY.md).
 
 ---
 
-## 90-Second "All Four Partners" Live Demo Flow
+## End-to-End Live Walkthrough (90 Seconds)
 
-1. **Identity & Security Beat (Vonage 2FA):**
-   - Enroll a teammate into a shared organisation (`ORG-DEMO`). Trigger **Vonage 2FA**, deliver the OTP via Vonage API, verify the 6-digit code, and unlock shared organisation commitment memory (`Access Granted` vs. `403` when wrong).
-2. **Zero-Surprise Open-World Beat (Tavily + Gemini Live Core Path):**
-   - Mid-conversation over SMS, text a curveball question before committing: *"Find information about IKEA supplier sustainability rules"* or *"What is the capital of Botswana?"*
-   - Pledge intercepts the open-world query without corrupting the active commitment draft, grounds the lookup via **Tavily**, and synthesizes a crisp SMS reply via **Gemini** on the live core path.
-3. **Private Commitment Reality-Check & Offline Beat (Distil Labs Local 4B):**
-   - Text a real commitment (*"Hans will deliver the Oslo Bank contract by Friday"*).
-   - **Flip Wi-Fi OFF** (or point to local `127.0.0.1:8080`): our **Distil Labs fine-tuned `Qwen3.5-4B`** evaluates the commitment locally against private `TursoDB` history with zero cloud data egress, returning `success_likelihood`, up to 3 grounded risks, and constraint-respecting adjustments—backed by held-out benchmark gains over both untrained base `Qwen3.5-4B` and cloud baselines.
-4. **Closed-Loop Learning Beat:**
-   - Reply `YES` to lock `#C-XXXX`, then `LATE C-XXXX waited on vendor`, and show `GET /api/v1/traces` (`just export-traces`) emitting anonymized training traces for the next Distil retraining cycle.
+1. **Organisation Enrollment & 2FA (`Vonage`):**
+   - Enroll a teammate phone into an `Organisation` (`just org-join-2fa`). Trigger a 6-digit OTP via Vonage Verify v2 / Messages API, verify constant-time inside a 5-minute `VerificationWindow`, and unlock shared organisation memory (`403 Forbidden` before verification, `200 OK` after).
+2. **Multi-Threaded Draft & Single-Word Date Override:**
+   - Text *"Email the external vendor quote to Acme."* Pledge knows today's calendar date, offers self-ownership and the next working day (or naming a teammate from the org roster), and accepts `"tomorrow"` in one turn while preserving self-ownership.
+3. **Side-Effect-Free External Lookup (`gemini-decision-1` + `Tavily` + `Gemini 4`):**
+   - Mid-draft, text *"Find information about IKEA supplier sustainability rules"* or *"What is the capital of Botswana?"*. Pledge answers in `<320` characters without reading `TursoDB` ledger history or modifying the active commitment draft.
+4. **Offline Local Feasibility Forecast & Fixed-Deadline Guardrail (`Qwen3.5-4B` + `TursoDB`):**
+   - With `PLEDGE_OFFLINE=true` (or Wi-Fi disabled), local `Qwen3.5-4B` scores the commitment against the organisation's last `0–5` closed outcomes in `TursoDB`, returning `success_likelihood`, grounded risks, and adjustments—with `Forecast::enforce_fixed_deadline_constraints` guaranteeing immovable cutoffs are never pushed out.
+5. **Proactive Check-Ins & Sequence-Preserving Learning:**
+   - Dispatch a personalised **Morning Brief** (`just org-brief <ORG-ID>`) and **Upcoming Reminders** (`just org-remind <ORG-ID>`), renegotiate with `EXTEND <ID> in 5 days vendor delayed`, close with `DONE <ID>`, and inspect `GET /api/v1/learning-dataset` showing censored pre-commit drafts (`SupersededBeforeCommit`), immutable original promises (`delivered_as_promised: false`, `delivered_after_renegotiation: true`), and unanswered open items kept strictly `Unanswered`.
